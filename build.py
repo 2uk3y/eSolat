@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Build dist/eSolat.prj.xml (an importable Tasker project) from src/.
 
-    python3 build.py
+    python3 build.py           build
+    python3 build.py --check   fail if dist/ is not what src/ builds (for CI)
 
 All logic lives in src/js/*.js. This script embeds those files in the project
 as JavaScriptlets, so the phone never downloads code. The AutoNotification
@@ -10,6 +11,7 @@ original working project.
 """
 import json
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -24,7 +26,27 @@ JS = SRC / 'js'
 DIST = ROOT / 'dist'
 OUT = DIST / 'eSolat.prj.xml'
 
-NOW_MS = int(time.time() * 1000)
+CHECK = '--check' in sys.argv[1:]
+
+
+def _stamps():
+    """In --check mode, reuse the build stamp and time of the committed dist/,
+    so an unchanged src/ rebuilds to exactly the same bytes."""
+    if not CHECK:
+        return time.strftime('%Y-%m-%d %H:%M'), int(time.time() * 1000)
+    if not OUT.exists():
+        sys.exit('build --check: dist/eSolat.prj.xml is missing; run python3 build.py')
+    old = OUT.read_text(encoding='utf-8')
+    b = re.search(r"var ES_BUILD = '([^']+)'", old)
+    c = re.search(r'<cdate>(\d+)</cdate>', old)
+    if not (b and c):
+        sys.exit('build --check: no build stamp in dist/eSolat.prj.xml; run python3 build.py')
+    return b.group(1), int(c.group(1))
+
+
+# Build stamp: run.js copies it to the global EsVersion, so the phone shows
+# which build is installed (Tasker > Variables > EsVersion).
+BUILD, NOW_MS = _stamps()
 
 # ---- external resources ----------------------------------------------------
 ESOLAT_URL = 'https://www.e-solat.gov.my/index.php'
@@ -45,6 +67,7 @@ T_PLAY = 'eSolat Main Azan'
 T_STOP = 'eSolat Henti Azan'
 T_REFRESH = 'eSolat Muat Semula'
 T_UPDATE = 'eSolat Kemas Kini'
+T_REMIND = 'eSolat Peringatan'
 
 CMD_STOP = 'esolatStopAzan'
 CMD_REFRESH = 'esolatRefresh'
@@ -54,15 +77,12 @@ CMD_UPDATE = 'esolatUpdate'
 # The latest project file, for the Kemas Kini button.
 PROJECT_URL = 'https://raw.githubusercontent.com/2uk3y/eSolat/main/dist/eSolat.prj.xml'
 UPDATE_FILE = 'Download/eSolat.prj.xml'
+NEXT_TMP = 'eSolat/muat_turun_tahun_depan.json'
 
 
 # ---------------------------------------------------------------------------
 # JavaScript bundling
 # ---------------------------------------------------------------------------
-# Build stamp: run.js copies it to the global EsVersion, so the phone shows
-# which build is installed (Tasker > Variables > EsVersion).
-BUILD = time.strftime('%Y-%m-%d %H:%M')
-
 
 def js_bundle(*names):
     parts = []
@@ -80,6 +100,7 @@ JS_SCRIPTS = {
     'zone_states': js_bundle('common', 'zones', 'zone_states'),
     'zone_list': js_bundle('common', 'zones', 'zone_list'),
     'zone_save': js_bundle('common', 'zones', 'zone_save'),
+    'housekeep': js_bundle('common', 'housekeep'),
     'update': js_bundle('common', 'update'),
 }
 
@@ -171,11 +192,20 @@ def list_dialog(title, items, button, timeout=60, **kw):
                    Str('arg6', button), Str('arg7'), Str('arg8'), Int('arg9', timeout)], cont=True, **kw)
 
 
-def http_get(url, save_to, query='', follow_redirects=False, trust_any_cert=False, **kw):
-    return A(339, ['<Bundle sr="arg0"><Vals sr="val"/></Bundle>', Int('arg1', 0),
+HTTP_GET, HTTP_POST = 0, 1
+
+
+def http_request(url, save_to, method=HTTP_GET, headers='', query='', body='', follow_redirects=False,
+                 trust_any_cert=False, timeout=30, **kw):
+    # arg1 method, arg2 URL, arg3 headers, arg4 query, arg5 body, arg7 file to save, arg8 timeout (s)
+    return A(339, ['<Bundle sr="arg0"><Vals sr="val"/></Bundle>', Int('arg1', method),
                    Int('arg10', 1 if follow_redirects else 0), Int('arg11', 0), Int('arg12', 1 if trust_any_cert else 0),
-                   Str('arg2', url), Str('arg3'), Str('arg4', query), Str('arg5'), Str('arg6'), Str('arg7', save_to),
-                   Int('arg8', 30), Int('arg9', 0)], cont=True, **kw)
+                   Str('arg2', url), Str('arg3', headers), Str('arg4', query), Str('arg5', body), Str('arg6'),
+                   Str('arg7', save_to), Int('arg8', timeout), Int('arg9', 0)], cont=True, **kw)
+
+
+def http_get(url, save_to, **kw):
+    return http_request(url, save_to, method=HTTP_GET, **kw)
 
 
 def test_file_exists(path, var, **kw):
@@ -259,6 +289,27 @@ def an_command_event(name, command):
 # ---------------------------------------------------------------------------
 DL_FLAG = [('%need_dl', MATCH, '1')]
 ZONE_FLAG = [('%need_zone', MATCH, '1')]
+NEXT_FLAG = [('%need_next', MATCH, '1')]
+
+
+def azan_download(path, url, marker, label):
+    """Download an azan MP3 if it is missing, or if its last download never
+    finished. The global marker is 'dl' while a download is under way and
+    'ok' once one got HTTP 200 with no error; a file from before the marker
+    existed (marker unset) is trusted."""
+    exists, want = f'%{marker.lower()}_ada', f'%{marker.lower()}_perlu'
+    get = [(want, MATCH, '1')]
+    return [
+        test_file_exists(path, exists),
+        var_set(want, '1', cond=[(exists, MATCH, 'false'), (f'%{marker}', MATCH, 'dl')], join='Or'),
+        var_set(f'%{marker}', 'dl', cond=get),
+        delete_file(path, cond=get),
+        var_clear('%err', cond=get),
+        var_clear('%http_response_code', cond=get),
+        http_get(url, path, follow_redirects=True, timeout=300, label=label, cond=get),
+        var_set(f'%{marker}', 'ok', cond=get + [('%http_response_code', MATCH, '200'), ('%err', NOT_SET, '')]),
+    ]
+
 
 TASKS = [
     (901, T_MAIN, [
@@ -270,13 +321,16 @@ TASKS = [
         http_get(ESOLAT_URL, 'eSolat/muat_turun.json',
                  query='r:esolatApi/takwimsolat\nperiod:year\nzone:%EsZone',
                  trust_any_cert=True, label='Muat turun data', cond=DL_FLAG),
-        test_file_exists('eSolat/azan.mp3', '%azan_ok'),
-        http_get(AZAN_URL, 'eSolat/azan.mp3', follow_redirects=True, label='Muat turun azan',
-                 cond=[('%azan_ok', MATCH, 'false')]),
-        test_file_exists('eSolat/azanFajr.mp3', '%fajr_ok'),
-        http_get(AZAN_FAJR_URL, 'eSolat/azanFajr.mp3', follow_redirects=True, label='Muat turun azan Subuh',
-                 cond=[('%fajr_ok', MATCH, 'false')]),
+        *azan_download('eSolat/azan.mp3', AZAN_URL, 'EsAzanFile', 'Muat turun azan'),
+        *azan_download('eSolat/azanFajr.mp3', AZAN_FAJR_URL, 'EsFajrFile', 'Muat turun azan Subuh'),
         javascriptlet('run', 'Kira waktu solat'),
+        # After the notification is up: December fetch of next year's data.
+        delete_file(NEXT_TMP, cond=NEXT_FLAG),
+        http_request(ESOLAT_URL, NEXT_TMP, method=HTTP_POST,
+                     headers='Content-Type:application/x-www-form-urlencoded',
+                     query='r:esolatApi/takwimsolat\nperiod:duration\nzone:%EsZone', body='%next_body',
+                     trust_any_cert=True, label='Muat turun tahun depan', cond=NEXT_FLAG),
+        javascriptlet('housekeep', 'Simpan tahun depan, buang fail lama'),
     ]),
     (902, T_ZONE, [
         javascriptlet('zone_states', 'Senarai negeri'),
@@ -354,6 +408,32 @@ TASKS = [
         }, f'Use HTML: true\nTitle: %EsAlertName - %EsAlertTime\nText: %EsZoneName\nId: AzanNotify\n'
            f'Action on Dismiss: {CMD_STOP}\nButton 1: {CMD_STOP} (Senyapkan)', label='Notifikasi azan'),
     ]),
+    (909, T_REMIND, [
+        an_notify('peringatan', {
+            # Same id as the azan notification, so the prayer's own alert
+            # replaces the reminder when the time comes.
+            'notificaitionid': 'AzanNotify',
+            'config_notification_title': '%EsRemindTitle',
+            'config_notification_text': '%EsZoneName',
+            'TitleExpanded': '%EsRemindTitle',
+            'TextExpanded': '%EsRemindText',
+            'config_notification_icon': ICON_URL,
+            'UseHTML': 'true',
+            'config_notification_persistent': 'false',
+            'config_notification_priority': NULL,
+            'config_notification_action_on_dismiss': NULL,
+            'config_notification_action_button1': NULL,
+            'config_notification_action_label1': NULL,
+            'config_action_1_icon': NULL,
+            'Button1UnlockScreen': 'false',
+            'config_notification_action_button2': NULL,
+            'config_notification_action_label2': NULL,
+            'config_action_2_icon': NULL,
+            'Button2UnlockScreen': 'false',
+            'GroupKey': 'Azan',
+            'NotificationChannelId': 'AzanNotification',
+        }, 'Use HTML: true\nTitle: %EsRemindTitle\nText: %EsZoneName\nId: AzanNotify', label='Notifikasi peringatan'),
+    ]),
     (905, T_PLAY, [
         music_stop(),
         music_play('%par1', label='Main azan'),
@@ -398,6 +478,7 @@ DESCRIPTION = """<p>
     <ul>
         <li>Notifikasi jadual waktu solat, dengan butang <b>Muat Semula</b>, <b>Tukar Zon</b> dan <b>Kemas Kini</b></li>
         <li>Notifikasi dan azan apabila masuk waktu (azan Subuh berasingan; Jumaat tanpa azan)</li>
+        <li>Peringatan beberapa minit sebelum masuk waktu, dan notifikasi Imsak dalam bulan Ramadan</li>
         <li>Leret atau tekan <b>Senyapkan</b> pada notifikasi azan untuk menghentikan azan</li>
         <li>Jubin tetapan pantas (Quick Settings) menunjukkan waktu solat seterusnya</li>
     </ul>
@@ -407,6 +488,7 @@ DESCRIPTION = """<p>
     <ul>
         <li><b>%EsAzan</b> = off untuk notifikasi sahaja tanpa azan</li>
         <li><b>%EsSenyapWifi</b> = senarai nama WiFi (dipisah koma) di mana azan tidak dimainkan</li>
+        <li><b>%EsPeringatan</b> = minit peringatan sebelum waktu solat (5 hingga 60, lalai 10), atau off</li>
     </ul>
 </p>
 <p>
@@ -441,6 +523,16 @@ def build():
     xml = '\n'.join(parts) + '\n'
 
     ET.fromstring(xml)   # must be well-formed
+    if CHECK:
+        stale = [] if OUT.read_text(encoding='utf-8') == xml else [str(OUT.relative_to(ROOT))]
+        for name, code in JS_SCRIPTS.items():
+            f = DIST / 'js' / f'{name}.js'
+            if not f.exists() or f.read_text(encoding='utf-8') != code:
+                stale.append(str(f.relative_to(ROOT)))
+        if stale:
+            sys.exit('build --check: out of date (run python3 build.py and commit dist/): ' + ', '.join(stale))
+        print('build --check: dist/ matches src/')
+        return
     DIST.mkdir(exist_ok=True)
     OUT.write_text(xml, encoding='utf-8')
 

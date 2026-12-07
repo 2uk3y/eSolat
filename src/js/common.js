@@ -9,6 +9,7 @@
 
 var ES_DIR = 'eSolat';
 var ES_TMP = ES_DIR + '/muat_turun.json';
+var ES_NEXT_TMP = ES_DIR + '/muat_turun_tahun_depan.json';
 var PCT = String.fromCharCode(37);
 
 // API dates look like "01-Jan-2026" with Malay month names, not all of them
@@ -98,11 +99,6 @@ function fmtShort(t) {
 // "13:19:00" -> "1:19 PM"
 function fmt12(t) {
   return fmtShort(t) + (parseInt(String(t).split(':')[0], 10) < 12 ? ' AM' : ' PM');
-}
-// "13:19:00" -> "13.19" (the format Tasker's Time context wants)
-function fmtDot(t) {
-  var p = String(t).split(':');
-  return pad2(parseInt(p[0], 10)) + '.' + p[1];
 }
 // "1448-07-21" -> "21 Rejab 1448"
 function fmtHijri(h) {

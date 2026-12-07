@@ -1,5 +1,5 @@
 (function () {
-var ES_BUILD = '2026-12-07 19:22';
+var ES_BUILD = '2026-12-07 23:31';
 // ===== common.js =====
 // ---------------------------------------------------------------------------
 // eSolat - shared helpers. build.py prepends this file to every JavaScriptlet
@@ -12,6 +12,7 @@ var ES_BUILD = '2026-12-07 19:22';
 
 var ES_DIR = 'eSolat';
 var ES_TMP = ES_DIR + '/muat_turun.json';
+var ES_NEXT_TMP = ES_DIR + '/muat_turun_tahun_depan.json';
 var PCT = String.fromCharCode(37);
 
 // API dates look like "01-Jan-2026" with Malay month names, not all of them
@@ -101,11 +102,6 @@ function fmtShort(t) {
 // "13:19:00" -> "1:19 PM"
 function fmt12(t) {
   return fmtShort(t) + (parseInt(String(t).split(':')[0], 10) < 12 ? ' AM' : ' PM');
-}
-// "13:19:00" -> "13.19" (the format Tasker's Time context wants)
-function fmtDot(t) {
-  var p = String(t).split(':');
-  return pad2(parseInt(p[0], 10)) + '.' + p[1];
 }
 // "1448-07-21" -> "21 Rejab 1448"
 function fmtHijri(h) {
@@ -214,8 +210,10 @@ var ZONES = {
 // eSolat - step 2 of the main task, after any download.
 //  1. Saves a freshly downloaded file if it is valid.
 //  2. Finds today's times by DATE (not by day number, so leap years work).
-//  3. Raises the azan alert if a prayer time has just started.
-//  4. Works out the next prayer and arms the "Waktu Solat" profile.
+//  3. Raises the azan alert if a prayer time has just started, the reminder
+//     if one is a few minutes away, and (in Ramadan) the Imsak alert.
+//  4. Works out the next prayer, and arms the "Waktu Solat" profile for the
+//     next of those events.
 //  5. Refreshes the timetable notification and Quick Settings tile.
 // ---------------------------------------------------------------------------
 
@@ -229,6 +227,8 @@ var PRAYERS = [
 ];
 var ALERT_WINDOW_MIN = 2;   // still alert if Tasker runs us up to 2 min late
 var RETRY_MIN = 30;         // retry after this long when there is no data
+var REMIND_DEFAULT = 10;    // the global EsPeringatan when it isn't a number
+var REMIND_MIN = 5, REMIND_MAX = 60;
 
 function showError(now, msg) {
   setGlobal('EsTitle', 'eSolat: tiada data');
@@ -260,6 +260,49 @@ function azanAllowed() {
   if (quietWifi()) return false;
   return true;
 }
+
+// Minutes of warning before each prayer (the global EsPeringatan), or 0 for none.
+function remindMinutes() {
+  var v = g('EsPeringatan').toLowerCase();
+  if (v === 'off' || v === '0') return 0;
+  var n = parseInt(v, 10);
+  if (!(n > 0)) n = REMIND_DEFAULT;
+  return Math.max(REMIND_MIN, Math.min(REMIND_MAX, n));
+}
+
+function isRamadan(entry) {
+  return String(entry.hijri || '').split('-')[1] === '09';
+}
+
+// Everything that should wake the main task on a given day, sorted by time:
+//   azan    a prayer starts (alert, maybe audio)
+//   remind  a prayer starts in a few minutes
+//   imsak   Ramadan only: stop eating sahur
+//   tick    Syuruk: no alert, but "Upcoming" moves on to Zohor
+// In Ramadan the Subuh reminder is left out: Imsak is 10 minutes before
+// Subuh and takes its place.
+function dayEvents(entry, remind) {
+  var ev = [];
+  var ramadan = isRamadan(entry);
+  for (var i = 0; i < PRAYERS.length; i++) {
+    var key = PRAYERS[i][0], name = PRAYERS[i][1], pm = minutesOf(entry[key]);
+    if (key === 'syuruk') {
+      ev.push({ min: pm, kind: 'tick', key: key, name: name, time: entry[key] });
+      continue;
+    }
+    ev.push({ min: pm, kind: 'azan', key: key, name: name, time: entry[key] });
+    if (remind && !(ramadan && key === 'fajr')) {
+      ev.push({ min: pm - remind, kind: 'remind', key: key, name: name, time: entry[key], at: pm });
+    }
+  }
+  if (ramadan && entry.imsak) {
+    ev.push({ min: minutesOf(entry.imsak), kind: 'imsak', key: 'imsak', name: 'Imsak', time: entry.imsak });
+  }
+  ev.sort(function (a, b) { return a.min - b.min; });
+  return ev;
+}
+
+function minToDot(m) { return pad2(Math.floor(m / 60)) + '.' + pad2(m - 60 * Math.floor(m / 60)); }
 
 // ---- Timetable columns ----------------------------------------------------
 // The notification font is not monospaced, and the phone (HyperOS) squeezes
@@ -395,25 +438,43 @@ function main() {
 
   var isFriday = now.getDay() === 5;
 
-  // 3. Azan alert, at most once per prayer per day.
+  // 3. Alerts, each at most once per day.
   var nowMin = now.getHours() * 60 + now.getMinutes();
-  for (var i = 0; i < PRAYERS.length; i++) {
-    var key = PRAYERS[i][0];
-    var pm = minutesOf(today[key]);
-    if (key === 'syuruk') continue;                     // sunrise: no alert
-    if (nowMin < pm || nowMin > pm + ALERT_WINDOW_MIN) continue;
+  var remind = remindMinutes();
+  var events = dayEvents(today, remind);
+  for (var i = 0; i < events.length; i++) {
+    var ev = events[i];
+    if (ev.kind === 'tick') continue;
+    if (nowMin < ev.min || nowMin > ev.min + ALERT_WINDOW_MIN) continue;
+    if (ev.kind === 'remind' && nowMin >= ev.at) continue;    // the prayer itself has started
 
-    var tag = ymd(now) + '|' + key;
+    var tag = ymd(now) + '|' + (ev.kind === 'azan' ? '' : ev.kind + '|') + ev.key;
     if (g('EsLastAlert') === tag) continue;
     setGlobal('EsLastAlert', tag);
 
-    setGlobal('EsAlertName', PRAYERS[i][1]);
-    setGlobal('EsAlertTime', fmt12(today[key]));
+    if (ev.kind === 'remind') {
+      var left = ev.at - nowMin;
+      setGlobal('EsRemindTitle', ev.name + ' dalam ' + left + ' minit');
+      setGlobal('EsRemindText', 'Waktu solat <b>' + ev.name + '</b> (' + fmt12(ev.time) + ') akan masuk dalam ' +
+        left + ' minit bagi kawasan <b>' + ZONES[zone] + '</b>.');
+      performTask('eSolat Peringatan', 50);
+      continue;
+    }
+    if (ev.kind === 'imsak') {
+      setGlobal('EsRemindTitle', 'Imsak - ' + fmt12(ev.time));
+      setGlobal('EsRemindText', 'Telah masuk waktu <b>imsak</b> bagi kawasan <b>' + ZONES[zone] + '</b>. ' +
+        'Subuh pada ' + fmt12(today.fajr) + '.');
+      performTask('eSolat Peringatan', 50);
+      continue;
+    }
+
+    setGlobal('EsAlertName', ev.name);
+    setGlobal('EsAlertTime', fmt12(ev.time));
     performTask('eSolat Notifikasi Azan', 50);
 
     // Friday Zohor gets the notification but no azan audio (Jumaat prayer).
-    if (!(key === 'dhuhr' && isFriday) && azanAllowed()) {
-      performTask('eSolat Main Azan', 50, ES_DIR + '/' + (key === 'fajr' ? 'azanFajr.mp3' : 'azan.mp3'));
+    if (!(ev.key === 'dhuhr' && isFriday) && azanAllowed()) {
+      performTask('eSolat Main Azan', 50, ES_DIR + '/' + (ev.key === 'fajr' ? 'azanFajr.mp3' : 'azan.mp3'));
     }
   }
 
@@ -425,17 +486,24 @@ function main() {
       break;
     }
   }
-  if (!next) {
-    var tmr = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-    var tDays = tmr.getFullYear() === year ? days
-      : indexYear(readJson(dataPath(zone, tmr.getFullYear())), zone, tmr.getFullYear());
-    var tEntry = tDays ? tDays[ymd(tmr)] : null;
-    // If next year's file isn't here yet, today's Subuh is close enough: the
-    // midnight run downloads the new year and corrects it.
-    next = { key: 'fajr', name: 'Subuh', time: tEntry ? tEntry.fajr : today.fajr, tomorrow: true };
+  var tmr = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  var tDays = tmr.getFullYear() === year ? days
+    : indexYear(readJson(dataPath(zone, tmr.getFullYear())), zone, tmr.getFullYear());
+  // If next year's file isn't here yet, today's times are close enough: the
+  // midnight run downloads the new year and corrects them.
+  var tEntry = (tDays && tDays[ymd(tmr)]) || today;
+  if (!next) next = { key: 'fajr', name: 'Subuh', time: tEntry.fajr, tomorrow: true };
+
+  // The "Waktu Solat" profile fires at the next event (reminder, Imsak or
+  // prayer), today's or else tomorrow's first.
+  var wake = null;
+  for (var w = 0; w < events.length; w++) {
+    if (events[w].min > nowMin) { wake = events[w].min; break; }
   }
+  if (wake === null) wake = dayEvents(tEntry, remind)[0].min;
+
   setGlobal('EsNextName', next.name);
-  setGlobal('EsNextTime', fmtDot(next.time));
+  setGlobal('EsNextTime', minToDot(wake));
   setGlobal('EsNextDisplay', fmt12(next.time) + (next.tomorrow ? ' (esok)' : ''));
 
   // 5. Timetable notification, same layout as the old project's waktuSolat:
@@ -444,12 +512,15 @@ function main() {
   //              up under the names, a blank line, then the date, Hijri date,
   //              zone name and Kiblat.
   var hijri = fmtHijri(today.hijri);
+  // Ramadan: Imsak goes on the Hijri line (the timetable has no room for a
+  // sixth column, and one more line would push Kiblat out of view).
+  var hijriLine = hijri + (isRamadan(today) && today.imsak ? ' · Imsak ' + fmt12(today.imsak) : '');
   var miladi = fmtMiladi(now);
   var kiblat = decodeEntities(raw.bearing);
   var upcoming = next.name + ' - ' + fmt12(next.time) + (next.tomorrow ? ' (esok)' : '');
 
   var html = timetableRows(today) + '<br>\n' + BLANK + '<br>\n' +
-    miladi + '<br>\n' + hijri + '<br>\n' + ZONES[zone] +
+    miladi + '<br>\n' + hijriLine + '<br>\n' + ZONES[zone] +
     (kiblat ? '<br>\nKiblat: ' + kiblat : '');
 
   setGlobal('EsHijri', hijri);

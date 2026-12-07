@@ -114,7 +114,7 @@ function checkColumns(top, bottom, label) {
 test('run: normal morning -> next is Zohor, timetable updated, no alert', () => {
   const s = tasker({ now: '2026-12-07T09:00:00', globals: BASE, files: HAVE_2026 }).run('run');
   assert.equal(s.globals.EsNextName, 'Zohor');
-  assert.equal(s.globals.EsNextTime, '13.07');
+  assert.equal(s.globals.EsNextTime, '12.57');                 // wakes for the 10-minute reminder
   assert.equal(s.globals.EsNextDisplay, '1:07 PM');
   assert.deepEqual(taskNames(s), ['eSolat Jadual']);
   assert.equal(s.globals.EsTitle, 'Zohor - 1:07 PM');
@@ -198,7 +198,7 @@ test('run: no azan when phone is silent, %EsAzan=off, or on a quiet WiFi', () =>
 test('run: after Isyak -> tomorrow\'s Subuh', () => {
   const s = tasker({ now: '2026-12-07T21:00:00', globals: BASE, files: HAVE_2026 }).run('run');
   assert.equal(s.globals.EsNextName, 'Subuh');
-  assert.equal(s.globals.EsNextTime, '05.55');          // 8 Dec Subuh
+  assert.equal(s.globals.EsNextTime, '05.45');          // reminder for 8 Dec Subuh (5:55)
   assert.equal(s.globals.EsNextDisplay, '5:55 AM (esok)');
   assert.match(s.globals.EsTitle, /esok/);
 });
@@ -206,7 +206,17 @@ test('run: after Isyak -> tomorrow\'s Subuh', () => {
 test('run: 31 Dec after Isyak, no 2027 file yet -> falls back, no crash', () => {
   const s = tasker({ now: '2026-12-31T21:00:00', globals: BASE, files: HAVE_2026 }).run('run');
   assert.equal(s.globals.EsNextName, 'Subuh');
-  assert.equal(s.globals.EsNextTime, '06.06');
+  assert.equal(s.globals.EsNextTime, '05.56');          // today's Subuh 6:06, minus the reminder
+});
+
+test('run: 31 Dec after Isyak with the 2027 file -> 1 Jan 2027 times', () => {
+  const d = JSON.parse(FIXTURE);
+  const jan1 = { ...d.prayerTime[0], date: '01-Jan-2027', fajr: '06:07:00' };
+  const y2027 = JSON.stringify({ ...d, prayerTime: d.prayerTime.map((e, i) => (i ? { ...e, date: e.date.replace('2026', '2027') } : jan1)) });
+  const s = tasker({ now: '2026-12-31T21:00:00', globals: { ...BASE, EsPeringatan: 'off' },
+    files: { ...HAVE_2026, 'eSolat/SGR01_2027.json': y2027 } }).run('run');
+  assert.equal(s.globals.EsNextTime, '06.07');
+  assert.equal(s.globals.EsNextDisplay, '6:07 AM (esok)');
 });
 
 test('run: 1 Jan, download failed -> error notification and retry in 30 min', () => {
@@ -249,6 +259,141 @@ test('run: leap year 31 December works (lookup by date, not day number)', () => 
     files: { 'eSolat/SGR01_2028.json': leapYearFile() } }).run('run');
   assert.equal(s.globals.EsNextName, 'Zohor');
   assert.equal(s.globals.EsMiladi, 'Ahad, 31 Disember 2028');
+});
+
+// ------------------------------------------------- reminders and Ramadan Imsak
+test('run: reminder 10 minutes before Asar, then wakes at Asar itself', () => {
+  const s = tasker({ now: '2026-12-07T16:20:00', globals: BASE, files: HAVE_2026 }).run('run');
+  const asr = JSON.parse(FIXTURE).prayerTime.find((e) => e.date === '07-Dis-2026').asr;  // e.g. 16:30:00
+  assert.equal(asr.slice(0, 5), '16:30', 'fixture changed; fix the times in this test');
+  assert.deepEqual(taskNames(s), ['eSolat Peringatan', 'eSolat Jadual']);
+  assert.equal(s.globals.EsRemindTitle, 'Asar dalam 10 minit');
+  assert.match(s.globals.EsRemindText, /<b>Asar<\/b> \(4:30 PM\) akan masuk dalam 10 minit bagi kawasan <b>Gombak/);
+  assert.equal(s.globals.EsNextName, 'Asar');
+  assert.equal(s.globals.EsNextTime, '16.30');
+  // not twice
+  s.tasks.length = 0;
+  s.run('run');
+  assert.deepEqual(taskNames(s), ['eSolat Jadual']);
+});
+
+test('run: %EsPeringatan sets the minutes; off disables; odd values are clamped', () => {
+  const at = (now, v) => tasker({ now, globals: { ...BASE, EsPeringatan: v }, files: HAVE_2026 }).run('run');
+  assert.equal(at('2026-12-07T09:00:00', '15').globals.EsNextTime, '12.52');
+  assert.equal(at('2026-12-07T09:00:00', 'off').globals.EsNextTime, '13.07');
+  assert.equal(at('2026-12-07T09:00:00', '0').globals.EsNextTime, '13.07');
+  assert.equal(at('2026-12-07T09:00:00', '1').globals.EsNextTime, '13.02');   // at least 5
+  assert.equal(at('2026-12-07T09:00:00', '999').globals.EsNextTime, '12.07'); // at most 60
+  assert.equal(at('2026-12-07T09:00:00', 'abc').globals.EsNextTime, '12.57'); // default 10
+  assert.deepEqual(taskNames(at('2026-12-07T12:57:00', 'off')), ['eSolat Jadual']);
+});
+
+test('run: a reminder that is late by up to 2 minutes still shows the real minutes left', () => {
+  const s = tasker({ now: '2026-12-07T12:59:00', globals: BASE, files: HAVE_2026 }).run('run');
+  assert.equal(s.globals.EsRemindTitle, 'Zohor dalam 8 minit');
+});
+
+test('run: Syuruk still wakes the task (Upcoming moves to Zohor)', () => {
+  const s = tasker({ now: '2026-12-07T06:30:00', globals: BASE, files: HAVE_2026 }).run('run');
+  assert.match(s.globals.EsNextTime, /^07\.0\d$/);
+});
+
+// 2026-03-01 is 11 Ramadan 1447 in the fixture.
+const RAMADAN_DAY = JSON.parse(FIXTURE).prayerTime.find((e) => e.date === '01-Mac-2026');
+test('fixture: 1 March 2026 is in Ramadan', () => assert.match(RAMADAN_DAY.hijri, /^1447-09-/));
+
+test('run: Ramadan -> Imsak alert instead of the Subuh reminder', () => {
+  const im = RAMADAN_DAY.imsak.slice(0, 5);
+  const before = tasker({ now: '2026-03-01T04:00:00', globals: BASE, files: HAVE_2026 }).run('run');
+  assert.equal(before.globals.EsNextTime, im.replace(':', '.'));
+  assert.equal(before.globals.EsNextName, 'Subuh');
+  const s = tasker({ now: `2026-03-01T${im}:00`, globals: BASE, files: HAVE_2026 }).run('run');
+  assert.deepEqual(taskNames(s), ['eSolat Peringatan', 'eSolat Jadual']);
+  assert.match(s.globals.EsRemindTitle, /^Imsak - \d:\d\d AM$/);
+  assert.match(s.globals.EsRemindText, /imsak.*Subuh pada \d:\d\d AM/);
+  assert.equal(s.globals.EsNextTime, RAMADAN_DAY.fajr.slice(0, 5).replace(':', '.'));
+  // Imsak on the Hijri line, Kiblat still the last line
+  const rows = s.globals.EsJadualHtml.split('<br>\n');
+  assert.match(rows[4], /^11 Ramadan 1447 · Imsak 6:07 AM$/);
+  assert.match(rows[6], /^Kiblat/);
+  // other prayers still get reminders in Ramadan
+  const z = tasker({ now: '2026-03-01T09:00:00', globals: BASE, files: HAVE_2026 }).run('run');
+  assert.notEqual(z.globals.EsNextTime, RAMADAN_DAY.dhuhr.slice(0, 5).replace(':', '.'));
+});
+
+test('run: outside Ramadan no Imsak line', () => {
+  const s = tasker({ now: '2026-12-07T09:00:00', globals: BASE, files: HAVE_2026 }).run('run');
+  assert.doesNotMatch(s.globals.EsJadualHtml, /Imsak/);
+});
+
+// ------------------------------------------------------ next year, tidying up
+test('prepare: December without next year\'s file -> fetch it, with the POST body', () => {
+  const s = tasker({ now: '2026-12-07T08:00:00', globals: BASE, files: HAVE_2026 }).run('prepare');
+  assert.equal(s.locals.need_next, '1');
+  assert.equal(s.locals.next_body, 'datestart=2027-01-01&dateend=2027-12-31');
+  assert.equal(s.globals.EsPeringatan, '10');
+});
+
+test('prepare: no next-year fetch outside December, or once the file is here', () => {
+  const nov = tasker({ now: '2026-11-30T08:00:00', globals: BASE, files: HAVE_2026 }).run('prepare');
+  assert.equal(nov.locals.need_next, '0');
+  const y2027 = FIXTURE.replaceAll('2026', '2027');
+  const have = tasker({ now: '2026-12-07T08:00:00', globals: BASE,
+    files: { ...HAVE_2026, 'eSolat/SGR01_2027.json': y2027 } }).run('prepare');
+  assert.equal(have.locals.need_next, '0');
+});
+
+function housekeep({ now, files, locals = {}, globals = BASE }) {
+  // Like tasker(), plus listFiles (full paths, as on the phone) and deleteFile.
+  const s = tasker({ now, globals, locals, files });
+  s.deleted = [];
+  s.run = (name) => {
+    const ctxScript = fs.readFileSync(path.join(ROOT, 'dist/js', name + '.js'), 'utf8');
+    vm.runInNewContext(ctxScript, {
+      __ES_NOW__: now,
+      global: (n) => s.globals[n], setGlobal: (n, v) => { s.globals[n] = String(v); },
+      local: (n) => s.locals[n], setLocal: (n, v) => { s.locals[n] = String(v); },
+      readFile: (p) => { if (!(p in s.files)) throw new Error('no file'); return s.files[p]; },
+      writeFile: (p, t) => { s.files[p] = t; },
+      listFiles: (dir) => Object.keys(s.files).filter((p) => p.startsWith(dir + '/'))
+        .map((p) => '/storage/emulated/0/' + p).join('\n'),
+      deleteFile: (p) => { s.deleted.push(p); delete s.files[p]; },
+    });
+    return s;
+  };
+  return s;
+}
+
+test('housekeep: saves a valid next-year download, ignores NO_RECORD', () => {
+  const y2027 = FIXTURE.replaceAll('2026', '2027');
+  const ok = housekeep({ now: '2026-12-07T08:00:00', locals: { need_next: '1' },
+    files: { ...HAVE_2026, 'eSolat/muat_turun_tahun_depan.json': y2027 } }).run('housekeep');
+  assert.equal(ok.files['eSolat/SGR01_2027.json'], JSON.stringify(JSON.parse(y2027)));
+  const no = housekeep({ now: '2026-12-07T08:00:00', locals: { need_next: '1' },
+    files: { ...HAVE_2026, 'eSolat/muat_turun_tahun_depan.json':
+      '{"prayerTime":{"data":["No data available for the current request"]},"status":"NO_RECORD!","zone":"SGR01"}' } })
+    .run('housekeep');
+  assert.ok(!('eSolat/SGR01_2027.json' in no.files));
+});
+
+test('housekeep: deletes other zones, past years and old-project files, once a day', () => {
+  const files = { ...HAVE_2026, 'eSolat/SGR01_2027.json': 'x', 'eSolat/SGR01_2025.json': 'x', 'eSolat/WLY01_2026.json': 'x',
+    'eSolat/data.json': 'x', 'eSolat/controller.js': 'x', 'eSolat/SGR01.json': 'x',
+    'eSolat/azan.mp3': 'x', 'eSolat/azanFajr.mp3': 'x', 'eSolat/muat_turun.json': 'x', 'eSolat/notes.txt': 'x' };
+  const s = housekeep({ now: '2026-12-07T08:00:00', files }).run('housekeep');
+  assert.deepEqual(s.deleted.sort(), ['eSolat/SGR01.json', 'eSolat/SGR01_2025.json', 'eSolat/WLY01_2026.json',
+    'eSolat/controller.js', 'eSolat/data.json']);
+  assert.ok(s.files['eSolat/SGR01_2026.json'] && s.files['eSolat/SGR01_2027.json'] && s.files['eSolat/azan.mp3']);
+  s.files['eSolat/WLY01_2026.json'] = 'x';
+  s.deleted.length = 0;
+  s.run('housekeep');
+  assert.deepEqual(s.deleted, [], 'only once a day');
+});
+
+test('housekeep: never deletes anything when this year\'s file is not valid', () => {
+  const s = housekeep({ now: '2027-01-01T00:01:00', files: { ...HAVE_2026, 'eSolat/WLY01_2026.json': 'x' } })
+    .run('housekeep');
+  assert.deepEqual(s.deleted, []);
 });
 
 // --------------------------------------------------------------- zone picker

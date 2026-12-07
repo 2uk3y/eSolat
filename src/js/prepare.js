@@ -4,6 +4,9 @@
 //   need_zone = 1  -> no zone yet, open the zone picker and stop
 //   need_dl   = 1  -> this year's data is missing or invalid (or a refresh
 //                      was asked for), so download it
+//   need_next = 1  -> it is December and next year's data isn't here yet, so
+//                      try to fetch it (after the notification is updated);
+//                      next_body is the POST body for that request
 // ---------------------------------------------------------------------------
 
 var zone = g('EsZone');
@@ -24,9 +27,11 @@ if (zone && !ZONES[zone]) {
 if (!zone) {
   setLocal('need_zone', '1');
   setLocal('need_dl', '0');
+  setLocal('need_next', '0');
 } else {
   if (g('EsZoneName') !== ZONES[zone]) setGlobal('EsZoneName', ZONES[zone]);
   if (!g('EsAzan')) setGlobal('EsAzan', 'on');
+  if (!g('EsPeringatan')) setGlobal('EsPeringatan', '10');
 
   var year = esNow().getFullYear();
   var have = indexYear(readJson(dataPath(zone, year)), zone, year);
@@ -34,4 +39,12 @@ if (!zone) {
 
   setLocal('need_zone', '0');
   setLocal('need_dl', (!have || force) ? '1' : '0');
+
+  // JAKIM publishes next year's times some time in December. Fetching them
+  // early means 1 January needs no internet. Until they're out the API
+  // answers NO_RECORD (a few hundred bytes), so trying on every run is cheap.
+  var ny = year + 1;
+  var haveNext = esNow().getMonth() !== 11 || indexYear(readJson(dataPath(zone, ny)), zone, ny);
+  setLocal('need_next', haveNext ? '0' : '1');
+  setLocal('next_body', 'datestart=' + ny + '-01-01&dateend=' + ny + '-12-31');
 }
