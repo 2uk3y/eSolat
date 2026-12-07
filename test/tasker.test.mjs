@@ -111,6 +111,11 @@ function checkColumns(top, bottom, label) {
   assert.equal(b.starts.length, 5, label);
   assert.doesNotMatch(top + '\n' + bottom, /^ /m, 'a leading space gets trimmed');
   a.starts.forEach((x, i) => assert.ok(Math.abs(x - b.starts[i]) <= 5, `${label} column ${i} centre: ${x} vs ${b.starts[i]}`));
+  // even grid: every step between column centres is the same (within 15 px; pads come in 24 and 9 px steps)
+  for (const r of [a, b]) {
+    const steps = r.starts.slice(1).map((x, i) => x - r.starts[i]);
+    assert.ok(Math.max(...steps) - Math.min(...steps) <= 15, `${label}: uneven columns ${steps}`);
+  }
   assert.ok(Math.max(a.width, b.width) <= 680, `${label}: row too wide (${a.width}, ${b.width})`);
 }
 

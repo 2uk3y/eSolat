@@ -1,5 +1,5 @@
 (function () {
-var ES_BUILD = '2026-12-08 02:53';
+var ES_BUILD = '2026-12-08 03:07';
 // ===== common.js =====
 // ---------------------------------------------------------------------------
 // eSolat - shared helpers. build.py prepends this file to every JavaScriptlet
@@ -329,7 +329,6 @@ var BLANK = '⠀';
 var W_BLANK = 24, W_SPACE = 9;
 var W_DIGIT = 21, W_ONE = 16.5, W_COLON = 6.5;
 var NAME_W = { Subuh: 102, Syuruk: 107, Zohor: 97, Asar: 72, Maghrib: 132, Isyak: 77 };
-var COL_GAP = 40;
 // The next prayer's column gets this marker in front of BOTH its name and its
 // time, so the two rows shift by the same amount and stay lined up even if
 // the real width differs from the estimate (only the row length changes).
@@ -364,64 +363,89 @@ var PADS = (function () {
   return list;
 })();
 
-// Pick the padding for every column at once (a small search over both rows):
-// each time is centred under its name (centres within MAX_SKEW px), the whole
-// row must fit in MAX_ROW px, and gaps should be close to COL_GAP. The first
-// column may need a leading pad too; it must not start with a space (the
-// phone trims it), so only pads that start with a blank qualify there.
+// Even columns: every time is centred under its name (centres within
+// MAX_SKEW px), and the step from one column's centre to the next is as close
+// as it can get to one value S for the whole row (pads only come in 24 and
+// 9 px steps, so not exactly). The times are all about the same width, so
+// equal steps make the gaps between them equal too. S is tried from the
+// widest that fits MAX_ROW downwards; the smallest total error wins, with a
+// slight preference for wide. The first column may need a leading pad; it
+// must not start with a space (the phone trims it), so only pads that start
+// with a blank qualify there.
 var MAX_SKEW = 5;
 var MAX_ROW = 680;
+var STEP_TOL = 15;   // a step further than this from S is not considered
 var LEAD_PADS = [{ text: '', width: 0 }].concat(PADS.filter(function (p) { return p.text.charAt(0) === BLANK; }));
-// markKey: the TABLE key to mark as next (none for Syuruk, which isn't shown).
-function timetableRows(day, markKey) {
-  var cols = [];
-  for (var i = 0; i < TABLE.length; i++) {
-    var time = fmtShort(day[TABLE[i][0]]);           // "5:54": a leading zero makes the row wrap
-    var mark = TABLE[i][0] === markKey;
-    cols.push({ name: (mark ? MARK : '') + TABLE[i][1], time: (mark ? MARK : '') + time,
-      wName: NAME_W[TABLE[i][1]] + (mark ? W_MARK : 0), wTime: timeWidth(time) + (mark ? W_MARK : 0) });
+
+// The pads that put an item of width w, pen at x, with its centre within
+// [lo, hi]. c0: the first column (leading pads, no lower limit).
+function padsFor(c0, x, w, lo, hi) {
+  var pads = c0 ? LEAD_PADS : PADS, out = [];
+  for (var a = 0; a < pads.length; a++) {
+    var centre = x + pads[a].width + w / 2;
+    if (centre >= lo && centre <= hi) out.push({ pad: pads[a], centre: centre });
   }
-  // state: pen positions after column i in each row, cost so far, text so far
-  var states = [{ xt: 0, xb: 0, cost: 0, top: '', bottom: '' }];
-  for (var c = 0; c < cols.length; c++) {
+  return out;
+}
+
+// Both rows for one step S. Returns { text, cost } or null.
+function fitRows(top, bottom, S) {
+  var states = [{ xt: 0, xb: 0, pc: 0, cost: 0, top: '', bottom: '' }];
+  for (var c = 0; c < top.length; c++) {
     var next = {};
-    var pads = c === 0 ? LEAD_PADS : PADS;
-    var col = cols[c], half = (col.wName - col.wTime) / 2;
     for (var n = 0; n < states.length; n++) {
       var st = states[n];
-      var edge = Math.max(st.xt, st.xb);
-      var gapWant = c === 0 ? 0 : COL_GAP;
-      for (var a = 0; a < pads.length; a++) {
-        var sx = st.xt + pads[a].width;
-        if (sx > edge + gapWant + Math.abs(half) + 2 * W_BLANK) continue;
-        for (var b = 0; b < pads.length; b++) {
-          var sy = st.xb + pads[b].width;
-          var skew = Math.abs(sx + half - sy);       // centre of name vs centre of time
+      var lo = c === 0 ? 0 : st.pc + S - STEP_TOL, hi = c === 0 ? 3 * W_BLANK + top[0].w : st.pc + S + STEP_TOL;
+      var ta = padsFor(c === 0, st.xt, top[c].w, lo, hi), tb = padsFor(c === 0, st.xb, bottom[c].w, lo, hi);
+      for (var i = 0; i < ta.length; i++) {
+        for (var j = 0; j < tb.length; j++) {
+          var skew = Math.abs(ta[i].centre - tb[j].centre);
           if (skew > MAX_SKEW) continue;
-          if (c > 0 && Math.min(sx, sy) < edge + W_SPACE) continue;
-          var xt = sx + col.wName, xb = sy + col.wTime;
+          var xt = st.xt + ta[i].pad.width + top[c].w, xb = st.xb + tb[j].pad.width + bottom[c].w;
           if (Math.max(xt, xb) > MAX_ROW) continue;
-          var cost = st.cost + Math.abs(Math.min(sx, sy) - edge - gapWant) + 2 * skew;
-          var key = Math.round(xt) + ',' + Math.round(xb);
+          var pc = (ta[i].centre + tb[j].centre) / 2;
+          var cost = st.cost + 2 * skew + (c === 0 ? pc / 8 : 6 * Math.abs(pc - st.pc - S));
+          var key = Math.round(xt * 2) + ',' + Math.round(xb * 2);
           if (!next[key] || cost < next[key].cost) {
-            next[key] = { xt: xt, xb: xb, cost: cost,
-              top: st.top + pads[a].text + col.name, bottom: st.bottom + pads[b].text + col.time };
+            next[key] = { xt: xt, xb: xb, pc: pc, cost: cost,
+              top: st.top + ta[i].pad.text + top[c].text, bottom: st.bottom + tb[j].pad.text + bottom[c].text };
           }
         }
       }
     }
     states = [];
     for (var k in next) states.push(next[k]);
-    if (!states.length) break;
+    if (!states.length) return null;
   }
-  if (states.length) {
-    states.sort(function (p, q) { return p.cost - q.cost; });
-    return states[0].top + '<br>\n' + states[0].bottom;
+  states.sort(function (p, q) { return p.cost - q.cost; });
+  return { text: states[0].top + '<br>\n' + states[0].bottom, cost: states[0].cost };
+}
+
+// markKey: the TABLE key to mark as next (none for Syuruk, which isn't shown).
+function timetableRows(day, markKey) {
+  var top = [], bottom = [];
+  for (var i = 0; i < TABLE.length; i++) {
+    var time = fmtShort(day[TABLE[i][0]]);           // "5:54": a leading zero makes the row wrap
+    var mark = TABLE[i][0] === markKey, mw = mark ? W_MARK : 0, m = mark ? MARK : '';
+    top.push({ text: m + TABLE[i][1], w: NAME_W[TABLE[i][1]] + mw });
+    bottom.push({ text: m + time, w: timeWidth(time) + mw });
   }
+  var last = top.length - 1;
+  var half0 = Math.max(top[0].w, bottom[0].w) / 2;
+  var halfN = Math.max(top[last].w, bottom[last].w) / 2;
+  var maxS = Math.floor((MAX_ROW - half0 - halfN) / last);
+  var best = null;
+  for (var S = maxS; S > maxS - 20; S -= 2) {
+    var r = fitRows(top, bottom, S);
+    if (!r) continue;
+    var cost = r.cost + (maxS - S);                    // a little for a narrow grid
+    if (!best || cost < best.cost) best = { cost: cost, text: r.text };
+  }
+  if (best) return best.text;
   // Should not happen; fall back to plain single spaces.
-  var t = [], b2 = [];
-  for (var m = 0; m < cols.length; m++) { t.push(cols[m].name); b2.push(cols[m].time); }
-  return t.join(' ') + '<br>\n' + b2.join(' ');
+  var t2 = [], b2 = [];
+  for (var j = 0; j <= last; j++) { t2.push(top[j].text); b2.push(bottom[j].text); }
+  return t2.join(' ') + '<br>\n' + b2.join(' ');
 }
 
 function main() {
