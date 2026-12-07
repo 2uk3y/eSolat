@@ -97,10 +97,11 @@ function layout(row) {
       for (const c of tok) x += PX[c];
       continue;
     }
-    starts.push(x);
     const mark = tok.startsWith('▸') ? PX['▸'] : 0;
     const word = mark ? tok.slice(1) : tok;
-    x += mark + (NAME_PX[word] ?? [...word].reduce((a, d) => a + (PX[d] ?? 21), 0));
+    const w = mark + (NAME_PX[word] ?? [...word].reduce((a, d) => a + (PX[d] ?? 21), 0));
+    starts.push(x + w / 2);   // centre of the column
+    x += w;
   }
   return { starts, width: x };
 }
@@ -108,7 +109,8 @@ function checkColumns(top, bottom, label) {
   const a = layout(top), b = layout(bottom);
   assert.equal(a.starts.length, 5, label);
   assert.equal(b.starts.length, 5, label);
-  a.starts.forEach((x, i) => assert.ok(Math.abs(x - b.starts[i]) <= 5, `${label} column ${i}: ${x} vs ${b.starts[i]}`));
+  assert.doesNotMatch(top + '\n' + bottom, /^ /m, 'a leading space gets trimmed');
+  a.starts.forEach((x, i) => assert.ok(Math.abs(x - b.starts[i]) <= 5, `${label} column ${i} centre: ${x} vs ${b.starts[i]}`));
   assert.ok(Math.max(a.width, b.width) <= 680, `${label}: row too wide (${a.width}, ${b.width})`);
 }
 
@@ -125,8 +127,8 @@ test('run: normal morning -> next is Zohor, timetable updated, no alert', () => 
   assert.doesNotMatch(s.globals.EsJadualHtml, /&nbsp;| {2}/);
   const BLANK = '⠀';
   assert.doesNotMatch(s.globals.EsJadualHtml, /[  - 　]/);
-  assert.deepEqual(rows[0].split(/[⠀ ]+/), ['Subuh', '▸Zohor', 'Asar', 'Maghrib', 'Isyak']);
-  assert.match(rows[1], /^5:5\d[⠀ ]+▸1:07[⠀ ]+4:\d\d[⠀ ]+7:\d\d[⠀ ]+8:\d\d$/);
+  assert.deepEqual(rows[0].split(/[⠀ ]+/).filter(Boolean), ['Subuh', '▸Zohor', 'Asar', 'Maghrib', 'Isyak']);
+  assert.match(rows[1], /^[⠀ ]*5:5\d[⠀ ]+▸1:07[⠀ ]+4:\d\d[⠀ ]+7:\d\d[⠀ ]+8:\d\d$/);
   assert.equal(s.globals.EsNextMs, String(new Date(2026, 11, 7, 13, 7).getTime()));
   checkColumns(rows[0], rows[1], '2026-12-07');
   assert.equal(rows[2], BLANK);                                // spacer line
@@ -487,7 +489,7 @@ test('run: the next prayer is marked in both rows, columns still line up all yea
       const s = tasker({ now: iso, globals: BASE, files: HAVE_2026 }).run('run');
       assert.equal(s.globals.EsNextName, name, iso);
       const rows = s.globals.EsJadualHtml.split('<br>\n');
-      const top = rows[0].split(/[⠀ ]+/), bottom = rows[1].split(/[⠀ ]+/);
+      const top = rows[0].split(/[⠀ ]+/).filter(Boolean), bottom = rows[1].split(/[⠀ ]+/).filter(Boolean);
       const i = top.indexOf('▸' + name);
       assert.ok(i >= 0, `${iso}: ${rows[0]}`);
       assert.ok(bottom[i].startsWith('▸'), `${iso}: ${rows[1]}`);
@@ -502,7 +504,7 @@ test('run: Syuruk next -> no mark (it is not in the table); after Isyak Subuh is
   assert.equal(s.globals.EsNextName, 'Syuruk');
   assert.doesNotMatch(s.globals.EsJadualHtml, /▸/);
   const n = tasker({ now: '2026-12-07T21:00:00', globals: BASE, files: HAVE_2026 }).run('run');
-  assert.match(n.globals.EsJadualHtml, /^▸Subuh/);
+  assert.match(n.globals.EsJadualHtml, /^[⠀ ]*▸Subuh/);
 });
 
 test('run: EsNextMs counts down to tomorrow\'s Subuh after Isyak, and to the retry on error', () => {

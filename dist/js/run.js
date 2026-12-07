@@ -1,5 +1,5 @@
 (function () {
-var ES_BUILD = '2026-12-08 02:10';
+var ES_BUILD = '2026-12-08 02:40';
 // ===== common.js =====
 // ---------------------------------------------------------------------------
 // eSolat - shared helpers. build.py prepends this file to every JavaScriptlet
@@ -365,10 +365,13 @@ var PADS = (function () {
 })();
 
 // Pick the padding for every column at once (a small search over both rows):
-// each column must start within MAX_SKEW px in both rows, the whole row must
-// fit in MAX_ROW px, and gaps should be close to COL_GAP.
+// each time is centred under its name (centres within MAX_SKEW px), the whole
+// row must fit in MAX_ROW px, and gaps should be close to COL_GAP. The first
+// column may need a leading pad too; it must not start with a space (the
+// phone trims it), so only pads that start with a blank qualify there.
 var MAX_SKEW = 5;
 var MAX_ROW = 680;
+var LEAD_PADS = [{ text: '', width: 0 }].concat(PADS.filter(function (p) { return p.text.charAt(0) === BLANK; }));
 // markKey: the TABLE key to mark as next (none for Syuruk, which isn't shown).
 function timetableRows(day, markKey) {
   var cols = [];
@@ -379,26 +382,30 @@ function timetableRows(day, markKey) {
       wName: NAME_W[TABLE[i][1]] + (mark ? W_MARK : 0), wTime: timeWidth(time) + (mark ? W_MARK : 0) });
   }
   // state: pen positions after column i in each row, cost so far, text so far
-  var states = [{ xt: cols[0].wName, xb: cols[0].wTime, cost: 0, top: cols[0].name, bottom: cols[0].time }];
-  for (var c = 1; c < cols.length; c++) {
+  var states = [{ xt: 0, xb: 0, cost: 0, top: '', bottom: '' }];
+  for (var c = 0; c < cols.length; c++) {
     var next = {};
+    var pads = c === 0 ? LEAD_PADS : PADS;
+    var col = cols[c], half = (col.wName - col.wTime) / 2;
     for (var n = 0; n < states.length; n++) {
       var st = states[n];
       var edge = Math.max(st.xt, st.xb);
-      for (var a = 0; a < PADS.length; a++) {
-        var sx = st.xt + PADS[a].width;
-        if (sx > edge + COL_GAP + 3 * W_BLANK) continue;
-        for (var b = 0; b < PADS.length; b++) {
-          var sy = st.xb + PADS[b].width;
-          var skew = Math.abs(sx - sy);
-          if (skew > MAX_SKEW || Math.min(sx, sy) < edge + W_SPACE) continue;
-          var xt = sx + cols[c].wName, xb = sy + cols[c].wTime;
+      var gapWant = c === 0 ? 0 : COL_GAP;
+      for (var a = 0; a < pads.length; a++) {
+        var sx = st.xt + pads[a].width;
+        if (sx > edge + gapWant + Math.abs(half) + 2 * W_BLANK) continue;
+        for (var b = 0; b < pads.length; b++) {
+          var sy = st.xb + pads[b].width;
+          var skew = Math.abs(sx + half - sy);       // centre of name vs centre of time
+          if (skew > MAX_SKEW) continue;
+          if (c > 0 && Math.min(sx, sy) < edge + W_SPACE) continue;
+          var xt = sx + col.wName, xb = sy + col.wTime;
           if (Math.max(xt, xb) > MAX_ROW) continue;
-          var cost = st.cost + Math.abs(Math.max(sx, sy) - edge - COL_GAP) + 2 * skew;
+          var cost = st.cost + Math.abs(Math.min(sx, sy) - edge - gapWant) + 2 * skew;
           var key = Math.round(xt) + ',' + Math.round(xb);
           if (!next[key] || cost < next[key].cost) {
             next[key] = { xt: xt, xb: xb, cost: cost,
-              top: st.top + PADS[a].text + cols[c].name, bottom: st.bottom + PADS[b].text + cols[c].time };
+              top: st.top + pads[a].text + col.name, bottom: st.bottom + pads[b].text + col.time };
           }
         }
       }
