@@ -44,16 +44,18 @@ function quietWifi() {
   return false;
 }
 
-function azanAllowed() {
-  if (g('EsAzan').toLowerCase() === 'off') return false;
+// Why azan audio is skipped, shown on the azan notification; '' = play it.
+function azanSkipReason(isJumaat) {
+  if (g('EsAzan').toLowerCase() === 'off') return 'azan dimatikan dalam Tetapan';
+  if (isJumaat) return 'solat Jumaat';
   var silent = g('SILENT');
-  if (silent && silent !== 'off') return false;        // phone on vibrate/silent
+  if (silent && silent !== 'off') return 'mod senyap';        // phone on vibrate/silent
   // Do Not Disturb: Tasker's interrupt mode is "all" when it is off, and
   // "priority", "alarms" or "none" when it is on.
   var dnd = g('INTERRUPT').toLowerCase();
-  if (dnd && dnd !== 'all') return false;
-  if (quietWifi()) return false;
-  return true;
+  if (dnd && dnd !== 'all') return 'mod Jangan Ganggu';
+  if (quietWifi()) return 'WiFi senyap';
+  return '';
 }
 
 function isRamadan(entry) {
@@ -262,12 +264,15 @@ function main() {
       continue;
     }
 
+    // Friday Zohor gets the notification but no azan audio (Jumaat prayer).
+    var skip = azanSkipReason(ev.key === 'dhuhr' && isFriday);
     setGlobal('EsAlertName', ev.name);
     setGlobal('EsAlertTime', fmt12(ev.time));
+    setGlobal('EsAlertText', 'Telah masuk waktu solat fardhu ' + ev.name + ' bagi kawasan ' + ZONES[zone] +
+      ' dan kawasan-kawasan yang sewaktu dengannya. Marilah menunaikan solat.' +
+      (skip ? ' (Azan tidak dimainkan: ' + skip + ')' : ''));
     performTask('eSolat Notifikasi Azan', 50);
-
-    // Friday Zohor gets the notification but no azan audio (Jumaat prayer).
-    if (!(ev.key === 'dhuhr' && isFriday) && azanAllowed()) {
+    if (!skip) {
       performTask('eSolat Main Azan', 50, ES_DIR + '/' + (ev.key === 'fajr' ? 'azanFajr.mp3' : 'azan.mp3'));
     }
   }
@@ -311,7 +316,7 @@ function main() {
   //   After Isyak it shows TOMORROW (times, dates, Imsak), so the table
   //   matches "Subuh ... (esok)" and its marker. If tomorrow's data isn't
   //   here (31 Dec without next year's file), it stays on today.
-  //   collapsed: "Asar 4:30 PM, dalam" / (countdown, which HyperOS puts on
+  //   collapsed: "Menuju Asar - 4:30 PM" / (countdown, which HyperOS puts on
   //              its own line under the title) / zone name
   //   expanded:  "WAKTU SOLAT", a row of names, a row of 12-hour times lined
   //              up under the names, a blank line, then the date, Hijri date,
@@ -332,7 +337,7 @@ function main() {
   setGlobal('EsHijri', hijri);
   setGlobal('EsMiladi', miladi);
   setGlobal('EsKiblat', kiblat);
-  setGlobal('EsTitle', next.name + ' ' + fmt12(next.time) + (next.tomorrow ? ' (esok)' : '') + ', dalam');
+  setGlobal('EsTitle', 'Menuju ' + next.name + ' - ' + fmt12(next.time) + (next.tomorrow ? ' (esok)' : ''));
   setGlobal('EsText', ZONES[zone]);
   setGlobal('EsJadualHtml', html);
   performTask('eSolat Jadual', 50);

@@ -398,18 +398,17 @@ TASKS = [
     (904, T_ALERT, [
         an_notify('azan', {
             'notificaitionid': 'AzanNotify',
-            'config_notification_title': '%EsAlertName - %EsAlertTime',
-            'config_notification_text': '%EsZoneName',
-            'TitleExpanded': '%EsAlertName - %EsAlertTime',
-            'TextExpanded': 'Telah masuk waktu solat fardhu <b>%EsAlertName</b> bagi kawasan '
-                            '<b>%EsZoneName</b> &amp; yang sewaktu dengannya.',
+            'config_notification_title': 'Telah masuk waktu %EsAlertName',
+            'config_notification_text': '%EsAlertTime · %EsZoneName',
+            'TitleExpanded': 'Telah masuk waktu %EsAlertName · %EsAlertTime',
+            'TextExpanded': '%EsAlertText',
             'config_notification_icon': ICON_URL,
             'UseHTML': 'true',
             'config_notification_persistent': 'false',
             'config_notification_priority': NULL,
             'config_notification_action_on_dismiss': CMD_STOP,
             'config_notification_action_button1': CMD_STOP,
-            'config_notification_action_label1': 'Senyapkan',
+            'config_notification_action_label1': 'Henti Azan',
             'config_action_1_icon': 'ic_launcher',
             'Button1UnlockScreen': 'false',
             'config_notification_action_button2': NULL,
@@ -418,8 +417,8 @@ TASKS = [
             'Button2UnlockScreen': 'false',
             'GroupKey': 'Azan',
             'NotificationChannelId': 'AzanNotification',
-        }, f'Use HTML: true\nTitle: %EsAlertName - %EsAlertTime\nText: %EsZoneName\nId: AzanNotify\n'
-           f'Action on Dismiss: {CMD_STOP}\nButton 1: {CMD_STOP} (Senyapkan)', label='Notifikasi azan'),
+        }, f'Use HTML: true\nTitle: Telah masuk waktu %EsAlertName\nText: %EsAlertTime · %EsZoneName\nId: AzanNotify\n'
+           f'Action on Dismiss: {CMD_STOP}\nButton 1: {CMD_STOP} (Henti Azan)', label='Notifikasi azan'),
     ]),
     (909, T_REMIND, [
         an_notify('peringatan', {
@@ -534,7 +533,7 @@ DESCRIPTION = """<p>
         <li>Notifikasi jadual waktu solat, dengan butang <b>Muat Semula</b>, <b>Tukar Zon</b> dan <b>Kemas Kini</b></li>
         <li>Notifikasi dan azan apabila masuk waktu (azan Subuh berasingan; Jumaat tanpa azan; tiada azan dalam mod senyap atau Jangan Ganggu)</li>
         <li>Peringatan beberapa minit sebelum masuk waktu, dan notifikasi Imsak dalam bulan Ramadan</li>
-        <li>Leret atau tekan <b>Senyapkan</b> pada notifikasi azan untuk menghentikan azan</li>
+        <li>Leret atau tekan <b>Henti Azan</b> pada notifikasi azan untuk menghentikan azan</li>
         <li>Kiraan detik ke waktu solat seterusnya pada notifikasi, dan tanda ▸ pada jadual (selepas Isyak, jadual esok)</li>
         <li>Tekan notifikasi jadual untuk <b>Tetapan</b>: azan, peringatan, WiFi senyap dan zon</li>
         <li>Amaran dari 28 Disember jika data tahun depan belum diterbitkan</li>

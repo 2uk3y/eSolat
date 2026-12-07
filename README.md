@@ -94,7 +94,8 @@ can still be set by hand:
 
 Azan audio is also skipped when the phone is on vibrate/silent or Do Not
 Disturb (`%INTERRUPT` is not `all`), and for Friday
-Zohor (notification only).
+Zohor (notification only). The azan notification then says why, e.g.
+`(Azan tidak dimainkan: mod Jangan Ganggu)`.
 
 ## Installing
 

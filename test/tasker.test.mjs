@@ -119,7 +119,7 @@ test('run: normal morning -> next is Zohor, timetable updated, no alert', () => 
   assert.equal(s.globals.EsNextTime, '12.57');                 // wakes for the 10-minute reminder
   assert.equal(s.globals.EsNextDisplay, '1:07 PM');
   assert.deepEqual(taskNames(s), ['eSolat Jadual']);
-  assert.equal(s.globals.EsTitle, 'Zohor 1:07 PM, dalam');
+  assert.equal(s.globals.EsTitle, 'Menuju Zohor - 1:07 PM');
   assert.equal(s.globals.EsText, 'Gombak, Petaling, Sepang, Hulu Langat, Hulu Selangor, Shah Alam');
   const rows = s.globals.EsJadualHtml.split('<br>\n');
   assert.doesNotMatch(s.globals.EsJadualHtml, /&nbsp;| {2}/);
@@ -143,6 +143,8 @@ test('run: at Zohor -> notification + azan, next is Asar', () => {
   assert.deepEqual(s.tasks, [['eSolat Notifikasi Azan'], ['eSolat Main Azan', 'eSolat/azan.mp3'], ['eSolat Jadual']]);
   assert.equal(s.globals.EsAlertName, 'Zohor');
   assert.equal(s.globals.EsAlertTime, '1:07 PM');
+  assert.match(s.globals.EsAlertText, /^Telah masuk waktu solat fardhu Zohor bagi kawasan .+ dan kawasan-kawasan yang sewaktu dengannya\. Marilah menunaikan solat\.$/);
+  assert.doesNotMatch(s.globals.EsAlertText, /tidak dimainkan/);
   assert.equal(s.globals.EsNextName, 'Asar');
 });
 
@@ -168,7 +170,7 @@ test('run: Tasker running 2 minutes late still alerts, 3 minutes late does not',
 test('run: Syuruk is not in the table but is still the next one', () => {
   const s = tasker({ now: '2026-12-07T06:30:00', globals: BASE, files: HAVE_2026 }).run('run');
   assert.equal(s.globals.EsNextName, 'Syuruk');
-  assert.match(s.globals.EsTitle, /^Syuruk 7:0\d AM, dalam$/);
+  assert.match(s.globals.EsTitle, /^Menuju Syuruk - 7:0\d AM$/);
   assert.doesNotMatch(s.globals.EsJadualHtml.split('<br>')[0], /Syuruk/);
 });
 
@@ -182,15 +184,18 @@ test('run: Friday Zohor stays "Zohor", notification only', () => {
   const s = tasker({ now: '2026-12-04T13:06:00', globals: BASE, files: HAVE_2026 }).run('run');
   assert.deepEqual(taskNames(s), ['eSolat Notifikasi Azan', 'eSolat Jadual']);
   assert.equal(s.globals.EsAlertName, 'Zohor');
+  assert.match(s.globals.EsAlertText, /\(Azan tidak dimainkan: solat Jumaat\)$/);
   const before = tasker({ now: '2026-12-04T10:00:00', globals: BASE, files: HAVE_2026 }).run('run');
   assert.equal(before.globals.EsNextName, 'Zohor');
 });
 
 test('run: no azan when phone is silent, %EsAzan=off, or on a quiet WiFi', () => {
-  for (const extra of [{ SILENT: 'vibrate' }, { EsAzan: 'off' }, { INTERRUPT: 'priority' }, { INTERRUPT: 'none' },
-    { EsSenyapWifi: 'Pejabat, OFFICE_STAFF', WIFII: '>>> CONNECTION <<<\n"OFFICE_STAFF"\nMac: x' }]) {
+  for (const [extra, why] of [[{ SILENT: 'vibrate' }, 'mod senyap'], [{ EsAzan: 'off' }, 'azan dimatikan dalam Tetapan'],
+    [{ INTERRUPT: 'priority' }, 'mod Jangan Ganggu'], [{ INTERRUPT: 'none' }, 'mod Jangan Ganggu'],
+    [{ EsSenyapWifi: 'Pejabat, OFFICE_STAFF', WIFII: '>>> CONNECTION <<<\n"OFFICE_STAFF"\nMac: x' }, 'WiFi senyap']]) {
     const s = tasker({ now: '2026-12-07T13:07:00', globals: { ...BASE, ...extra }, files: HAVE_2026 }).run('run');
     assert.deepEqual(taskNames(s), ['eSolat Notifikasi Azan', 'eSolat Jadual'], JSON.stringify(extra));
+    assert.ok(s.globals.EsAlertText.endsWith(' (Azan tidak dimainkan: ' + why + ')'), JSON.stringify(extra));
   }
   // Do Not Disturb off ("all") does not mute
   const on = tasker({ now: '2026-12-07T13:07:00', globals: { ...BASE, INTERRUPT: 'all' }, files: HAVE_2026 }).run('run');
