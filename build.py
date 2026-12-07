@@ -396,6 +396,12 @@ TASKS = [
         an_tile('tile', '%EsNextName', '%EsNextDisplay', label='Jubin tetapan pantas'),
     ]),
     (904, T_ALERT, [
+        # run.js fills %EsAlertText before calling this task. If the task runs
+        # any other way (e.g. by hand from Tasker) it is still unset, so give
+        # it the standard wording rather than an empty expanded text.
+        var_set('%EsAlertText', 'Telah masuk waktu solat fardhu %EsAlertName bagi kawasan %EsZoneName '
+                'dan kawasan-kawasan yang sewaktu dengannya. Marilah menunaikan solat.',
+                cond=[('%EsAlertText', NOT_SET, '')], label='Teks azan lalai'),
         an_notify('azan', {
             'notificaitionid': 'AzanNotify',
             'config_notification_title': 'Telah masuk waktu %EsAlertName',
