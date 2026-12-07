@@ -1,5 +1,5 @@
 (function () {
-var ES_BUILD = '2026-12-08 01:16';
+var ES_BUILD = '2026-12-08 01:34';
 // ===== common.js =====
 // ---------------------------------------------------------------------------
 // eSolat - shared helpers. build.py prepends this file to every JavaScriptlet
@@ -251,7 +251,6 @@ function showError(now, msg) {
   var retry = new Date(now.getTime() + RETRY_MIN * 60000);
   setGlobal('EsNextTime', pad2(retry.getHours()) + '.' + pad2(retry.getMinutes()));
   setGlobal('EsNextMs', String(retry.getTime()));      // countdown to the retry
-  setGlobal('EsCountLabel', 'Cuba lagi dalam');
   performTask('eSolat Jadual', 50);
 }
 
@@ -282,7 +281,7 @@ function isRamadan(entry) {
 //   azan    a prayer starts (alert, maybe audio)
 //   remind  a prayer starts in a few minutes
 //   imsak   Ramadan only: stop eating sahur
-//   tick    Syuruk: no alert, but "Seterusnya" moves on to Zohor
+//   tick    Syuruk: no alert, but the next prayer moves on to Zohor
 // In Ramadan the Subuh reminder is left out: Imsak is 10 minutes before
 // Subuh and takes its place.
 function dayEvents(entry, remind) {
@@ -331,7 +330,7 @@ var COL_GAP = 40;
 var MARK = '▸';
 var W_MARK = 20;   // estimate, not measured
 // Syuruk is left out of the table (it isn't a prayer, and the row is too
-// narrow for six evenly spaced columns); it can still be the "Seterusnya" one.
+// narrow for six evenly spaced columns); it can still be the next one.
 var TABLE = [['fajr', 'Subuh'], ['dhuhr', 'Zohor'], ['asr', 'Asar'],
   ['maghrib', 'Maghrib'], ['isha', 'Isyak']];
 
@@ -523,10 +522,10 @@ function main() {
   var nextAt = new Date(now.getFullYear(), now.getMonth(), now.getDate() + (next.tomorrow ? 1 : 0),
     Math.floor(nm / 60), nm - 60 * Math.floor(nm / 60));
   setGlobal('EsNextMs', String(nextAt.getTime()));
-  setGlobal('EsCountLabel', 'Menuju ' + next.name);   // shown next to the countdown
 
   // 5. Timetable notification, same layout as the old project's waktuSolat:
-  //   collapsed: "WAKTU SOLAT" (fixed in build.py) / "Seterusnya : <b>Asar - 4:30 PM</b>"
+  //   collapsed: "Asar 4:30 PM, dalam" / (countdown, which HyperOS puts on
+  //              its own line under the title) / zone name
   //   expanded:  "WAKTU SOLAT", a row of names, a row of 12-hour times lined
   //              up under the names, a blank line, then the date, Hijri date,
   //              zone name and Kiblat.
@@ -536,7 +535,6 @@ function main() {
   var hijriLine = hijri + (isRamadan(today) && today.imsak ? ' · Imsak ' + fmt12(today.imsak) : '');
   var miladi = fmtMiladi(now);
   var kiblat = decodeEntities(raw.bearing);
-  var upcoming = next.name + ' - ' + fmt12(next.time) + (next.tomorrow ? ' (esok)' : '');
 
   var html = timetableRows(today, next.key) + '<br>\n' + BLANK + '<br>\n' +
     miladi + '<br>\n' + hijriLine + '<br>\n' + ZONES[zone] +
@@ -545,8 +543,8 @@ function main() {
   setGlobal('EsHijri', hijri);
   setGlobal('EsMiladi', miladi);
   setGlobal('EsKiblat', kiblat);
-  setGlobal('EsTitle', upcoming);
-  setGlobal('EsText', 'Seterusnya : <b>' + upcoming + '</b>');
+  setGlobal('EsTitle', next.name + ' ' + fmt12(next.time) + (next.tomorrow ? ' (esok)' : '') + ', dalam');
+  setGlobal('EsText', ZONES[zone]);
   setGlobal('EsJadualHtml', html);
   performTask('eSolat Jadual', 50);
 }

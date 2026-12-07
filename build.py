@@ -362,7 +362,7 @@ TASKS = [
     (903, T_TABLE, [
         an_notify('jadual', {
             'notificaitionid': 'PrayerTimeTable',
-            'config_notification_title': 'WAKTU SOLAT',
+            'config_notification_title': '%EsTitle',
             'config_notification_text': '%EsText',
             'TitleExpanded': 'WAKTU SOLAT',
             'TextExpanded': '%EsJadualHtml',
@@ -376,9 +376,6 @@ TASKS = [
             'UseChronometer': 'true',
             'ChronometerCountDown': 'true',
             'Time': '%EsNextMs',
-            # Wording for the countdown: Android shows the subtext in the
-            # notification header, next to the time.
-            'config_notification_subtext': '%EsCountLabel',
             'config_notification_action_button1': CMD_REFRESH,
             'config_notification_action_label1': 'Muat Semula',
             'config_action_1_icon': 'ic_launcher',
@@ -393,8 +390,8 @@ TASKS = [
             'Button3UnlockScreen': 'false',
             'GroupKey': 'eSolat_table',
             'NotificationChannelId': 'eSolat_time',
-        }, 'Use HTML: true\nTitle: WAKTU SOLAT\nText: %EsText\nTitle Expanded: WAKTU SOLAT\nId: PrayerTimeTable\nPersistent: true\n'
-           f'Action: {CMD_SETTINGS}\nTime: %EsNextMs (countdown)\nSubtext: %EsCountLabel\nButton 1: {CMD_REFRESH} (Muat Semula)\nButton 2: {CMD_ZONE} (Tukar Zon)\n'
+        }, 'Use HTML: true\nTitle: %EsTitle\nText: %EsText\nTitle Expanded: WAKTU SOLAT\nId: PrayerTimeTable\nPersistent: true\n'
+           f'Action: {CMD_SETTINGS}\nTime: %EsNextMs (countdown)\nButton 1: {CMD_REFRESH} (Muat Semula)\nButton 2: {CMD_ZONE} (Tukar Zon)\n'
            f'Button 3: {CMD_UPDATE} (Kemas Kini)', label='Notifikasi jadual'),
         an_tile('tile', '%EsNextName', '%EsNextDisplay', label='Jubin tetapan pantas'),
     ]),

@@ -119,8 +119,8 @@ test('run: normal morning -> next is Zohor, timetable updated, no alert', () => 
   assert.equal(s.globals.EsNextTime, '12.57');                 // wakes for the 10-minute reminder
   assert.equal(s.globals.EsNextDisplay, '1:07 PM');
   assert.deepEqual(taskNames(s), ['eSolat Jadual']);
-  assert.equal(s.globals.EsTitle, 'Zohor - 1:07 PM');
-  assert.equal(s.globals.EsText, 'Seterusnya : <b>Zohor - 1:07 PM</b>');
+  assert.equal(s.globals.EsTitle, 'Zohor 1:07 PM, dalam');
+  assert.equal(s.globals.EsText, 'Gombak, Petaling, Sepang, Hulu Langat, Hulu Selangor, Shah Alam');
   const rows = s.globals.EsJadualHtml.split('<br>\n');
   assert.doesNotMatch(s.globals.EsJadualHtml, /&nbsp;| {2}/);
   const BLANK = '⠀';
@@ -128,7 +128,6 @@ test('run: normal morning -> next is Zohor, timetable updated, no alert', () => 
   assert.deepEqual(rows[0].split(/[⠀ ]+/), ['Subuh', '▸Zohor', 'Asar', 'Maghrib', 'Isyak']);
   assert.match(rows[1], /^5:5\d[⠀ ]+▸1:07[⠀ ]+4:\d\d[⠀ ]+7:\d\d[⠀ ]+8:\d\d$/);
   assert.equal(s.globals.EsNextMs, String(new Date(2026, 11, 7, 13, 7).getTime()));
-  assert.equal(s.globals.EsCountLabel, 'Menuju Zohor');
   checkColumns(rows[0], rows[1], '2026-12-07');
   assert.equal(rows[2], BLANK);                                // spacer line
   assert.deepEqual(rows.slice(3), [
@@ -166,10 +165,10 @@ test('run: Tasker running 2 minutes late still alerts, 3 minutes late does not',
   assert.ok(!taskNames(tooLate).includes('eSolat Notifikasi Azan'));
 });
 
-test('run: Syuruk is not in the table but is still the Seterusnya one', () => {
+test('run: Syuruk is not in the table but is still the next one', () => {
   const s = tasker({ now: '2026-12-07T06:30:00', globals: BASE, files: HAVE_2026 }).run('run');
   assert.equal(s.globals.EsNextName, 'Syuruk');
-  assert.match(s.globals.EsText, /^Seterusnya : <b>Syuruk - 7:0\d AM<\/b>$/);
+  assert.match(s.globals.EsTitle, /^Syuruk 7:0\d AM, dalam$/);
   assert.doesNotMatch(s.globals.EsJadualHtml.split('<br>')[0], /Syuruk/);
 });
 
@@ -297,7 +296,7 @@ test('run: a reminder that is late by up to 2 minutes still shows the real minut
   assert.equal(s.globals.EsRemindTitle, 'Zohor dalam 8 minit');
 });
 
-test('run: Syuruk still wakes the task (Seterusnya moves to Zohor)', () => {
+test('run: Syuruk still wakes the task (next moves to Zohor)', () => {
   const s = tasker({ now: '2026-12-07T06:30:00', globals: BASE, files: HAVE_2026 }).run('run');
   assert.match(s.globals.EsNextTime, /^07\.0\d$/);
 });
@@ -490,7 +489,6 @@ test('run: EsNextMs counts down to tomorrow\'s Subuh after Isyak, and to the ret
   assert.equal(`${d.getHours()}:${d.getMinutes()}`, s.globals.EsNextDisplay.replace(/ AM.*/, ''));
   const e = tasker({ now: '2027-01-01T00:01:00', globals: BASE, files: HAVE_2026 }).run('run');
   assert.equal(Number(e.globals.EsNextMs), new Date('2027-01-01T00:31:00').getTime());
-  assert.equal(e.globals.EsCountLabel, 'Cuba lagi dalam');
 });
 
 // housekeep with performTask recorded (housekeep() has no performTask).
@@ -606,7 +604,8 @@ test('build: timetable notification has the countdown and tap-for-settings', () 
   assert.match(jadual, /<UseChronometer>true<\/UseChronometer>/);
   assert.match(jadual, /<ChronometerCountDown>true<\/ChronometerCountDown>/);
   assert.match(jadual, /<Time>%EsNextMs<\/Time>/);
-  assert.match(jadual, /<config_notification_subtext>%EsCountLabel<\/config_notification_subtext>/);
+  assert.match(jadual, /<config_notification_title>%EsTitle<\/config_notification_title>/);
+  assert.match(jadual, /<TitleExpanded>WAKTU SOLAT<\/TitleExpanded>/);
   assert.match(jadual, /<config_notification_action>esolatSettings<\/config_notification_action>/);
   assert.match(xml, /<nme>eSolat Tetapan<\/nme>/);
 });
