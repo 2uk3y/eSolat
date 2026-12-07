@@ -1,0 +1,215 @@
+(function () {
+var ES_BUILD = '2026-12-07 18:19';
+// ===== common.js =====
+// ---------------------------------------------------------------------------
+// eSolat - shared helpers. build.py prepends this file to every JavaScriptlet
+// that needs it, and wraps the whole thing in an IIFE so nothing leaks out as a
+// Tasker local variable by accident.
+//
+// RULE: never use the percent character in any .js file. Tasker treats it as a
+// variable marker. build.py refuses to build if one is found.
+// ---------------------------------------------------------------------------
+
+var ES_DIR = 'eSolat';
+var ES_TMP = ES_DIR + '/muat_turun.json';
+var PCT = String.fromCharCode(37);
+
+// API dates look like "01-Jan-2026" with Malay month names, not all of them
+// three letters long (August is "Ogos"), so matching uses the first three.
+var API_MONTHS = {
+  Jan: 1, Feb: 2, Mac: 3, Apr: 4, Mei: 5, Jun: 6,
+  Jul: 7, Ogo: 8, Sep: 9, Okt: 10, Nov: 11, Dis: 12,
+  // English fallbacks, in case the API language ever changes
+  Mar: 3, May: 5, Aug: 8, Oct: 10, Dec: 12
+};
+
+var MONTHS_MS = ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai',
+  'Ogos', 'September', 'Oktober', 'November', 'Disember'];
+var DAYS_MS = ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'];
+var HIJRI_MONTHS = ['Muharram', 'Safar', "Rabi'ulawal", "Rabi'ulakhir", 'Jamadilawal',
+  'Jamadilakhir', 'Rejab', "Sya'ban", 'Ramadan', 'Syawal', 'Zulkaedah', 'Zulhijjah'];
+
+// Read a Tasker variable. Returns '' when unset (Tasker may hand back the raw
+// raw variable name for unset variables, so treat that as empty too).
+function clean(v) {
+  if (v === undefined || v === null) return '';
+  v = String(v);
+  return v.charAt(0) === PCT ? '' : v;
+}
+function g(name) { try { return clean(global(name)); } catch (e) { return ''; } }
+function l(name) { try { return clean(local(name)); } catch (e) { return ''; } }
+
+function esNow() {
+  // __ES_NOW__ only exists in the Node test harness.
+  return (typeof __ES_NOW__ !== 'undefined') ? new Date(__ES_NOW__) : new Date();
+}
+
+function pad2(n) { return (n < 10 ? '0' : '') + n; }
+function ymd(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+function dataPath(zone, year) { return ES_DIR + '/' + zone + '_' + year + '.json'; }
+
+// "01-Jan-2026" -> "2026-01-01", or null if unrecognised
+function apiDateKey(s) {
+  var p = String(s || '').split('-');
+  if (p.length !== 3) return null;
+  var m = API_MONTHS[p[1].slice(0, 3)];
+  var d = parseInt(p[0], 10);
+  if (!m || !d || !/^\d{4}$/.test(p[2])) return null;
+  return p[2] + '-' + pad2(m) + '-' + pad2(d);
+}
+
+function readJson(path) {
+  try {
+    var t = readFile(path);
+    return t ? JSON.parse(t) : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+// Check a yearly API response and index it by "YYYY-MM-DD".
+// Returns the index, or null if the data is not a full year for this zone.
+function indexYear(data, zone, year) {
+  if (!data || data.status !== 'OK!' || data.zone !== zone) return null;
+  if (!Array.isArray(data.prayerTime)) return null;
+  var days = {};
+  var count = 0;
+  var prefix = String(year) + '-';
+  for (var i = 0; i < data.prayerTime.length; i++) {
+    var e = data.prayerTime[i];
+    var key = e && apiDateKey(e.date);
+    if (!key || key.indexOf(prefix) !== 0) continue;
+    if (!e.fajr || !e.dhuhr || !e.asr || !e.maghrib || !e.isha) continue;
+    if (!days[key]) count++;
+    days[key] = e;
+  }
+  return count >= 365 ? days : null;
+}
+
+// "13:19:00" -> minutes since midnight
+function minutesOf(t) {
+  var p = String(t).split(':');
+  return parseInt(p[0], 10) * 60 + parseInt(p[1], 10);
+}
+// "13:19:00" -> "1:19"
+function fmtShort(t) {
+  var p = String(t).split(':');
+  var h = parseInt(p[0], 10);
+  var h12 = h === 0 ? 12 : (h > 12 ? h - 12 : h);
+  return h12 + ':' + p[1];
+}
+// "13:19:00" -> "1:19 PM"
+function fmt12(t) {
+  return fmtShort(t) + (parseInt(String(t).split(':')[0], 10) < 12 ? ' AM' : ' PM');
+}
+// "13:19:00" -> "13.19" (the format Tasker's Time context wants)
+function fmtDot(t) {
+  var p = String(t).split(':');
+  return pad2(parseInt(p[0], 10)) + '.' + p[1];
+}
+// "1448-07-21" -> "21 Rejab 1448"
+function fmtHijri(h) {
+  var p = String(h || '').split('-');
+  if (p.length !== 3) return '';
+  return parseInt(p[2], 10) + ' ' + (HIJRI_MONTHS[parseInt(p[1], 10) - 1] || p[1]) + ' ' + p[0];
+}
+// Date -> "Isnin, 7 Disember 2026"
+function fmtMiladi(d) {
+  return DAYS_MS[d.getDay()] + ', ' + d.getDate() + ' ' + MONTHS_MS[d.getMonth()] + ' ' + d.getFullYear();
+}
+// "291&#176; 7&#8242; 23&#8243;" -> "291° 7′ 23″"
+function decodeEntities(s) {
+  return String(s || '').replace(/&#(\d+);/g, function (m, c) { return String.fromCharCode(parseInt(c, 10)); });
+}
+
+// ===== zones.js =====
+// ---------------------------------------------------------------------------
+// eSolat - the JAKIM zone list. This is the ONLY place zones are defined: the
+// zone picker and the main script both use it.
+// Codes were checked against the e-Solat API (period=year) in December 2026.
+// ---------------------------------------------------------------------------
+
+var STATES = [
+  ['JHR', 'Johor'],
+  ['KDH', 'Kedah'],
+  ['KTN', 'Kelantan'],
+  ['MLK', 'Melaka'],
+  ['NGS', 'Negeri Sembilan'],
+  ['PHG', 'Pahang'],
+  ['PLS', 'Perlis'],
+  ['PNG', 'Pulau Pinang'],
+  ['PRK', 'Perak'],
+  ['SBH', 'Sabah'],
+  ['SGR', 'Selangor'],
+  ['SWK', 'Sarawak'],
+  ['TRG', 'Terengganu'],
+  ['WLY', 'Wilayah Persekutuan']
+];
+
+var ZONES = {
+  JHR01: 'Pulau Aur dan Pulau Pemanggil',
+  JHR02: 'Johor Bahru, Kota Tinggi, Mersing, Kulai',
+  JHR03: 'Kluang, Pontian',
+  JHR04: 'Batu Pahat, Muar, Segamat, Gemas Johor, Tangkak',
+  KDH01: 'Kota Setar, Kubang Pasu, Pokok Sena (Daerah Kecil)',
+  KDH02: 'Kuala Muda, Yan, Pendang',
+  KDH03: 'Padang Terap, Sik',
+  KDH04: 'Baling',
+  KDH05: 'Bandar Baharu, Kulim',
+  KDH06: 'Langkawi',
+  KDH07: 'Puncak Gunung Jerai',
+  KTN01: 'Bachok, Kota Bharu, Machang, Pasir Mas, Pasir Puteh, Tanah Merah, Tumpat, Kuala Krai, Mukim Chiku',
+  KTN02: 'Gua Musang (Daerah Galas Dan Bertam), Jeli, Jajahan Kecil Lojing',
+  MLK01: 'Seluruh Negeri Melaka',
+  NGS01: 'Tampin, Jempol',
+  NGS02: 'Jelebu, Kuala Pilah, Rembau',
+  NGS03: 'Port Dickson, Seremban',
+  PHG01: 'Pulau Tioman',
+  PHG02: 'Kuantan, Pekan, Muadzam Shah',
+  PHG03: 'Jerantut, Temerloh, Maran, Bera, Chenor, Jengka',
+  PHG04: 'Bentong, Lipis, Raub',
+  PHG05: 'Genting Sempah, Janda Baik, Bukit Tinggi',
+  PHG06: 'Cameron Highlands, Genting Highlands, Bukit Fraser',
+  PHG07: 'Zon Khas Daerah Rompin (Mukim Rompin, Mukim Endau, Mukim Pontian)',
+  PLS01: 'Kangar, Padang Besar, Arau',
+  PNG01: 'Seluruh Negeri Pulau Pinang',
+  PRK01: 'Tapah, Slim River, Tanjung Malim',
+  PRK02: 'Kuala Kangsar, Sg. Siput, Ipoh, Batu Gajah, Kampar',
+  PRK03: 'Lenggong, Pengkalan Hulu, Grik',
+  PRK04: 'Temengor, Belum',
+  PRK05: 'Kg Gajah, Teluk Intan, Bagan Datuk, Seri Iskandar, Beruas, Parit, Lumut, Sitiawan, Pulau Pangkor',
+  PRK06: 'Selama, Taiping, Bagan Serai, Parit Buntar',
+  PRK07: 'Bukit Larut',
+  SBH01: 'Bahagian Sandakan (Timur), Bukit Garam, Semawang, Temanggong, Tambisan, Bandar Sandakan, Sukau',
+  SBH02: 'Beluran, Telupid, Pinangah, Terusan, Kuamut, Bahagian Sandakan (Barat)',
+  SBH03: 'Lahad Datu, Silabukan, Kunak, Sahabat, Semporna, Tungku, Bahagian Tawau (Timur)',
+  SBH04: 'Bandar Tawau, Balong, Merotai, Kalabakan, Bahagian Tawau (Barat)',
+  SBH05: 'Kudat, Kota Marudu, Pitas, Pulau Banggi, Bahagian Kudat',
+  SBH06: 'Gunung Kinabalu',
+  SBH07: 'Kota Kinabalu, Ranau, Kota Belud, Tuaran, Penampang, Papar, Putatan, Bahagian Pantai Barat',
+  SBH08: 'Pensiangan, Keningau, Tambunan, Nabawan, Bahagian Pendalaman (Atas)',
+  SBH09: 'Beaufort, Kuala Penyu, Sipitang, Tenom, Long Pasia, Membakut, Weston, Bahagian Pendalaman (Bawah)',
+  SGR01: 'Gombak, Petaling, Sepang, Hulu Langat, Hulu Selangor, Shah Alam',
+  SGR02: 'Kuala Selangor, Sabak Bernam',
+  SGR03: 'Klang, Kuala Langat',
+  SWK01: 'Limbang, Lawas, Sundar, Trusan',
+  SWK02: 'Miri, Niah, Bekenu, Sibuti, Marudi',
+  SWK03: 'Pandan, Belaga, Suai, Tatau, Sebauh, Bintulu',
+  SWK04: 'Sibu, Mukah, Dalat, Song, Igan, Oya, Balingian, Kanowit, Kapit',
+  SWK05: 'Sarikei, Matu, Julau, Rajang, Daro, Bintangor, Belawai',
+  SWK06: 'Lubok Antu, Sri Aman, Roban, Debak, Kabong, Lingga, Engkelili, Betong, Spaoh, Pusa, Saratok',
+  SWK07: 'Serian, Simunjan, Samarahan, Sebuyau, Meludam',
+  SWK08: 'Kuching, Bau, Lundu, Sematan',
+  SWK09: 'Zon Khas (Kampung Patarikan)',
+  TRG01: 'Kuala Terengganu, Marang, Kuala Nerus',
+  TRG02: 'Besut, Setiu',
+  TRG03: 'Hulu Terengganu',
+  TRG04: 'Dungun, Kemaman',
+  WLY01: 'Kuala Lumpur, Putrajaya',
+  WLY02: 'Labuan'
+};
+
+// ===== zone_states.js =====
+// eSolat zone picker, step 1: state names for the first list dialog -> state_items
+setLocal('state_items', STATES.map(function (s) { return s[1]; }).join('|'));
+})();

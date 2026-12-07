@@ -1,0 +1,16 @@
+# macOS
+.DS_Store
+
+# editors
+.vscode/
+.idea/
+*.swp
+
+# Python
+__pycache__/
+*.pyc
+
+# screenshots dropped in for debugging
+*.jpeg
+*.jpg
+*.png

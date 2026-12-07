@@ -1,0 +1,442 @@
+#!/usr/bin/env python3
+"""Build dist/eSolat.prj.xml (an importable Tasker project) from src/.
+
+    python3 build.py
+
+All logic lives in src/js/*.js. This script embeds those files in the project
+as JavaScriptlets, so the phone never downloads code. The AutoNotification
+plugin settings come from src/an_templates.json, which was taken from the
+original working project.
+"""
+import json
+import pathlib
+import shutil
+import subprocess
+import sys
+import time
+import uuid
+import xml.etree.ElementTree as ET
+from xml.sax.saxutils import escape
+
+ROOT = pathlib.Path(__file__).resolve().parent
+SRC = ROOT / 'src'
+JS = SRC / 'js'
+DIST = ROOT / 'dist'
+OUT = DIST / 'eSolat.prj.xml'
+
+NOW_MS = int(time.time() * 1000)
+
+# ---- external resources ----------------------------------------------------
+ESOLAT_URL = 'https://www.e-solat.gov.my/index.php'
+AZAN_URL = 'https://drive.google.com/uc?export=download&id=1RJkTdtTgZN-LtvT72L9c21Zu4s9Xs9np'
+AZAN_FAJR_URL = 'https://drive.google.com/uc?export=download&id=1BK-LEIsjBeRMCdqajtohQ18pU4OVofrM'
+
+# ---- Tasker condition operators ---------------------------------------------
+MATCH, NOT_MATCH, IS_SET, NOT_SET = 2, 3, 12, 13
+
+# ---- names, defined once ----------------------------------------------------
+T_MAIN = 'eSolat'
+T_ZONE = 'eSolat Pilih Zon'
+T_TABLE = 'eSolat Jadual'
+# Large notification icon (Twemoji mosque, CC-BY 4.0). AutoNotification caches it.
+ICON_URL = 'https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f54c.png'
+T_ALERT = 'eSolat Notifikasi Azan'
+T_PLAY = 'eSolat Main Azan'
+T_STOP = 'eSolat Henti Azan'
+T_REFRESH = 'eSolat Muat Semula'
+
+CMD_STOP = 'esolatStopAzan'
+CMD_REFRESH = 'esolatRefresh'
+CMD_ZONE = 'esolatZone'
+
+
+# ---------------------------------------------------------------------------
+# JavaScript bundling
+# ---------------------------------------------------------------------------
+# Build stamp: run.js copies it to the global EsVersion, so the phone shows
+# which build is installed (Tasker > Variables > EsVersion).
+BUILD = time.strftime('%Y-%m-%d %H:%M')
+
+
+def js_bundle(*names):
+    parts = []
+    for n in names:
+        text = (JS / f'{n}.js').read_text(encoding='utf-8')
+        if '%' in text:
+            sys.exit(f'build: src/js/{n}.js contains "%"; Tasker would treat it as a variable')
+        parts.append(f'// ===== {n}.js =====\n{text.strip()}\n')
+    return f"(function () {{\nvar ES_BUILD = '{BUILD}';\n" + '\n'.join(parts) + '})();\n'
+
+
+JS_SCRIPTS = {
+    'prepare': js_bundle('common', 'zones', 'prepare'),
+    'run': js_bundle('common', 'zones', 'run'),
+    'zone_states': js_bundle('common', 'zones', 'zone_states'),
+    'zone_list': js_bundle('common', 'zones', 'zone_list'),
+    'zone_save': js_bundle('common', 'zones', 'zone_save'),
+}
+
+
+# ---------------------------------------------------------------------------
+# XML primitives
+# ---------------------------------------------------------------------------
+def x(s):
+    return escape(str(s))
+
+
+def Str(sr, val=''):
+    return f'<Str sr="{sr}" ve="3"/>' if val in (None, '') else f'<Str sr="{sr}" ve="3">{x(val)}</Str>'
+
+
+def Int(sr, val):
+    if isinstance(val, str) and val.startswith('%'):
+        return f'<Int sr="{sr}"><var>{x(val)}</var></Int>'
+    return f'<Int sr="{sr}" val="{int(val)}"/>'
+
+
+def conditions(conds, join='And'):
+    if not conds:
+        return ''
+    out = ['<ConditionList sr="if">']
+    for i in range(len(conds) - 1):
+        out.append(f'<bool{i}>{join}</bool{i}>')
+    for i, (lhs, op, rhs) in enumerate(conds):
+        out.append(f'<Condition sr="c{i}" ve="3"><lhs>{x(lhs)}</lhs><op>{op}</op><rhs>{x(rhs)}</rhs></Condition>')
+    out.append('</ConditionList>')
+    return ''.join(out)
+
+
+class A:
+    """One Tasker action."""
+
+    def __init__(self, code, args, label=None, cont=False, cond=None, join='And'):
+        self.code, self.args, self.label = code, args, label
+        self.cont, self.cond, self.join = cont, cond, join
+
+    def xml(self, idx):
+        head = [f'<code>{self.code}</code>']
+        if self.label:
+            head.append(f'<label>{x(self.label)}</label>')
+        if self.cont:
+            head.append('<se>false</se>')   # continue the task after an error
+        return (f'<Action sr="act{idx}" ve="7">' + ''.join(head) + ''.join(self.args)
+                + conditions(self.cond, self.join) + '</Action>')
+
+
+# ---------------------------------------------------------------------------
+# Built-in Tasker actions (argument layouts copied from the original export)
+# ---------------------------------------------------------------------------
+def javascriptlet(name, label, timeout=45, **kw):
+    return A(129, [Str('arg0', JS_SCRIPTS[name]), Str('arg1'), Int('arg2', 1), Int('arg3', timeout)], label=label, **kw)
+
+
+def perform_task(task, par1='', **kw):
+    return A(130, [Str('arg0', task), Int('arg1', '%priority'), Int('arg10', 1), Str('arg2', par1), Str('arg3'),
+                   Str('arg4'), Int('arg5', 0), Int('arg6', 0), Str('arg7'), Int('arg8', 0), Int('arg9', 0)], **kw)
+
+
+def stop(**kw):
+    return A(137, [Int('arg0', 0), Str('arg1')], **kw)
+
+
+def flash(text, **kw):
+    return A(548, [Str('arg0', text), Int('arg1', 1), Str('arg10'), Int('arg11', 1), Int('arg12', 0), Str('arg13'),
+                   Int('arg14', 0), Str('arg15'), Int('arg2', 0), Str('arg3', 'eSolat'), Str('arg4'), Str('arg5'),
+                   Str('arg6'), Str('arg7'), Str('arg8'), Int('arg9', 1)], **kw)
+
+
+def var_set(name, value, **kw):
+    return A(547, [Str('arg0', name), Str('arg1', value), Int('arg2', 0), Int('arg3', 0), Int('arg4', 0),
+                   Int('arg5', 3), Int('arg6', 0)], **kw)
+
+
+def var_clear(name, **kw):
+    return A(549, [Str('arg0', name), Int('arg1', 0), Int('arg2', 0), Int('arg3', 0)], **kw)
+
+
+def array_set(name, values, sep='|', **kw):
+    return A(354, [Str('arg0', name), Str('arg1', values), Str('arg2', sep)], **kw)
+
+
+def list_dialog(title, items, button, timeout=60, **kw):
+    return A(378, ['<Bundle sr="arg0"><Vals sr="val"/></Bundle>', Int('arg1', 0), Int('arg10', 0), Int('arg11', 0),
+                   Int('arg12', 0), Str('arg13'), Str('arg2', title), Str('arg3', items), Str('arg4'), Str('arg5'),
+                   Str('arg6', button), Str('arg7'), Str('arg8'), Int('arg9', timeout)], cont=True, **kw)
+
+
+def http_get(url, save_to, query='', follow_redirects=False, trust_any_cert=False, **kw):
+    return A(339, ['<Bundle sr="arg0"><Vals sr="val"/></Bundle>', Int('arg1', 0),
+                   Int('arg10', 1 if follow_redirects else 0), Int('arg11', 0), Int('arg12', 1 if trust_any_cert else 0),
+                   Str('arg2', url), Str('arg3'), Str('arg4', query), Str('arg5'), Str('arg6'), Str('arg7', save_to),
+                   Int('arg8', 30), Int('arg9', 0)], cont=True, **kw)
+
+
+def test_file_exists(path, var, **kw):
+    return A(342, [Int('arg0', 5), Str('arg1', path), Str('arg2', var), Int('arg3', 0), Int('arg4', 1)], cont=True, **kw)
+
+
+def delete_file(path, **kw):
+    return A(406, [Str('arg0', path), Int('arg1', 0), Int('arg2', 0), Int('arg3', 1)], cont=True, **kw)
+
+
+def music_play(path, **kw):
+    return A(445, [Str('arg0', path), Int('arg1', 0), Int('arg2', 0), Int('arg3', 3), Int('arg4', 1)], cont=True, **kw)
+
+
+def music_stop(**kw):
+    return A(449, [Int('arg0', 0)], cont=True, **kw)
+
+
+# ---------------------------------------------------------------------------
+# AutoNotification plugin bundles
+# ---------------------------------------------------------------------------
+TPL = json.loads((SRC / 'an_templates.json').read_text(encoding='utf-8'))
+SKIP_REPLACE = {'com.twofortyfouram.locale.intent.extra.BLURB', 'net.dinglisch.android.tasker.RELEVANT_VARIABLES',
+                'net.dinglisch.android.tasker.extras.VARIABLE_REPLACE_KEYS', 'plugininstanceid', 'plugintypeid',
+                'net.dinglisch.android.tasker.subbundled', 'net.dinglisch.android.tasker.JSON_ENCODED_KEYS'}
+
+
+def instance_id(name):
+    return str(uuid.uuid5(uuid.NAMESPACE_URL, f'esolat-tasker/{name}'))
+
+
+def plugin_bundle(template, name, overrides, blurb):
+    vals = {k: [v, t] for k, v, t in TPL[template]}
+    for k, v in overrides.items():
+        if k not in vals:
+            sys.exit(f'build: {template} has no key {k}')
+        vals[k][0] = v
+    vals['plugininstanceid'][0] = instance_id(name)
+    vals['com.twofortyfouram.locale.intent.extra.BLURB'][0] = blurb
+    replace = [k for k, (v, t) in vals.items()
+               if t == 'java.lang.String' and v not in ('', '<null>') and k not in SKIP_REPLACE]
+    vals['net.dinglisch.android.tasker.extras.VARIABLE_REPLACE_KEYS'][0] = \
+        ' '.join(replace + ['plugininstanceid', 'plugintypeid']) + ' '
+    body = ''.join(f'<{k}>{x(v)}</{k}><{k}-type>{x(t)}</{k}-type>' for k, (v, t) in vals.items())
+    return f'<Bundle sr="arg0"><Vals sr="val">{body}</Vals></Bundle>'
+
+
+def an_action(code, template, name, overrides, blurb, timeout, **kw):
+    pkg, activity = TPL[f'{template}_args']
+    return A(code, [plugin_bundle(template, name, overrides, blurb), Str('arg1', pkg), Str('arg2', activity),
+                    Int('arg3', timeout), Int('arg4', 1)], cont=True, **kw)
+
+
+NULL = '<null>'
+
+
+def an_notify(name, o, blurb, **kw):
+    return an_action(166160670, 'an_notify', name, o, blurb, 20, **kw)
+
+
+def an_tile(name, tile_label, subtitle, **kw):
+    params = json.loads(dict((k, v) for k, v, t in TPL['an_tile'])['parameters'])
+    params.update(label=tile_label, subtitle=subtitle)
+    blurb = f'Tile: AutoNotification\nLabel: {tile_label}\nSubtitle: {subtitle}\nState: Active'
+    return an_action(268157305, 'an_tile', name, {'parameters': json.dumps(params, separators=(',', ':'))},
+                     blurb, 60, **kw)
+
+
+def an_command_event(name, command):
+    pkg, activity = TPL['an_command_args']
+    bundle = plugin_bundle('an_command', name, {
+        'config_notification_command': command,
+        'message_single_exact': 'true',
+    }, f'Event Behaviour\nFilter: {command} (exact)')
+    return (f'<Event sr="con0" ve="2"><code>1825107102</code><pri>0</pri>{bundle}'
+            f'{Str("arg1", pkg)}{Str("arg2", activity)}<Int sr="arg3" val="1"/></Event>')
+
+
+# ---------------------------------------------------------------------------
+# Tasks
+# ---------------------------------------------------------------------------
+DL_FLAG = [('%need_dl', MATCH, '1')]
+ZONE_FLAG = [('%need_zone', MATCH, '1')]
+
+TASKS = [
+    (901, T_MAIN, [
+        javascriptlet('prepare', 'Sediakan'),
+        perform_task(T_ZONE, cond=ZONE_FLAG),
+        stop(cond=ZONE_FLAG),
+        flash('eSolat: memuat turun data waktu solat...', cond=DL_FLAG),
+        delete_file('eSolat/muat_turun.json', cond=DL_FLAG),
+        http_get(ESOLAT_URL, 'eSolat/muat_turun.json',
+                 query='r:esolatApi/takwimsolat\nperiod:year\nzone:%EsZone',
+                 trust_any_cert=True, label='Muat turun data', cond=DL_FLAG),
+        test_file_exists('eSolat/azan.mp3', '%azan_ok'),
+        http_get(AZAN_URL, 'eSolat/azan.mp3', follow_redirects=True, label='Muat turun azan',
+                 cond=[('%azan_ok', MATCH, 'false')]),
+        test_file_exists('eSolat/azanFajr.mp3', '%fajr_ok'),
+        http_get(AZAN_FAJR_URL, 'eSolat/azanFajr.mp3', follow_redirects=True, label='Muat turun azan Subuh',
+                 cond=[('%fajr_ok', MATCH, 'false')]),
+        javascriptlet('run', 'Kira waktu solat'),
+    ]),
+    (902, T_ZONE, [
+        javascriptlet('zone_states', 'Senarai negeri'),
+        array_set('%states', '%state_items'),
+        var_clear('%ld_selected'),
+        var_clear('%ld_button'),
+        list_dialog('Pilih Negeri', '%states', 'Batal', label='Dialog negeri'),
+        flash('Pemilihan zon dibatalkan', cond=[('%ld_selected', NOT_SET, '')]),
+        stop(cond=[('%ld_selected', NOT_SET, '')]),
+        javascriptlet('zone_list', 'Senarai zon'),
+        array_set('%zones', '%zone_items'),
+        var_clear('%ld_selected'),
+        var_clear('%ld_button'),
+        list_dialog('Pilih Zon', '%zones', 'Batal', label='Dialog zon'),
+        flash('Pemilihan zon dibatalkan', cond=[('%ld_selected', NOT_SET, '')]),
+        stop(cond=[('%ld_selected', NOT_SET, '')]),
+        javascriptlet('zone_save', 'Simpan zon'),
+        stop(cond=[('%zone_ok', NOT_MATCH, '1')]),
+        flash('Zon solat: %EsZone'),
+        perform_task(T_MAIN),
+    ]),
+    (903, T_TABLE, [
+        an_notify('jadual', {
+            'notificaitionid': 'PrayerTimeTable',
+            'config_notification_title': 'WAKTU SOLAT',
+            'config_notification_text': '%EsText',
+            'TitleExpanded': 'WAKTU SOLAT',
+            'TextExpanded': '%EsJadualHtml',
+            'config_notification_icon': ICON_URL,
+            'UseHTML': 'true',
+            'config_notification_persistent': 'true',
+            'config_notification_priority': '-2',
+            'config_notification_action_button1': CMD_REFRESH,
+            'config_notification_action_label1': 'Muat Semula',
+            'config_action_1_icon': 'ic_launcher',
+            'Button1UnlockScreen': 'false',
+            'config_notification_action_button2': CMD_ZONE,
+            'config_notification_action_label2': 'Tukar Zon',
+            'config_action_2_icon': 'ic_launcher',
+            'Button2UnlockScreen': 'true',
+            'GroupKey': 'eSolat_table',
+            'NotificationChannelId': 'eSolat_time',
+        }, 'Use HTML: true\nTitle: WAKTU SOLAT\nText: %EsText\nTitle Expanded: WAKTU SOLAT\nId: PrayerTimeTable\nPersistent: true\n'
+           f'Button 1: {CMD_REFRESH} (Muat Semula)\nButton 2: {CMD_ZONE} (Tukar Zon)', label='Notifikasi jadual'),
+        an_tile('tile', '%EsNextName', '%EsNextDisplay', label='Jubin tetapan pantas'),
+    ]),
+    (904, T_ALERT, [
+        an_notify('azan', {
+            'notificaitionid': 'AzanNotify',
+            'config_notification_title': '%EsAlertName - %EsAlertTime',
+            'config_notification_text': '%EsZoneName',
+            'TitleExpanded': '%EsAlertName - %EsAlertTime',
+            'TextExpanded': 'Telah masuk waktu solat fardhu <b>%EsAlertName</b> bagi kawasan '
+                            '<b>%EsZoneName</b> &amp; yang sewaktu dengannya.',
+            'config_notification_icon': ICON_URL,
+            'UseHTML': 'true',
+            'config_notification_persistent': 'false',
+            'config_notification_priority': NULL,
+            'config_notification_action_on_dismiss': CMD_STOP,
+            'config_notification_action_button1': CMD_STOP,
+            'config_notification_action_label1': 'Senyapkan',
+            'config_action_1_icon': 'ic_launcher',
+            'Button1UnlockScreen': 'false',
+            'config_notification_action_button2': NULL,
+            'config_notification_action_label2': NULL,
+            'config_action_2_icon': NULL,
+            'Button2UnlockScreen': 'false',
+            'GroupKey': 'Azan',
+            'NotificationChannelId': 'AzanNotification',
+        }, f'Use HTML: true\nTitle: %EsAlertName - %EsAlertTime\nText: %EsZoneName\nId: AzanNotify\n'
+           f'Action on Dismiss: {CMD_STOP}\nButton 1: {CMD_STOP} (Senyapkan)', label='Notifikasi azan'),
+    ]),
+    (905, T_PLAY, [
+        music_stop(),
+        music_play('%par1', label='Main azan'),
+    ]),
+    (906, T_STOP, [
+        music_stop(),
+    ]),
+    (907, T_REFRESH, [
+        var_set('%EsForce', '1'),
+        perform_task(T_MAIN),
+    ]),
+]
+
+TASK_IDS = {name: tid for tid, name, _ in TASKS}
+
+# ---------------------------------------------------------------------------
+# Profiles
+# ---------------------------------------------------------------------------
+PROFILES = [
+    (911, 'eSolat Boot', T_MAIN, '<Event sr="con0" ve="2"><code>411</code><pri>0</pri></Event>'),
+    (912, 'eSolat Tengah Malam', T_MAIN, '<Time sr="con0"><fh>0</fh><fm>1</fm><th>0</th><tm>1</tm></Time>'),
+    (913, 'eSolat Waktu Solat', T_MAIN,
+     '<Time sr="con0"><fromvar>%EsNextTime</fromvar><tovar>%EsNextTime</tovar></Time>'),
+    (914, 'eSolat Henti Azan', T_STOP, an_command_event('cmd-stop', CMD_STOP)),
+    (915, 'eSolat Muat Semula', T_REFRESH, an_command_event('cmd-refresh', CMD_REFRESH)),
+    (916, 'eSolat Tukar Zon', T_ZONE, an_command_event('cmd-zone', CMD_ZONE)),
+]
+
+DESCRIPTION = """<p>
+    Waktu solat Malaysia (data JAKIM e-Solat) dalam notifikasi, dengan azan apabila masuk waktu.
+</p>
+<p>
+    Fungsi:
+    <ul>
+        <li>Notifikasi jadual waktu solat, dengan butang <b>Muat Semula</b> dan <b>Tukar Zon</b></li>
+        <li>Notifikasi dan azan apabila masuk waktu (azan Subuh berasingan; Jumaat tanpa azan)</li>
+        <li>Leret atau tekan <b>Senyapkan</b> pada notifikasi azan untuk menghentikan azan</li>
+        <li>Jubin tetapan pantas (Quick Settings) menunjukkan waktu solat seterusnya</li>
+    </ul>
+</p>
+<p>
+    Tetapan pilihan (pemboleh ubah global):
+    <ul>
+        <li><b>%EsAzan</b> = off untuk notifikasi sahaja tanpa azan</li>
+        <li><b>%EsSenyapWifi</b> = senarai nama WiFi (dipisah koma) di mana azan tidak dimainkan</li>
+    </ul>
+</p>
+<p>
+    Memerlukan: AutoNotification.<br>
+    Data dimuat turun setahun sekali dari <a target="_blank" href="https://www.e-solat.gov.my/">Portal e-Solat</a>, JAKIM,
+    dan disimpan dalam folder eSolat.
+</p>
+<p>
+    Untuk sebarang komen / cadangan, sila hubungi <strong><a target="_blank" href="https://t.me/o2uk3yo">2uk3y</a></strong>
+</p>"""
+
+
+def build():
+    parts = ['<TaskerData sr="" dvi="1" tv="6.7.9">']
+    for pid, name, task, context in PROFILES:
+        parts.append(f'<Profile sr="prof{pid}" ve="2"><cdate>{NOW_MS}</cdate><clp>true</clp><edate>{NOW_MS}</edate>'
+                     f'<id>{pid}</id><mid0>{TASK_IDS[task]}</mid0><nme>{x(name)}</nme>{context}</Profile>')
+    parts.append(
+        '<Project sr="proj0" ve="2">'
+        f'<cdate>{NOW_MS}</cdate><id>{uuid.uuid5(uuid.NAMESPACE_URL, "esolat-tasker/project")}</id>'
+        '<name>eSolat</name>'
+        f'<pids>{",".join(str(p[0]) for p in PROFILES)}</pids>'
+        f'<tids>{",".join(str(t[0]) for t in TASKS)}</tids>'
+        f'<Share sr="Share"><b>false</b><d>{x(DESCRIPTION)}</d><g>AutoNotification,Notifications</g>'
+        '<p>true</p><t>eSolat</t></Share>'
+        '</Project>')
+    for tid, name, actions in TASKS:
+        body = ''.join(a.xml(i) for i, a in enumerate(actions))
+        parts.append(f'<Task sr="task{tid}"><cdate>{NOW_MS}</cdate><edate>{NOW_MS}</edate><id>{tid}</id>'
+                     f'<nme>{x(name)}</nme><pri>100</pri>{body}</Task>')
+    parts.append('</TaskerData>')
+    xml = '\n'.join(parts) + '\n'
+
+    ET.fromstring(xml)   # must be well-formed
+    DIST.mkdir(exist_ok=True)
+    OUT.write_text(xml, encoding='utf-8')
+
+    # Also write the bundled scripts, for the Node tests and for review.
+    jsdir = DIST / 'js'
+    jsdir.mkdir(exist_ok=True)
+    for name, code in JS_SCRIPTS.items():
+        (jsdir / f'{name}.js').write_text(code, encoding='utf-8')
+        if shutil.which('node'):
+            r = subprocess.run(['node', '--check', str(jsdir / f'{name}.js')], capture_output=True, text=True)
+            if r.returncode:
+                sys.exit(f'build: syntax error in {name}.js\n{r.stderr}')
+
+    print(f'built {OUT.relative_to(ROOT)}: {len(PROFILES)} profiles, {len(TASKS)} tasks, '
+          f'{sum(len(a) for _, _, a in TASKS)} actions')
+
+
+if __name__ == '__main__':
+    build()
