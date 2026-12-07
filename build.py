@@ -532,10 +532,10 @@ DESCRIPTION = """<p>
     Fungsi:
     <ul>
         <li>Notifikasi jadual waktu solat, dengan butang <b>Muat Semula</b>, <b>Tukar Zon</b> dan <b>Kemas Kini</b></li>
-        <li>Notifikasi dan azan apabila masuk waktu (azan Subuh berasingan; Jumaat tanpa azan)</li>
+        <li>Notifikasi dan azan apabila masuk waktu (azan Subuh berasingan; Jumaat tanpa azan; tiada azan dalam mod senyap atau Jangan Ganggu)</li>
         <li>Peringatan beberapa minit sebelum masuk waktu, dan notifikasi Imsak dalam bulan Ramadan</li>
         <li>Leret atau tekan <b>Senyapkan</b> pada notifikasi azan untuk menghentikan azan</li>
-        <li>Kiraan detik ke waktu solat seterusnya pada notifikasi, dan tanda ▸ pada jadual</li>
+        <li>Kiraan detik ke waktu solat seterusnya pada notifikasi, dan tanda ▸ pada jadual (selepas Isyak, jadual esok)</li>
         <li>Tekan notifikasi jadual untuk <b>Tetapan</b>: azan, peringatan, WiFi senyap dan zon</li>
         <li>Amaran dari 28 Disember jika data tahun depan belum diterbitkan</li>
         <li>Jubin tetapan pantas (Quick Settings) menunjukkan waktu solat seterusnya</li>

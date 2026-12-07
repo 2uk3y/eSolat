@@ -187,11 +187,14 @@ test('run: Friday Zohor stays "Zohor", notification only', () => {
 });
 
 test('run: no azan when phone is silent, %EsAzan=off, or on a quiet WiFi', () => {
-  for (const extra of [{ SILENT: 'vibrate' }, { EsAzan: 'off' },
+  for (const extra of [{ SILENT: 'vibrate' }, { EsAzan: 'off' }, { INTERRUPT: 'priority' }, { INTERRUPT: 'none' },
     { EsSenyapWifi: 'Pejabat, OFFICE_STAFF', WIFII: '>>> CONNECTION <<<\n"OFFICE_STAFF"\nMac: x' }]) {
     const s = tasker({ now: '2026-12-07T13:07:00', globals: { ...BASE, ...extra }, files: HAVE_2026 }).run('run');
     assert.deepEqual(taskNames(s), ['eSolat Notifikasi Azan', 'eSolat Jadual'], JSON.stringify(extra));
   }
+  // Do Not Disturb off ("all") does not mute
+  const on = tasker({ now: '2026-12-07T13:07:00', globals: { ...BASE, INTERRUPT: 'all' }, files: HAVE_2026 }).run('run');
+  assert.ok(taskNames(on).includes('eSolat Main Azan'));
   // a quiet SSID that is not the current network does not mute
   const s = tasker({ now: '2026-12-07T13:07:00', files: HAVE_2026,
     globals: { ...BASE, EsSenyapWifi: 'Pejabat', WIFII: '>>> CONNECTION <<<\n"Rumah"' } }).run('run');
@@ -206,10 +209,25 @@ test('run: after Isyak -> tomorrow\'s Subuh', () => {
   assert.match(s.globals.EsTitle, /esok/);
 });
 
+test('run: after Isyak the table shows tomorrow; before, today', () => {
+  const day = tasker({ now: '2026-12-07T20:00:00', globals: BASE, files: HAVE_2026 }).run('run');
+  assert.match(day.globals.EsJadualHtml, /Isnin, 7 Disember 2026/);
+  const night = tasker({ now: '2026-12-07T21:00:00', globals: BASE, files: HAVE_2026 }).run('run');
+  const h = night.globals.EsJadualHtml;
+  assert.match(h, /Selasa, 8 Disember 2026/);
+  assert.doesNotMatch(h, /7 Disember/);
+  assert.ok(h.includes(night.globals.EsHijri));
+  assert.notEqual(day.globals.EsHijri, night.globals.EsHijri);
+  // tomorrow's Subuh (5:55) is the marked time, not today's
+  const times = h.split('<br>')[1].split(/[⠀ \n]+/).filter(Boolean);
+  assert.equal(times[0], '▸' + night.globals.EsNextDisplay.replace(/ AM.*/, ''));
+});
+
 test('run: 31 Dec after Isyak, no 2027 file yet -> falls back, no crash', () => {
   const s = tasker({ now: '2026-12-31T21:00:00', globals: BASE, files: HAVE_2026 }).run('run');
   assert.equal(s.globals.EsNextName, 'Subuh');
   assert.equal(s.globals.EsNextTime, '05.56');          // today's Subuh 6:06, minus the reminder
+  assert.match(s.globals.EsJadualHtml, /31 Disember 2026/);   // no 2027 data: stays on today
 });
 
 test('run: 31 Dec after Isyak with the 2027 file -> 1 Jan 2027 times', () => {

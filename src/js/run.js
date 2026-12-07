@@ -48,6 +48,10 @@ function azanAllowed() {
   if (g('EsAzan').toLowerCase() === 'off') return false;
   var silent = g('SILENT');
   if (silent && silent !== 'off') return false;        // phone on vibrate/silent
+  // Do Not Disturb: Tasker's interrupt mode is "all" when it is off, and
+  // "priority", "alarms" or "none" when it is on.
+  var dnd = g('INTERRUPT').toLowerCase();
+  if (dnd && dnd !== 'all') return false;
   if (quietWifi()) return false;
   return true;
 }
@@ -281,7 +285,8 @@ function main() {
     : indexYear(readJson(dataPath(zone, tmr.getFullYear())), zone, tmr.getFullYear());
   // If next year's file isn't here yet, today's times are close enough: the
   // midnight run downloads the new year and corrects them.
-  var tEntry = (tDays && tDays[ymd(tmr)]) || today;
+  var tReal = tDays && tDays[ymd(tmr)];
+  var tEntry = tReal || today;
   if (!next) next = { key: 'fajr', name: 'Subuh', time: tEntry.fajr, tomorrow: true };
 
   // The "Waktu Solat" profile fires at the next event (reminder, Imsak or
@@ -303,19 +308,24 @@ function main() {
   setGlobal('EsNextMs', String(nextAt.getTime()));
 
   // 5. Timetable notification, same layout as the old project's waktuSolat:
+  //   After Isyak it shows TOMORROW (times, dates, Imsak), so the table
+  //   matches "Subuh ... (esok)" and its marker. If tomorrow's data isn't
+  //   here (31 Dec without next year's file), it stays on today.
   //   collapsed: "Asar 4:30 PM, dalam" / (countdown, which HyperOS puts on
   //              its own line under the title) / zone name
   //   expanded:  "WAKTU SOLAT", a row of names, a row of 12-hour times lined
   //              up under the names, a blank line, then the date, Hijri date,
   //              zone name and Kiblat.
-  var hijri = fmtHijri(today.hijri);
+  var showTmr = next.tomorrow && !!tReal;
+  var shown = showTmr ? tReal : today;
+  var hijri = fmtHijri(shown.hijri);
   // Ramadan: Imsak goes on the Hijri line (the timetable has no room for a
   // sixth column, and one more line would push Kiblat out of view).
-  var hijriLine = hijri + (isRamadan(today) && today.imsak ? ' · Imsak ' + fmt12(today.imsak) : '');
-  var miladi = fmtMiladi(now);
+  var hijriLine = hijri + (isRamadan(shown) && shown.imsak ? ' · Imsak ' + fmt12(shown.imsak) : '');
+  var miladi = fmtMiladi(showTmr ? tmr : now);
   var kiblat = decodeEntities(raw.bearing);
 
-  var html = timetableRows(today, next.key) + '<br>\n' + BLANK + '<br>\n' +
+  var html = timetableRows(shown, next.key) + '<br>\n' + BLANK + '<br>\n' +
     miladi + '<br>\n' + hijriLine + '<br>\n' + ZONES[zone] +
     (kiblat ? '<br>\nKiblat: ' + kiblat : '');
 

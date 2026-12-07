@@ -63,7 +63,8 @@ variable. The build fails if it finds one.
    (**eSolat Peringatan**, which the azan notification replaces). Set the next
    prayer, wake again at the next of those events, and update the notification:
    it counts down live to the next prayer (`%EsNextMs`, AutoNotification's
-   chronometer) and marks that prayer's column with `▸`.
+   chronometer) and marks that prayer's column with `▸`. After Isyak the
+   timetable and dates show tomorrow.
    If there is no data, show an error and retry in 30 minutes.
 4. In December, if next year's file isn't there yet, ask the API for it
    (`period=duration`, POST). Until JAKIM publishes it the answer is
@@ -91,7 +92,8 @@ can still be set by hand:
 | `%EsSenyapWifi` | comma-separated WiFi names where azan is muted, e.g. `OFFICE_WIFI,Masjid` |
 | `%EsPeringatan` | minutes of reminder before each prayer, 5–60 (default `10`), or `off` |
 
-Azan audio is also skipped when the phone is on vibrate/silent, and for Friday
+Azan audio is also skipped when the phone is on vibrate/silent or Do Not
+Disturb (`%INTERRUPT` is not `all`), and for Friday
 Zohor (notification only).
 
 ## Installing
