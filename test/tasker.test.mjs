@@ -128,6 +128,7 @@ test('run: normal morning -> next is Zohor, timetable updated, no alert', () => 
   assert.deepEqual(rows[0].split(/[⠀ ]+/), ['Subuh', '▸Zohor', 'Asar', 'Maghrib', 'Isyak']);
   assert.match(rows[1], /^5:5\d[⠀ ]+▸1:07[⠀ ]+4:\d\d[⠀ ]+7:\d\d[⠀ ]+8:\d\d$/);
   assert.equal(s.globals.EsNextMs, String(new Date(2026, 11, 7, 13, 7).getTime()));
+  assert.equal(s.globals.EsCountLabel, 'Menuju Zohor');
   checkColumns(rows[0], rows[1], '2026-12-07');
   assert.equal(rows[2], BLANK);                                // spacer line
   assert.deepEqual(rows.slice(3), [
@@ -489,6 +490,7 @@ test('run: EsNextMs counts down to tomorrow\'s Subuh after Isyak, and to the ret
   assert.equal(`${d.getHours()}:${d.getMinutes()}`, s.globals.EsNextDisplay.replace(/ AM.*/, ''));
   const e = tasker({ now: '2027-01-01T00:01:00', globals: BASE, files: HAVE_2026 }).run('run');
   assert.equal(Number(e.globals.EsNextMs), new Date('2027-01-01T00:31:00').getTime());
+  assert.equal(e.globals.EsCountLabel, 'Cuba lagi dalam');
 });
 
 // housekeep with performTask recorded (housekeep() has no performTask).
@@ -604,6 +606,7 @@ test('build: timetable notification has the countdown and tap-for-settings', () 
   assert.match(jadual, /<UseChronometer>true<\/UseChronometer>/);
   assert.match(jadual, /<ChronometerCountDown>true<\/ChronometerCountDown>/);
   assert.match(jadual, /<Time>%EsNextMs<\/Time>/);
+  assert.match(jadual, /<config_notification_subtext>%EsCountLabel<\/config_notification_subtext>/);
   assert.match(jadual, /<config_notification_action>esolatSettings<\/config_notification_action>/);
   assert.match(xml, /<nme>eSolat Tetapan<\/nme>/);
 });

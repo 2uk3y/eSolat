@@ -30,6 +30,7 @@ function showError(now, msg) {
   var retry = new Date(now.getTime() + RETRY_MIN * 60000);
   setGlobal('EsNextTime', pad2(retry.getHours()) + '.' + pad2(retry.getMinutes()));
   setGlobal('EsNextMs', String(retry.getTime()));      // countdown to the retry
+  setGlobal('EsCountLabel', 'Cuba lagi dalam');
   performTask('eSolat Jadual', 50);
 }
 
@@ -301,6 +302,7 @@ function main() {
   var nextAt = new Date(now.getFullYear(), now.getMonth(), now.getDate() + (next.tomorrow ? 1 : 0),
     Math.floor(nm / 60), nm - 60 * Math.floor(nm / 60));
   setGlobal('EsNextMs', String(nextAt.getTime()));
+  setGlobal('EsCountLabel', 'Menuju ' + next.name);   // shown next to the countdown
 
   // 5. Timetable notification, same layout as the old project's waktuSolat:
   //   collapsed: "WAKTU SOLAT" (fixed in build.py) / "Seterusnya : <b>Asar - 4:30 PM</b>"
