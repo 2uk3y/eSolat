@@ -65,8 +65,26 @@ Zohor (notification only).
 
 ## Installing
 
+Download the project file on the phone:
+**https://raw.githubusercontent.com/2uk3y/eSolat/main/dist/eSolat.prj.xml**
+(open it in Chrome, then save it to Download).
+
 1. In Tasker, delete or rename the old **eSolat** project.
-2. Import `dist/eSolat.prj.xml` and enable its profiles.
+2. Long-press the project tab bar > **Import Project** > pick `eSolat.prj.xml`
+   from Download, and enable its profiles.
 3. Run the **eSolat** task once. Pick your state and zone.
 
 Your old zone in `%zoneSolat` is picked up automatically.
+
+## Updating
+
+On the computer, after changing `src/`:
+
+```sh
+python3 build.py && TZ=Asia/Kuala_Lumpur node --test test/tasker.test.mjs
+git commit -am "describe the change" && git push
+```
+
+On the phone, download the link above again and import it over the existing
+project. GitHub may take a few minutes to serve the new file after a push.
+Check `%EsVersion` (Tasker > Variables) to confirm which build is running.
