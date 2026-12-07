@@ -68,11 +68,14 @@ T_STOP = 'eSolat Henti Azan'
 T_REFRESH = 'eSolat Muat Semula'
 T_UPDATE = 'eSolat Kemas Kini'
 T_REMIND = 'eSolat Peringatan'
+T_SETTINGS = 'eSolat Tetapan'
+T_WARN = 'eSolat Amaran'
 
 CMD_STOP = 'esolatStopAzan'
 CMD_REFRESH = 'esolatRefresh'
 CMD_ZONE = 'esolatZone'
 CMD_UPDATE = 'esolatUpdate'
+CMD_SETTINGS = 'esolatSettings'
 
 # The latest project file, for the Kemas Kini button.
 PROJECT_URL = 'https://raw.githubusercontent.com/2uk3y/eSolat/main/dist/eSolat.prj.xml'
@@ -100,7 +103,10 @@ JS_SCRIPTS = {
     'zone_states': js_bundle('common', 'zones', 'zone_states'),
     'zone_list': js_bundle('common', 'zones', 'zone_list'),
     'zone_save': js_bundle('common', 'zones', 'zone_save'),
-    'housekeep': js_bundle('common', 'housekeep'),
+    'housekeep': js_bundle('common', 'zones', 'housekeep'),
+    'settings_menu': js_bundle('common', 'zones', 'settings', 'settings_menu'),
+    'settings_pick': js_bundle('common', 'zones', 'settings', 'settings_pick'),
+    'settings_apply': js_bundle('common', 'zones', 'settings', 'settings_apply'),
     'update': js_bundle('common', 'update'),
 }
 
@@ -290,6 +296,7 @@ def an_command_event(name, command):
 DL_FLAG = [('%need_dl', MATCH, '1')]
 ZONE_FLAG = [('%need_zone', MATCH, '1')]
 NEXT_FLAG = [('%need_next', MATCH, '1')]
+SUB_FLAG = [('%set_done', NOT_MATCH, '1')]
 
 
 def azan_download(path, url, marker, label):
@@ -363,6 +370,12 @@ TASKS = [
             'UseHTML': 'true',
             'config_notification_persistent': 'true',
             'config_notification_priority': '-2',
+            # Tap the notification: settings menu.
+            'config_notification_action': CMD_SETTINGS,
+            # Live countdown to the next prayer (%EsNextMs, set by run.js).
+            'UseChronometer': 'true',
+            'ChronometerCountDown': 'true',
+            'Time': '%EsNextMs',
             'config_notification_action_button1': CMD_REFRESH,
             'config_notification_action_label1': 'Muat Semula',
             'config_action_1_icon': 'ic_launcher',
@@ -378,7 +391,7 @@ TASKS = [
             'GroupKey': 'eSolat_table',
             'NotificationChannelId': 'eSolat_time',
         }, 'Use HTML: true\nTitle: WAKTU SOLAT\nText: %EsText\nTitle Expanded: WAKTU SOLAT\nId: PrayerTimeTable\nPersistent: true\n'
-           f'Button 1: {CMD_REFRESH} (Muat Semula)\nButton 2: {CMD_ZONE} (Tukar Zon)\n'
+           f'Action: {CMD_SETTINGS}\nTime: %EsNextMs (countdown)\nButton 1: {CMD_REFRESH} (Muat Semula)\nButton 2: {CMD_ZONE} (Tukar Zon)\n'
            f'Button 3: {CMD_UPDATE} (Kemas Kini)', label='Notifikasi jadual'),
         an_tile('tile', '%EsNextName', '%EsNextDisplay', label='Jubin tetapan pantas'),
     ]),
@@ -452,6 +465,47 @@ TASKS = [
         javascriptlet('update', 'Semak versi'),
         flash('%update_msg'),
     ]),
+    (910, T_SETTINGS, [
+        javascriptlet('settings_menu', 'Menu tetapan'),
+        array_set('%setitems', '%set_items'),
+        var_clear('%ld_selected'),
+        var_clear('%ld_button'),
+        list_dialog('Tetapan eSolat', '%setitems', 'Tutup', label='Dialog tetapan'),
+        stop(cond=[('%ld_selected', NOT_SET, '')]),
+        javascriptlet('settings_pick', 'Pilihan tetapan'),
+        array_set('%subitems', '%sub_items', cond=SUB_FLAG),
+        var_clear('%ld_selected', cond=SUB_FLAG),
+        var_clear('%ld_button', cond=SUB_FLAG),
+        list_dialog('%sub_title', '%subitems', 'Batal', label='Dialog pilihan', cond=SUB_FLAG),
+        stop(cond=SUB_FLAG + [('%ld_selected', NOT_SET, '')]),
+        javascriptlet('settings_apply', 'Simpan tetapan', cond=SUB_FLAG),
+        flash('%set_msg', cond=[('%set_show', MATCH, '1')]),
+        perform_task(T_MAIN, cond=[('%set_refresh', MATCH, '1')]),
+    ]),
+    (920, T_WARN, [
+        an_notify('amaran', {
+            'notificaitionid': 'eSolatAmaran',
+            'config_notification_title': '%EsWarnTitle',
+            'config_notification_text': '%EsZoneName',
+            'TitleExpanded': '%EsWarnTitle',
+            'TextExpanded': '%EsWarnText',
+            'config_notification_icon': ICON_URL,
+            'UseHTML': 'true',
+            'config_notification_persistent': 'false',
+            'config_notification_priority': NULL,
+            'config_notification_action_on_dismiss': NULL,
+            'config_notification_action_button1': NULL,
+            'config_notification_action_label1': NULL,
+            'config_action_1_icon': NULL,
+            'Button1UnlockScreen': 'false',
+            'config_notification_action_button2': NULL,
+            'config_notification_action_label2': NULL,
+            'config_action_2_icon': NULL,
+            'Button2UnlockScreen': 'false',
+            'GroupKey': 'eSolat_amaran',
+            'NotificationChannelId': 'AzanNotification',
+        }, 'Use HTML: true\nTitle: %EsWarnTitle\nText: %EsZoneName\nId: eSolatAmaran', label='Notifikasi amaran'),
+    ]),
 ]
 
 TASK_IDS = {name: tid for tid, name, _ in TASKS}
@@ -468,6 +522,7 @@ PROFILES = [
     (915, 'eSolat Muat Semula', T_REFRESH, an_command_event('cmd-refresh', CMD_REFRESH)),
     (916, 'eSolat Tukar Zon', T_ZONE, an_command_event('cmd-zone', CMD_ZONE)),
     (917, 'eSolat Kemas Kini', T_UPDATE, an_command_event('cmd-update', CMD_UPDATE)),
+    (918, 'eSolat Tetapan', T_SETTINGS, an_command_event('cmd-settings', CMD_SETTINGS)),
 ]
 
 DESCRIPTION = """<p>
@@ -480,11 +535,14 @@ DESCRIPTION = """<p>
         <li>Notifikasi dan azan apabila masuk waktu (azan Subuh berasingan; Jumaat tanpa azan)</li>
         <li>Peringatan beberapa minit sebelum masuk waktu, dan notifikasi Imsak dalam bulan Ramadan</li>
         <li>Leret atau tekan <b>Senyapkan</b> pada notifikasi azan untuk menghentikan azan</li>
+        <li>Kiraan detik ke waktu solat seterusnya pada notifikasi, dan tanda ▸ pada jadual</li>
+        <li>Tekan notifikasi jadual untuk <b>Tetapan</b>: azan, peringatan, WiFi senyap dan zon</li>
+        <li>Amaran dari 28 Disember jika data tahun depan belum diterbitkan</li>
         <li>Jubin tetapan pantas (Quick Settings) menunjukkan waktu solat seterusnya</li>
     </ul>
 </p>
 <p>
-    Tetapan pilihan (pemboleh ubah global):
+    Tetapan (dari menu Tetapan, atau pemboleh ubah global):
     <ul>
         <li><b>%EsAzan</b> = off untuk notifikasi sahaja tanpa azan</li>
         <li><b>%EsSenyapWifi</b> = senarai nama WiFi (dipisah koma) di mana azan tidak dimainkan</li>

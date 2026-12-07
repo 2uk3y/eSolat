@@ -1,5 +1,5 @@
 (function () {
-var ES_BUILD = '2026-12-07 23:31';
+var ES_BUILD = '2026-12-08 00:57';
 // ===== common.js =====
 // ---------------------------------------------------------------------------
 // eSolat - shared helpers. build.py prepends this file to every JavaScriptlet
@@ -116,6 +116,19 @@ function fmtMiladi(d) {
 // "291&#176; 7&#8242; 23&#8243;" -> "291° 7′ 23″"
 function decodeEntities(s) {
   return String(s || '').replace(/&#(\d+);/g, function (m, c) { return String.fromCharCode(parseInt(c, 10)); });
+}
+
+// ---- Settings shared by the main task and the Tetapan menu ----------------
+var REMIND_DEFAULT = 10;   // the global EsPeringatan when it isn't a number
+var REMIND_MIN = 5, REMIND_MAX = 60;
+
+// Minutes of warning before each prayer (the global EsPeringatan), or 0 for none.
+function remindMinutes() {
+  var v = g('EsPeringatan').toLowerCase();
+  if (v === 'off' || v === '0') return 0;
+  var n = parseInt(v, 10);
+  if (!(n > 0)) n = REMIND_DEFAULT;
+  return Math.max(REMIND_MIN, Math.min(REMIND_MAX, n));
 }
 
 // ===== update.js =====

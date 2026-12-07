@@ -19,8 +19,6 @@ var PRAYERS = [
 ];
 var ALERT_WINDOW_MIN = 2;   // still alert if Tasker runs us up to 2 min late
 var RETRY_MIN = 30;         // retry after this long when there is no data
-var REMIND_DEFAULT = 10;    // the global EsPeringatan when it isn't a number
-var REMIND_MIN = 5, REMIND_MAX = 60;
 
 function showError(now, msg) {
   setGlobal('EsTitle', 'eSolat: tiada data');
@@ -31,6 +29,7 @@ function showError(now, msg) {
   // Re-run the main task later via the "Waktu Solat" time profile.
   var retry = new Date(now.getTime() + RETRY_MIN * 60000);
   setGlobal('EsNextTime', pad2(retry.getHours()) + '.' + pad2(retry.getMinutes()));
+  setGlobal('EsNextMs', String(retry.getTime()));      // countdown to the retry
   performTask('eSolat Jadual', 50);
 }
 
@@ -53,15 +52,6 @@ function azanAllowed() {
   return true;
 }
 
-// Minutes of warning before each prayer (the global EsPeringatan), or 0 for none.
-function remindMinutes() {
-  var v = g('EsPeringatan').toLowerCase();
-  if (v === 'off' || v === '0') return 0;
-  var n = parseInt(v, 10);
-  if (!(n > 0)) n = REMIND_DEFAULT;
-  return Math.max(REMIND_MIN, Math.min(REMIND_MAX, n));
-}
-
 function isRamadan(entry) {
   return String(entry.hijri || '').split('-')[1] === '09';
 }
@@ -70,7 +60,7 @@ function isRamadan(entry) {
 //   azan    a prayer starts (alert, maybe audio)
 //   remind  a prayer starts in a few minutes
 //   imsak   Ramadan only: stop eating sahur
-//   tick    Syuruk: no alert, but "Upcoming" moves on to Zohor
+//   tick    Syuruk: no alert, but "Seterusnya" moves on to Zohor
 // In Ramadan the Subuh reminder is left out: Imsak is 10 minutes before
 // Subuh and takes its place.
 function dayEvents(entry, remind) {
@@ -113,8 +103,13 @@ var W_BLANK = 24, W_SPACE = 9;
 var W_DIGIT = 21, W_ONE = 16.5, W_COLON = 6.5;
 var NAME_W = { Subuh: 102, Syuruk: 107, Zohor: 97, Asar: 72, Maghrib: 132, Isyak: 77 };
 var COL_GAP = 40;
+// The next prayer's column gets this marker in front of BOTH its name and its
+// time, so the two rows shift by the same amount and stay lined up even if
+// the real width differs from the estimate (only the row length changes).
+var MARK = '▸';
+var W_MARK = 20;   // estimate, not measured
 // Syuruk is left out of the table (it isn't a prayer, and the row is too
-// narrow for six evenly spaced columns); it can still be the "Upcoming" one.
+// narrow for six evenly spaced columns); it can still be the "Seterusnya" one.
 var TABLE = [['fajr', 'Subuh'], ['dhuhr', 'Zohor'], ['asr', 'Asar'],
   ['maghrib', 'Maghrib'], ['isha', 'Isyak']];
 
@@ -147,11 +142,14 @@ var PADS = (function () {
 // fit in MAX_ROW px, and gaps should be close to COL_GAP.
 var MAX_SKEW = 5;
 var MAX_ROW = 680;
-function timetableRows(day) {
+// markKey: the TABLE key to mark as next (none for Syuruk, which isn't shown).
+function timetableRows(day, markKey) {
   var cols = [];
   for (var i = 0; i < TABLE.length; i++) {
     var time = fmtShort(day[TABLE[i][0]]);           // "5:54": a leading zero makes the row wrap
-    cols.push({ name: TABLE[i][1], time: time, wName: NAME_W[TABLE[i][1]], wTime: timeWidth(time) });
+    var mark = TABLE[i][0] === markKey;
+    cols.push({ name: (mark ? MARK : '') + TABLE[i][1], time: (mark ? MARK : '') + time,
+      wName: NAME_W[TABLE[i][1]] + (mark ? W_MARK : 0), wTime: timeWidth(time) + (mark ? W_MARK : 0) });
   }
   // state: pen positions after column i in each row, cost so far, text so far
   var states = [{ xt: cols[0].wName, xb: cols[0].wTime, cost: 0, top: cols[0].name, bottom: cols[0].time }];
@@ -297,9 +295,15 @@ function main() {
   setGlobal('EsNextName', next.name);
   setGlobal('EsNextTime', minToDot(wake));
   setGlobal('EsNextDisplay', fmt12(next.time) + (next.tomorrow ? ' (esok)' : ''));
+  // The timetable notification counts down to this (AutoNotification
+  // chronometer, milliseconds since 1970), so it stays live between runs.
+  var nm = minutesOf(next.time);
+  var nextAt = new Date(now.getFullYear(), now.getMonth(), now.getDate() + (next.tomorrow ? 1 : 0),
+    Math.floor(nm / 60), nm - 60 * Math.floor(nm / 60));
+  setGlobal('EsNextMs', String(nextAt.getTime()));
 
   // 5. Timetable notification, same layout as the old project's waktuSolat:
-  //   collapsed: "WAKTU SOLAT" (fixed in build.py) / "Upcoming : <b>Asar - 4:30 PM</b>"
+  //   collapsed: "WAKTU SOLAT" (fixed in build.py) / "Seterusnya : <b>Asar - 4:30 PM</b>"
   //   expanded:  "WAKTU SOLAT", a row of names, a row of 12-hour times lined
   //              up under the names, a blank line, then the date, Hijri date,
   //              zone name and Kiblat.
@@ -311,7 +315,7 @@ function main() {
   var kiblat = decodeEntities(raw.bearing);
   var upcoming = next.name + ' - ' + fmt12(next.time) + (next.tomorrow ? ' (esok)' : '');
 
-  var html = timetableRows(today) + '<br>\n' + BLANK + '<br>\n' +
+  var html = timetableRows(today, next.key) + '<br>\n' + BLANK + '<br>\n' +
     miladi + '<br>\n' + hijriLine + '<br>\n' + ZONES[zone] +
     (kiblat ? '<br>\nKiblat: ' + kiblat : '');
 
@@ -319,7 +323,7 @@ function main() {
   setGlobal('EsMiladi', miladi);
   setGlobal('EsKiblat', kiblat);
   setGlobal('EsTitle', upcoming);
-  setGlobal('EsText', 'Upcoming : <b>' + upcoming + '</b>');
+  setGlobal('EsText', 'Seterusnya : <b>' + upcoming + '</b>');
   setGlobal('EsJadualHtml', html);
   performTask('eSolat Jadual', 50);
 }

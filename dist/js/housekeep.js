@@ -1,5 +1,5 @@
 (function () {
-var ES_BUILD = '2026-12-07 23:31';
+var ES_BUILD = '2026-12-08 00:57';
 // ===== common.js =====
 // ---------------------------------------------------------------------------
 // eSolat - shared helpers. build.py prepends this file to every JavaScriptlet
@@ -118,11 +118,113 @@ function decodeEntities(s) {
   return String(s || '').replace(/&#(\d+);/g, function (m, c) { return String.fromCharCode(parseInt(c, 10)); });
 }
 
+// ---- Settings shared by the main task and the Tetapan menu ----------------
+var REMIND_DEFAULT = 10;   // the global EsPeringatan when it isn't a number
+var REMIND_MIN = 5, REMIND_MAX = 60;
+
+// Minutes of warning before each prayer (the global EsPeringatan), or 0 for none.
+function remindMinutes() {
+  var v = g('EsPeringatan').toLowerCase();
+  if (v === 'off' || v === '0') return 0;
+  var n = parseInt(v, 10);
+  if (!(n > 0)) n = REMIND_DEFAULT;
+  return Math.max(REMIND_MIN, Math.min(REMIND_MAX, n));
+}
+
+// ===== zones.js =====
+// ---------------------------------------------------------------------------
+// eSolat - the JAKIM zone list. This is the ONLY place zones are defined: the
+// zone picker and the main script both use it.
+// Codes were checked against the e-Solat API (period=year) in December 2026.
+// ---------------------------------------------------------------------------
+
+var STATES = [
+  ['JHR', 'Johor'],
+  ['KDH', 'Kedah'],
+  ['KTN', 'Kelantan'],
+  ['MLK', 'Melaka'],
+  ['NGS', 'Negeri Sembilan'],
+  ['PHG', 'Pahang'],
+  ['PLS', 'Perlis'],
+  ['PNG', 'Pulau Pinang'],
+  ['PRK', 'Perak'],
+  ['SBH', 'Sabah'],
+  ['SGR', 'Selangor'],
+  ['SWK', 'Sarawak'],
+  ['TRG', 'Terengganu'],
+  ['WLY', 'Wilayah Persekutuan']
+];
+
+var ZONES = {
+  JHR01: 'Pulau Aur dan Pulau Pemanggil',
+  JHR02: 'Johor Bahru, Kota Tinggi, Mersing, Kulai',
+  JHR03: 'Kluang, Pontian',
+  JHR04: 'Batu Pahat, Muar, Segamat, Gemas Johor, Tangkak',
+  KDH01: 'Kota Setar, Kubang Pasu, Pokok Sena (Daerah Kecil)',
+  KDH02: 'Kuala Muda, Yan, Pendang',
+  KDH03: 'Padang Terap, Sik',
+  KDH04: 'Baling',
+  KDH05: 'Bandar Baharu, Kulim',
+  KDH06: 'Langkawi',
+  KDH07: 'Puncak Gunung Jerai',
+  KTN01: 'Bachok, Kota Bharu, Machang, Pasir Mas, Pasir Puteh, Tanah Merah, Tumpat, Kuala Krai, Mukim Chiku',
+  KTN02: 'Gua Musang (Daerah Galas Dan Bertam), Jeli, Jajahan Kecil Lojing',
+  MLK01: 'Seluruh Negeri Melaka',
+  NGS01: 'Tampin, Jempol',
+  NGS02: 'Jelebu, Kuala Pilah, Rembau',
+  NGS03: 'Port Dickson, Seremban',
+  PHG01: 'Pulau Tioman',
+  PHG02: 'Kuantan, Pekan, Muadzam Shah',
+  PHG03: 'Jerantut, Temerloh, Maran, Bera, Chenor, Jengka',
+  PHG04: 'Bentong, Lipis, Raub',
+  PHG05: 'Genting Sempah, Janda Baik, Bukit Tinggi',
+  PHG06: 'Cameron Highlands, Genting Highlands, Bukit Fraser',
+  PHG07: 'Zon Khas Daerah Rompin (Mukim Rompin, Mukim Endau, Mukim Pontian)',
+  PLS01: 'Kangar, Padang Besar, Arau',
+  PNG01: 'Seluruh Negeri Pulau Pinang',
+  PRK01: 'Tapah, Slim River, Tanjung Malim',
+  PRK02: 'Kuala Kangsar, Sg. Siput, Ipoh, Batu Gajah, Kampar',
+  PRK03: 'Lenggong, Pengkalan Hulu, Grik',
+  PRK04: 'Temengor, Belum',
+  PRK05: 'Kg Gajah, Teluk Intan, Bagan Datuk, Seri Iskandar, Beruas, Parit, Lumut, Sitiawan, Pulau Pangkor',
+  PRK06: 'Selama, Taiping, Bagan Serai, Parit Buntar',
+  PRK07: 'Bukit Larut',
+  SBH01: 'Bahagian Sandakan (Timur), Bukit Garam, Semawang, Temanggong, Tambisan, Bandar Sandakan, Sukau',
+  SBH02: 'Beluran, Telupid, Pinangah, Terusan, Kuamut, Bahagian Sandakan (Barat)',
+  SBH03: 'Lahad Datu, Silabukan, Kunak, Sahabat, Semporna, Tungku, Bahagian Tawau (Timur)',
+  SBH04: 'Bandar Tawau, Balong, Merotai, Kalabakan, Bahagian Tawau (Barat)',
+  SBH05: 'Kudat, Kota Marudu, Pitas, Pulau Banggi, Bahagian Kudat',
+  SBH06: 'Gunung Kinabalu',
+  SBH07: 'Kota Kinabalu, Ranau, Kota Belud, Tuaran, Penampang, Papar, Putatan, Bahagian Pantai Barat',
+  SBH08: 'Pensiangan, Keningau, Tambunan, Nabawan, Bahagian Pendalaman (Atas)',
+  SBH09: 'Beaufort, Kuala Penyu, Sipitang, Tenom, Long Pasia, Membakut, Weston, Bahagian Pendalaman (Bawah)',
+  SGR01: 'Gombak, Petaling, Sepang, Hulu Langat, Hulu Selangor, Shah Alam',
+  SGR02: 'Kuala Selangor, Sabak Bernam',
+  SGR03: 'Klang, Kuala Langat',
+  SWK01: 'Limbang, Lawas, Sundar, Trusan',
+  SWK02: 'Miri, Niah, Bekenu, Sibuti, Marudi',
+  SWK03: 'Pandan, Belaga, Suai, Tatau, Sebauh, Bintulu',
+  SWK04: 'Sibu, Mukah, Dalat, Song, Igan, Oya, Balingian, Kanowit, Kapit',
+  SWK05: 'Sarikei, Matu, Julau, Rajang, Daro, Bintangor, Belawai',
+  SWK06: 'Lubok Antu, Sri Aman, Roban, Debak, Kabong, Lingga, Engkelili, Betong, Spaoh, Pusa, Saratok',
+  SWK07: 'Serian, Simunjan, Samarahan, Sebuyau, Meludam',
+  SWK08: 'Kuching, Bau, Lundu, Sematan',
+  SWK09: 'Zon Khas (Kampung Patarikan)',
+  TRG01: 'Kuala Terengganu, Marang, Kuala Nerus',
+  TRG02: 'Besut, Setiu',
+  TRG03: 'Hulu Terengganu',
+  TRG04: 'Dungun, Kemaman',
+  WLY01: 'Kuala Lumpur, Putrajaya',
+  WLY02: 'Labuan'
+};
+
 // ===== housekeep.js =====
 // ---------------------------------------------------------------------------
 // eSolat - last step of the main task, after the notification is up to date.
 //  1. Keeps next year's data if the December fetch brought a valid full year.
-//  2. Once a day, deletes data files that are no longer needed: other zones,
+//  2. From 28 December, if next year's data still isn't here, says so once a
+//     day (after 8 am), so 1 January without internet is no surprise.
+//  3. Once a day, deletes data files that are no longer needed: other zones,
 //     past years, and the old project's leftovers (data.json, controller.js,
 //     <ZONE>.json).
 // ---------------------------------------------------------------------------
@@ -134,6 +236,22 @@ function saveNextYear(zone, ny) {
   if (l('need_next') !== '1') return;
   var raw = readJson(ES_NEXT_TMP);
   if (indexYear(raw, zone, ny)) writeFile(dataPath(zone, ny), JSON.stringify(raw), false);
+}
+
+var WARN_FROM_DAY = 28, WARN_FROM_HOUR = 8;
+
+function warnNoNextYear(zone, ny) {
+  var now = esNow();
+  if (now.getMonth() !== 11 || now.getDate() < WARN_FROM_DAY || now.getHours() < WARN_FROM_HOUR) return;
+  if (indexYear(readJson(dataPath(zone, ny)), zone, ny)) return;
+  var today = ymd(now);
+  if (g('EsAmaranTahun') === today) return;
+  setGlobal('EsAmaranTahun', today);
+  setGlobal('EsWarnTitle', 'Waktu solat ' + ny + ' belum ada');
+  setGlobal('EsWarnText', 'JAKIM belum menerbitkan waktu solat ' + ny + ' bagi zon <b>' + zone + ' - ' +
+    (ZONES[zone] || '') + '</b>. eSolat akan cuba lagi setiap hari. Jika masih tiada, ia dimuat turun ' +
+    'pada 1 Januari: pastikan telefon ada sambungan internet pada hari itu.');
+  performTask('eSolat Amaran', 50);
 }
 
 function tidy(zone, year) {
@@ -162,6 +280,7 @@ function tidy(zone, year) {
   if (!zone) return;
   var year = esNow().getFullYear();
   saveNextYear(zone, year + 1);
+  warnNoNextYear(zone, year + 1);
   // Only tidy when this year's file is really here, so a bad day never
   // leaves the phone with no data at all.
   if (indexYear(readJson(dataPath(zone, year)), zone, year)) tidy(zone, year);

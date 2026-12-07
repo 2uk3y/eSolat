@@ -14,6 +14,7 @@ src/js/prepare.js    main task, step 1: zone set? data needs downloading?
 src/js/run.js        main task, step 2: save download, alerts, next prayer, timetable
 src/js/housekeep.js  main task, step 3: save next year's data, delete old files
 src/js/zone_*.js     zone picker steps
+src/js/settings*.js  Tetapan menu (tap the timetable notification)
 src/js/update.js     Kemas Kini: check the downloaded project file
 audio/*.mp3          azan audio (the phone downloads it from GitHub)
 src/an_templates.json AutoNotification plugin settings (from the original project)
@@ -45,6 +46,7 @@ variable. The build fails if it finds one.
 | eSolat Muat Semula | AN command `esolatRefresh` (timetable button) | eSolat Muat Semula |
 | eSolat Tukar Zon | AN command `esolatZone` (timetable button) | eSolat Pilih Zon |
 | eSolat Kemas Kini | AN command `esolatUpdate` (timetable button) | eSolat Kemas Kini |
+| eSolat Tetapan | AN command `esolatSettings` (tap the timetable notification) | eSolat Tetapan |
 
 **eSolat (main task)**
 1. `prepare.js`: if there is no zone, open the zone picker and stop. If
@@ -59,7 +61,9 @@ variable. The build fails if it finds one.
    prayer has just started (**eSolat Notifikasi Azan**, plus audio), if one
    starts in `%EsPeringatan` minutes, or in Ramadan if Imsak has come
    (**eSolat Peringatan**, which the azan notification replaces). Set the next
-   prayer, wake again at the next of those events, and update the notification.
+   prayer, wake again at the next of those events, and update the notification:
+   it counts down live to the next prayer (`%EsNextMs`, AutoNotification's
+   chronometer) and marks that prayer's column with `▸`.
    If there is no data, show an error and retry in 30 minutes.
 4. In December, if next year's file isn't there yet, ask the API for it
    (`period=duration`, POST). Until JAKIM publishes it the answer is
@@ -67,11 +71,18 @@ variable. The build fails if it finds one.
 5. `housekeep.js`: keep that download if it is a valid full year. Once a day,
    delete `eSolat/` data files for other zones and past years, and the old
    project's leftovers (`data.json`, `controller.js`, `<ZONE>.json`).
+   From 28 December, if next year's data still isn't here, show
+   **eSolat Amaran** once a day (after 8 am).
 
 So 1 January normally needs no internet. If next year's data never came in
 December, it is downloaded at 00:01 on 1 January.
 
-## Settings (Tasker global variables)
+## Settings
+
+Tap the timetable notification to open **Tetapan**: turn azan on or off, pick
+the reminder minutes, add the connected WiFi to (or remove one from) the
+silent list, or change zone. It edits these Tasker global variables, which
+can still be set by hand:
 
 | Variable | Meaning |
 |---|---|

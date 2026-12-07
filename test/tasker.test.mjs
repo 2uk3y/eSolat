@@ -86,7 +86,7 @@ test('prepare: unset Tasker variable returned as raw %name counts as empty', () 
 });
 
 // Pixel widths measured on the user's phone (see src/js/run.js).
-const PX = { '⠀': 24, ' ': 9, ':': 6.5, '1': 16.5 };
+const PX = { '⠀': 24, ' ': 9, ':': 6.5, '1': 16.5, '▸': 20 };
 const NAME_PX = { Subuh: 102, Syuruk: 107, Zohor: 97, Asar: 72, Maghrib: 132, Isyak: 77 };
 function layout(row) {
   const starts = []; let x = 0;
@@ -98,7 +98,9 @@ function layout(row) {
       continue;
     }
     starts.push(x);
-    x += NAME_PX[tok] ?? [...tok].reduce((a, d) => a + (PX[d] ?? 21), 0);
+    const mark = tok.startsWith('▸') ? PX['▸'] : 0;
+    const word = mark ? tok.slice(1) : tok;
+    x += mark + (NAME_PX[word] ?? [...word].reduce((a, d) => a + (PX[d] ?? 21), 0));
   }
   return { starts, width: x };
 }
@@ -118,13 +120,14 @@ test('run: normal morning -> next is Zohor, timetable updated, no alert', () => 
   assert.equal(s.globals.EsNextDisplay, '1:07 PM');
   assert.deepEqual(taskNames(s), ['eSolat Jadual']);
   assert.equal(s.globals.EsTitle, 'Zohor - 1:07 PM');
-  assert.equal(s.globals.EsText, 'Upcoming : <b>Zohor - 1:07 PM</b>');
+  assert.equal(s.globals.EsText, 'Seterusnya : <b>Zohor - 1:07 PM</b>');
   const rows = s.globals.EsJadualHtml.split('<br>\n');
   assert.doesNotMatch(s.globals.EsJadualHtml, /&nbsp;| {2}/);
   const BLANK = '⠀';
   assert.doesNotMatch(s.globals.EsJadualHtml, /[  - 　]/);
-  assert.deepEqual(rows[0].split(/[⠀ ]+/), ['Subuh', 'Zohor', 'Asar', 'Maghrib', 'Isyak']);
-  assert.match(rows[1], /^5:5\d[⠀ ]+1:07[⠀ ]+4:\d\d[⠀ ]+7:\d\d[⠀ ]+8:\d\d$/);
+  assert.deepEqual(rows[0].split(/[⠀ ]+/), ['Subuh', '▸Zohor', 'Asar', 'Maghrib', 'Isyak']);
+  assert.match(rows[1], /^5:5\d[⠀ ]+▸1:07[⠀ ]+4:\d\d[⠀ ]+7:\d\d[⠀ ]+8:\d\d$/);
+  assert.equal(s.globals.EsNextMs, String(new Date(2026, 11, 7, 13, 7).getTime()));
   checkColumns(rows[0], rows[1], '2026-12-07');
   assert.equal(rows[2], BLANK);                                // spacer line
   assert.deepEqual(rows.slice(3), [
@@ -162,10 +165,10 @@ test('run: Tasker running 2 minutes late still alerts, 3 minutes late does not',
   assert.ok(!taskNames(tooLate).includes('eSolat Notifikasi Azan'));
 });
 
-test('run: Syuruk is not in the table but is still the Upcoming one', () => {
+test('run: Syuruk is not in the table but is still the Seterusnya one', () => {
   const s = tasker({ now: '2026-12-07T06:30:00', globals: BASE, files: HAVE_2026 }).run('run');
   assert.equal(s.globals.EsNextName, 'Syuruk');
-  assert.match(s.globals.EsText, /^Upcoming : <b>Syuruk - 7:0\d AM<\/b>$/);
+  assert.match(s.globals.EsText, /^Seterusnya : <b>Syuruk - 7:0\d AM<\/b>$/);
   assert.doesNotMatch(s.globals.EsJadualHtml.split('<br>')[0], /Syuruk/);
 });
 
@@ -293,7 +296,7 @@ test('run: a reminder that is late by up to 2 minutes still shows the real minut
   assert.equal(s.globals.EsRemindTitle, 'Zohor dalam 8 minit');
 });
 
-test('run: Syuruk still wakes the task (Upcoming moves to Zohor)', () => {
+test('run: Syuruk still wakes the task (Seterusnya moves to Zohor)', () => {
   const s = tasker({ now: '2026-12-07T06:30:00', globals: BASE, files: HAVE_2026 }).run('run');
   assert.match(s.globals.EsNextTime, /^07\.0\d$/);
 });
@@ -450,4 +453,157 @@ test('update: the real built project file carries its build stamp', () => {
   const xml = fs.readFileSync(path.join(ROOT, 'dist/eSolat.prj.xml'), 'utf8');
   const s = tasker({ now: '2026-12-07T08:00:00', files: { 'Download/eSolat.prj.xml': xml } }).run('update');
   assert.match(s.locals.update_msg, /^eSolat versi \d{4}-\d\d-\d\d \d\d:\d\d disimpan/);
+});
+
+// ------------------------------------------------- marker, countdown, warning
+test('run: the next prayer is marked in both rows, columns still line up all year', () => {
+  const at = { Subuh: '04:00', Zohor: '09:00', Asar: '14:00', Maghrib: '17:30', Isyak: '19:45' };
+  for (const [name, hm] of Object.entries(at)) {
+    for (let t = new Date(2026, 0, 1); t.getFullYear() === 2026; t.setDate(t.getDate() + 1)) {
+      const iso = `2026-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}T${hm}:00`;
+      const s = tasker({ now: iso, globals: BASE, files: HAVE_2026 }).run('run');
+      assert.equal(s.globals.EsNextName, name, iso);
+      const rows = s.globals.EsJadualHtml.split('<br>\n');
+      const top = rows[0].split(/[⠀ ]+/), bottom = rows[1].split(/[⠀ ]+/);
+      const i = top.indexOf('▸' + name);
+      assert.ok(i >= 0, `${iso}: ${rows[0]}`);
+      assert.ok(bottom[i].startsWith('▸'), `${iso}: ${rows[1]}`);
+      assert.equal(rows[0].split('▸').length, 2, 'only one mark');
+      checkColumns(rows[0], rows[1], iso);
+    }
+  }
+});
+
+test('run: Syuruk next -> no mark (it is not in the table); after Isyak Subuh is marked', () => {
+  const s = tasker({ now: '2026-12-07T06:30:00', globals: BASE, files: HAVE_2026 }).run('run');
+  assert.equal(s.globals.EsNextName, 'Syuruk');
+  assert.doesNotMatch(s.globals.EsJadualHtml, /▸/);
+  const n = tasker({ now: '2026-12-07T21:00:00', globals: BASE, files: HAVE_2026 }).run('run');
+  assert.match(n.globals.EsJadualHtml, /^▸Subuh/);
+});
+
+test('run: EsNextMs counts down to tomorrow\'s Subuh after Isyak, and to the retry on error', () => {
+  const s = tasker({ now: '2026-12-07T21:00:00', globals: BASE, files: HAVE_2026 }).run('run');
+  const d = new Date(Number(s.globals.EsNextMs));
+  assert.equal(d.getDate(), 8);
+  assert.equal(`${d.getHours()}:${d.getMinutes()}`, s.globals.EsNextDisplay.replace(/ AM.*/, ''));
+  const e = tasker({ now: '2027-01-01T00:01:00', globals: BASE, files: HAVE_2026 }).run('run');
+  assert.equal(Number(e.globals.EsNextMs), new Date('2027-01-01T00:31:00').getTime());
+});
+
+// housekeep with performTask recorded (housekeep() has no performTask).
+function hk(now, files) {
+  const s = tasker({ now, globals: BASE, files });
+  s.run = (name) => {
+    vm.runInNewContext(script(name), {
+      __ES_NOW__: now,
+      global: (n) => s.globals[n], setGlobal: (n, v) => { s.globals[n] = String(v); },
+      local: (n) => s.locals[n], setLocal: (n, v) => { s.locals[n] = String(v); },
+      readFile: (p) => { if (!(p in s.files)) throw new Error('no file'); return s.files[p]; },
+      writeFile: (p, t) => { s.files[p] = t; },
+      listFiles: () => '', deleteFile: () => {},
+      performTask: (n) => { s.tasks.push(n); },
+    });
+    return s;
+  };
+  return s;
+}
+
+test('housekeep: from 28 Dec, after 8 am, warns once a day if next year is missing', () => {
+  assert.deepEqual(hk('2026-12-27T09:00:00', HAVE_2026).run('housekeep').tasks, [], 'too early in December');
+  assert.deepEqual(hk('2026-12-28T07:30:00', HAVE_2026).run('housekeep').tasks, [], 'before 8 am');
+  const s = hk('2026-12-28T09:00:00', HAVE_2026).run('housekeep');
+  assert.deepEqual(s.tasks, ['eSolat Amaran']);
+  assert.equal(s.globals.EsWarnTitle, 'Waktu solat 2027 belum ada');
+  assert.match(s.globals.EsWarnText, /SGR01 - Gombak/);
+  s.tasks.length = 0;
+  s.run('housekeep');
+  assert.deepEqual(s.tasks, [], 'once a day');
+  const y2027 = FIXTURE.replaceAll('2026', '2027');
+  assert.deepEqual(hk('2026-12-30T09:00:00', { ...HAVE_2026, 'eSolat/SGR01_2027.json': y2027 }).run('housekeep').tasks,
+    [], 'file is here');
+});
+
+// ---------------------------------------------------------------- Tetapan
+const WIFI_HOME = '>>> CONNECTION <<<\nWifi\n"Rumah Kita"\nMac: aa:bb\nIP: 192.168.1.2';
+function settings(globals, steps) {
+  // steps: the items picked in the first and (if shown) second list
+  const s = tasker({ now: '2026-12-07T09:00:00', globals: { ...BASE, ...globals } });
+  s.run('settings_menu');
+  const menu = s.locals.set_items.split('|');
+  s.locals.ld_selected = menu.find((m) => m.startsWith(steps[0]));
+  s.run('settings_pick');
+  let sub = null;
+  if (s.locals.set_done !== '1') {
+    sub = s.locals.sub_items.split('|');
+    s.locals.ld_selected = sub.find((m) => m.startsWith(steps[1]));
+    s.run('settings_apply');
+  }
+  return { s, menu, sub };
+}
+
+test('settings: menu shows the current values', () => {
+  const { menu } = settings({ EsPeringatan: '15', EsSenyapWifi: 'Pejabat,Masjid', EsZone: 'WLY01' }, ['Azan']);
+  assert.deepEqual(menu, ['Azan: Hidup', 'Peringatan: 15 minit sebelum', 'WiFi senyap: Pejabat, Masjid',
+    'Zon: WLY01 - Kuala Lumpur, Putrajaya']);
+  const off = settings({ EsAzan: 'off', EsPeringatan: 'off' }, ['Azan']).menu;
+  assert.deepEqual(off.slice(0, 3), ['Azan: Mati (notifikasi sahaja)', 'Peringatan: Mati', 'WiFi senyap: tiada']);
+});
+
+test('settings: Azan toggles straight away, no second list', () => {
+  const { s, sub } = settings({}, ['Azan']);
+  assert.equal(sub, null);
+  assert.equal(s.globals.EsAzan, 'off');
+  assert.equal(s.locals.set_show, '1');
+  assert.equal(settings({ EsAzan: 'off' }, ['Azan']).s.globals.EsAzan, 'on');
+});
+
+test('settings: Peringatan list ticks the current value, saves the new one and refreshes', () => {
+  const { s, sub } = settings({ EsPeringatan: '10' }, ['Peringatan', '20']);
+  assert.deepEqual(sub, ['Mati', '5 minit sebelum', '10 minit sebelum ✓', '15 minit sebelum', '20 minit sebelum',
+    '30 minit sebelum']);
+  assert.equal(s.globals.EsPeringatan, '20');
+  assert.equal(s.locals.set_refresh, '1');
+  assert.equal(settings({}, ['Peringatan', 'Mati']).s.globals.EsPeringatan, 'off');
+  assert.equal(settings({ EsPeringatan: 'off' }, ['Peringatan', '10 minit']).s.globals.EsPeringatan, '10');
+});
+
+test('settings: WiFi senyap adds the connected WiFi and removes names', () => {
+  const add = settings({ WIFII: WIFI_HOME, EsSenyapWifi: 'Pejabat' }, ['WiFi', 'Tambah']);
+  assert.deepEqual(add.sub, ['Tambah: Rumah Kita', 'Buang: Pejabat']);
+  assert.equal(add.s.globals.EsSenyapWifi, 'Pejabat,Rumah Kita');
+  const rm = settings({ WIFII: WIFI_HOME, EsSenyapWifi: 'Pejabat,Rumah Kita' }, ['WiFi', 'Buang: Pejabat']);
+  assert.deepEqual(rm.sub, ['Buang: Pejabat', 'Buang: Rumah Kita', 'Buang semua'], 'already listed: no Tambah');
+  assert.equal(rm.s.globals.EsSenyapWifi, 'Rumah Kita');
+  assert.equal(settings({ EsSenyapWifi: 'A,B' }, ['WiFi', 'Buang semua']).s.globals.EsSenyapWifi, '');
+  // the same format still mutes the azan in run.js
+  const r = tasker({ now: '2026-12-07T13:07:00', files: HAVE_2026,
+    globals: { ...BASE, EsSenyapWifi: add.s.globals.EsSenyapWifi, WIFII: WIFI_HOME } }).run('run');
+  assert.ok(!taskNames(r).includes('eSolat Main Azan'));
+});
+
+test('settings: WiFi with nothing to add or remove just explains', () => {
+  for (const WIFII of ['>>> DISCONNECTED <<<', '>>> CONNECTION <<<\nWifi\n"<unknown ssid>"']) {
+    const { s, sub } = settings({ WIFII }, ['WiFi']);
+    assert.equal(sub, null);
+    assert.equal(s.locals.set_show, '1');
+    assert.match(s.locals.set_msg, /Sambung ke WiFi/);
+  }
+});
+
+test('settings: Zon opens the zone picker', () => {
+  const { s, sub } = settings({}, ['Zon']);
+  assert.equal(sub, null);
+  assert.deepEqual(taskNames(s), ['eSolat Pilih Zon']);
+});
+
+test('build: timetable notification has the countdown and tap-for-settings', () => {
+  const xml = fs.readFileSync(path.join(ROOT, 'dist/eSolat.prj.xml'), 'utf8');
+  const start = xml.indexOf('<nme>eSolat Jadual</nme>');
+  const jadual = xml.slice(start, xml.indexOf('</Task>', start));
+  assert.match(jadual, /<UseChronometer>true<\/UseChronometer>/);
+  assert.match(jadual, /<ChronometerCountDown>true<\/ChronometerCountDown>/);
+  assert.match(jadual, /<Time>%EsNextMs<\/Time>/);
+  assert.match(jadual, /<config_notification_action>esolatSettings<\/config_notification_action>/);
+  assert.match(xml, /<nme>eSolat Tetapan<\/nme>/);
 });
