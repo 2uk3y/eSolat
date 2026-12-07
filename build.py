@@ -44,10 +44,16 @@ T_ALERT = 'eSolat Notifikasi Azan'
 T_PLAY = 'eSolat Main Azan'
 T_STOP = 'eSolat Henti Azan'
 T_REFRESH = 'eSolat Muat Semula'
+T_UPDATE = 'eSolat Kemas Kini'
 
 CMD_STOP = 'esolatStopAzan'
 CMD_REFRESH = 'esolatRefresh'
 CMD_ZONE = 'esolatZone'
+CMD_UPDATE = 'esolatUpdate'
+
+# The latest project file, for the Kemas Kini button.
+PROJECT_URL = 'https://raw.githubusercontent.com/2uk3y/eSolat/main/dist/eSolat.prj.xml'
+UPDATE_FILE = 'Download/eSolat.prj.xml'
 
 
 # ---------------------------------------------------------------------------
@@ -74,6 +80,7 @@ JS_SCRIPTS = {
     'zone_states': js_bundle('common', 'zones', 'zone_states'),
     'zone_list': js_bundle('common', 'zones', 'zone_list'),
     'zone_save': js_bundle('common', 'zones', 'zone_save'),
+    'update': js_bundle('common', 'update'),
 }
 
 
@@ -310,10 +317,15 @@ TASKS = [
             'config_notification_action_label2': 'Tukar Zon',
             'config_action_2_icon': 'ic_launcher',
             'Button2UnlockScreen': 'true',
+            'config_notification_action_button3': CMD_UPDATE,
+            'config_notification_action_label3': 'Kemas Kini',
+            'config_action_3_icon': 'ic_launcher',
+            'Button3UnlockScreen': 'false',
             'GroupKey': 'eSolat_table',
             'NotificationChannelId': 'eSolat_time',
         }, 'Use HTML: true\nTitle: WAKTU SOLAT\nText: %EsText\nTitle Expanded: WAKTU SOLAT\nId: PrayerTimeTable\nPersistent: true\n'
-           f'Button 1: {CMD_REFRESH} (Muat Semula)\nButton 2: {CMD_ZONE} (Tukar Zon)', label='Notifikasi jadual'),
+           f'Button 1: {CMD_REFRESH} (Muat Semula)\nButton 2: {CMD_ZONE} (Tukar Zon)\n'
+           f'Button 3: {CMD_UPDATE} (Kemas Kini)', label='Notifikasi jadual'),
         an_tile('tile', '%EsNextName', '%EsNextDisplay', label='Jubin tetapan pantas'),
     ]),
     (904, T_ALERT, [
@@ -353,6 +365,13 @@ TASKS = [
         var_set('%EsForce', '1'),
         perform_task(T_MAIN),
     ]),
+    (908, T_UPDATE, [
+        flash('eSolat: memuat turun versi terkini...'),
+        delete_file(UPDATE_FILE),
+        http_get(PROJECT_URL, UPDATE_FILE, follow_redirects=True, label='Muat turun projek'),
+        javascriptlet('update', 'Semak versi'),
+        flash('%update_msg'),
+    ]),
 ]
 
 TASK_IDS = {name: tid for tid, name, _ in TASKS}
@@ -368,6 +387,7 @@ PROFILES = [
     (914, 'eSolat Henti Azan', T_STOP, an_command_event('cmd-stop', CMD_STOP)),
     (915, 'eSolat Muat Semula', T_REFRESH, an_command_event('cmd-refresh', CMD_REFRESH)),
     (916, 'eSolat Tukar Zon', T_ZONE, an_command_event('cmd-zone', CMD_ZONE)),
+    (917, 'eSolat Kemas Kini', T_UPDATE, an_command_event('cmd-update', CMD_UPDATE)),
 ]
 
 DESCRIPTION = """<p>
@@ -376,7 +396,7 @@ DESCRIPTION = """<p>
 <p>
     Fungsi:
     <ul>
-        <li>Notifikasi jadual waktu solat, dengan butang <b>Muat Semula</b> dan <b>Tukar Zon</b></li>
+        <li>Notifikasi jadual waktu solat, dengan butang <b>Muat Semula</b>, <b>Tukar Zon</b> dan <b>Kemas Kini</b></li>
         <li>Notifikasi dan azan apabila masuk waktu (azan Subuh berasingan; Jumaat tanpa azan)</li>
         <li>Leret atau tekan <b>Senyapkan</b> pada notifikasi azan untuk menghentikan azan</li>
         <li>Jubin tetapan pantas (Quick Settings) menunjukkan waktu solat seterusnya</li>

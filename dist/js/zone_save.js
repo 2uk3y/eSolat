@@ -1,5 +1,5 @@
 (function () {
-var ES_BUILD = '2026-12-07 18:19';
+var ES_BUILD = '2026-12-07 19:08';
 // ===== common.js =====
 // ---------------------------------------------------------------------------
 // eSolat - shared helpers. build.py prepends this file to every JavaScriptlet

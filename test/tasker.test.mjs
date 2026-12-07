@@ -277,3 +277,32 @@ test('zone picker: every zone code is unique and belongs to a state', () => {
   }
   assert.equal(total, 60);
 });
+
+// ---- Kemas Kini ------------------------------------------------------------
+const PRJ = (build) => `<TaskerData sr="" dvi="1" tv="6.7.9"><Task>(function () {\nvar ES_BUILD = '${build}';\n})();</Task></TaskerData>`;
+
+test('update: newer build is saved and the user is told to import it', () => {
+  const s = tasker({ now: '2026-12-07T08:00:00', globals: { EsVersion: '2026-12-07 10:00' },
+    files: { 'Download/eSolat.prj.xml': PRJ('2026-12-08 09:30') } }).run('update');
+  assert.equal(s.locals.update_msg, 'eSolat versi 2026-12-08 09:30 (kini 2026-12-07 10:00) disimpan di ' +
+    'Download/eSolat.prj.xml. Import dalam Tasker untuk kemas kini.');
+});
+
+test('update: same build -> already up to date', () => {
+  const s = tasker({ now: '2026-12-07T08:00:00', globals: { EsVersion: '2026-12-07 10:00' },
+    files: { 'Download/eSolat.prj.xml': PRJ('2026-12-07 10:00') } }).run('update');
+  assert.equal(s.locals.update_msg, 'eSolat sudah versi terkini (2026-12-07 10:00).');
+});
+
+test('update: missing or bad download -> error', () => {
+  for (const files of [{}, { 'Download/eSolat.prj.xml': '404: Not Found' }]) {
+    const s = tasker({ now: '2026-12-07T08:00:00', files }).run('update');
+    assert.match(s.locals.update_msg, /gagal/);
+  }
+});
+
+test('update: the real built project file carries its build stamp', () => {
+  const xml = fs.readFileSync(path.join(ROOT, 'dist/eSolat.prj.xml'), 'utf8');
+  const s = tasker({ now: '2026-12-07T08:00:00', files: { 'Download/eSolat.prj.xml': xml } }).run('update');
+  assert.match(s.locals.update_msg, /^eSolat versi \d{4}-\d\d-\d\d \d\d:\d\d disimpan/);
+});

@@ -12,6 +12,7 @@ src/js/zones.js      the JAKIM zone list (the only copy)
 src/js/prepare.js    main task, step 1: zone set? data needs downloading?
 src/js/run.js        main task, step 2: save download, alert, next prayer, timetable
 src/js/zone_*.js     zone picker steps
+src/js/update.js     Kemas Kini: check the downloaded project file
 src/an_templates.json AutoNotification plugin settings (from the original project)
 build.py             generates dist/eSolat.prj.xml with all JS embedded
 test/                Node tests that run the real scripts on a fake Tasker
@@ -38,6 +39,7 @@ variable. The build fails if it finds one.
 | eSolat Henti Azan | AN command `esolatStopAzan` (swipe or button on the azan notification) | eSolat Henti Azan |
 | eSolat Muat Semula | AN command `esolatRefresh` (timetable button) | eSolat Muat Semula |
 | eSolat Tukar Zon | AN command `esolatZone` (timetable button) | eSolat Pilih Zon |
+| eSolat Kemas Kini | AN command `esolatUpdate` (timetable button) | eSolat Kemas Kini |
 
 **eSolat (main task)**
 1. `prepare.js`: if there is no zone, open the zone picker and stop. If
@@ -85,6 +87,9 @@ python3 build.py && TZ=Asia/Kuala_Lumpur node --test test/tasker.test.mjs
 git commit -am "describe the change" && git push
 ```
 
-On the phone, download the link above again and import it over the existing
-project. GitHub may take a few minutes to serve the new file after a push.
+On the phone, tap **Kemas Kini** on the timetable notification. It downloads
+the latest project file to `Download/eSolat.prj.xml` and tells you whether it
+is newer than the installed build; if it is, import it over the existing
+project (Tasker can't replace its own running project). You can also download
+the link above by hand. GitHub may take a few minutes to serve the new file after a push.
 Check `%EsVersion` (Tasker > Variables) to confirm which build is running.
