@@ -78,6 +78,37 @@ variable. The build fails if it finds one.
 So 1 January normally needs no internet. If next year's data never came in
 December, it is downloaded at 00:01 on 1 January.
 
+## Notifications
+
+**Timetable** (eSolat Jadual, persistent):
+- Collapsed: title `Menuju <prayer> - <time>` (e.g. `Menuju Asar - 4:30 PM`),
+  the live countdown under it, and the zone name.
+- Expanded: title `WAKTU SOLAT`, the countdown, then the table (Subuh, Zohor,
+  Asar, Maghrib, Isyak, names over times; the next prayer marked `▸`), the
+  Gregorian and Hijri dates, the zone and the Kiblat bearing. Buttons:
+  **Muat Semula** (reload prayer data), **Tukar Zon**, **Kemas Kini** (update
+  the project). Tapping it opens **Tetapan**.
+- The table's columns are evenly spaced, and each time is centred under its
+  name. The phone squeezes runs of spaces to one, so `run.js` pads with
+  braille blanks (U+2800) and single spaces, using character widths measured
+  from screenshots of the phone. Padding only comes in 24 and 9 px steps, so
+  the spacing is even to within a few pixels. A row never starts with an
+  ordinary space, because the phone would trim it.
+
+**Azan** (eSolat Notifikasi Azan):
+- Title `Telah masuk waktu <prayer>`, text `<time> · <zone>`.
+- Expanded: `Telah masuk waktu solat fardhu <prayer> bagi kawasan <zone> dan
+  kawasan-kawasan yang sewaktu dengannya. Marilah menunaikan solat.`, plus
+  `(Azan tidak dimainkan: <reason>)` when the audio is skipped.
+- Button **Henti Azan**; swiping it away also stops the azan.
+- `run.js` sets this text (`%EsAlertText`) when a prayer time comes. If the
+  task is run by hand from Tasker before any azan has gone off, the task fills
+  in the standard wording itself.
+
+**Peringatan** (reminder, and Imsak in Ramadan) uses the same notification
+id as the azan, so the azan notification replaces it when the prayer time
+comes.
+
 ## Settings
 
 Tap the timetable notification to open **Tetapan**: turn azan on or off, pick
