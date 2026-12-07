@@ -28,8 +28,8 @@ NOW_MS = int(time.time() * 1000)
 
 # ---- external resources ----------------------------------------------------
 ESOLAT_URL = 'https://www.e-solat.gov.my/index.php'
-AZAN_URL = 'https://drive.google.com/uc?export=download&id=1RJkTdtTgZN-LtvT72L9c21Zu4s9Xs9np'
-AZAN_FAJR_URL = 'https://drive.google.com/uc?export=download&id=1BK-LEIsjBeRMCdqajtohQ18pU4OVofrM'
+AZAN_URL = 'https://raw.githubusercontent.com/2uk3y/eSolat/main/audio/azan.mp3'
+AZAN_FAJR_URL = 'https://raw.githubusercontent.com/2uk3y/eSolat/main/audio/azanFajr.mp3'
 
 # ---- Tasker condition operators ---------------------------------------------
 MATCH, NOT_MATCH, IS_SET, NOT_SET = 2, 3, 12, 13

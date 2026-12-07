@@ -13,6 +13,7 @@ src/js/prepare.js    main task, step 1: zone set? data needs downloading?
 src/js/run.js        main task, step 2: save download, alert, next prayer, timetable
 src/js/zone_*.js     zone picker steps
 src/js/update.js     Kemas Kini: check the downloaded project file
+audio/*.mp3          azan audio (the phone downloads it from GitHub)
 src/an_templates.json AutoNotification plugin settings (from the original project)
 build.py             generates dist/eSolat.prj.xml with all JS embedded
 test/                Node tests that run the real scripts on a fake Tasker
