@@ -255,10 +255,6 @@ ZONE_FLAG = [('%need_zone', MATCH, '1')]
 
 TASKS = [
     (901, T_MAIN, [
-        # Muat Semula sets %EsToast; take it over here so it can't linger
-        # (e.g. if this run stops at the zone picker).
-        var_set('%toast', '%EsToast'),
-        var_clear('%EsToast'),
         javascriptlet('prepare', 'Sediakan'),
         perform_task(T_ZONE, cond=ZONE_FLAG),
         stop(cond=ZONE_FLAG),
@@ -274,7 +270,6 @@ TASKS = [
         http_get(AZAN_FAJR_URL, 'eSolat/azanFajr.mp3', follow_redirects=True, label='Muat turun azan Subuh',
                  cond=[('%fajr_ok', MATCH, 'false')]),
         javascriptlet('run', 'Kira waktu solat'),
-        flash('eSolat %EsVersion\n%EsTitle', cond=[('%toast', MATCH, '1')]),
     ]),
     (902, T_ZONE, [
         javascriptlet('zone_states', 'Senarai negeri'),
@@ -356,7 +351,6 @@ TASKS = [
     ]),
     (907, T_REFRESH, [
         var_set('%EsForce', '1'),
-        var_set('%EsToast', '1'),
         perform_task(T_MAIN),
     ]),
 ]
