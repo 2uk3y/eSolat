@@ -6,7 +6,8 @@
 // Kemas Kini (set_kind refresh / update) run in this task and show their
 // result in a list dialog (res_title, res_items) before the menu comes back.
 // Bunyi azan is three lists deep: what to change (azan, azan Subuh, volume),
-// then the choices for it. It edits the same globals people can set by hand
+// then the choices for it. A sound not yet on the phone is downloaded right
+// after (set_kind sound_dl, dl_file), with the result in a list dialog. It edits the same globals people can set by hand
 // in Tasker: EsAzan, EsBunyiAzan, EsBunyiSubuh, EsAzanVol, EsPeringatan,
 // EsDhuha, EsPuasa, EsJumaat and EsSenyapWifi.
 //
@@ -24,7 +25,6 @@ var MENU_AZAN = 'Azan: ', MENU_REMIND = 'Peringatan: ', MENU_WIFI = 'WiFi senyap
 var MENU_SOUND = 'Bunyi azan: ', MENU_DHUHA = 'Dhuha: ', MENU_PUASA = 'Puasa sunat: ', MENU_JUMAAT = 'Jumaat: ';
 // Bunyi azan, second list
 var SOUND_AZAN = 'Azan: ', SOUND_FAJR = 'Azan Subuh: ', SOUND_VOL = 'Kelantangan: ';
-var NO_FILES = 'Tiada fail lain: salin MP3 ke folder ' + AZAN_DIR;
 var MENU_REFRESH = 'Muat Semula', MENU_UPDATE = 'Kemas Kini';
 var REMIND_CHOICES = [0, 5, 10, 15, 20, 30];
 var TICK = ' ✓';
@@ -60,17 +60,11 @@ function zoneItems(stateName) {
 // Hidup / Mati, the current one ticked.
 function onOffItems(on) { return [ON + (on ? TICK : ''), OFF + (on ? '' : TICK)]; }
 
-// Bunyi azan: the sounds to choose from (the default, then the user's MP3s
-// in eSolat/azan), the current one ticked.
+// Bunyi azan: the sounds in the project's audio/azan with a version for this
+// prayer, the current one ticked.
 function soundItems(fajr) {
-  var cur = soundName(fajr), files = azanFiles();
-  var items = [SOUND_DEFAULT + (cur === SOUND_DEFAULT ? TICK : '')];
-  for (var i = 0; i < files.length; i++) {
-    var n = files[i].replace(/\.mp3$/i, '');
-    items.push(n + (n === cur ? TICK : ''));
-  }
-  if (!files.length) items.push(NO_FILES);
-  return items;
+  var cur = soundName(fajr);
+  return azanChoices(fajr).map(function (c) { return c[0] + (c[0] === cur ? TICK : ''); });
 }
 
 function remindLabel(n) { return n ? n + ' minit sebelum' : 'Mati'; }

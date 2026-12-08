@@ -1,5 +1,6 @@
 (function () {
-var ES_BUILD = '2026-12-08 14:06';
+var ES_BUILD = '2026-12-08 15:43';
+var AZAN_LIST = [["Alafasy Hejaz 2010", "alafasy-hejaz-2010.mp3", "alafasy-hejaz-2010_subuh.mp3"], ["Alafasy Lami 2005", "alafasy-lami-2005.mp3", "alafasy-lami-2005_subuh.mp3"]];
 // ===== common.js =====
 // ---------------------------------------------------------------------------
 // eSolat - shared helpers. build.py prepends this file to every JavaScriptlet
@@ -224,32 +225,37 @@ function puasaLabel(mode) {
 }
 
 // ---- Bunyi azan (EsBunyiAzan, EsBunyiSubuh, EsAzanVol) -----------------------
-// The user's own MP3s go in eSolat/azan; Tasker's listFiles() may give names or
-// full paths, as a newline-separated string or an array, so only the last part
-// of each is kept. The default sounds are eSolat/azan.mp3 and azanFajr.mp3.
+// The sounds are the project's audio/azan folder on GitHub; the build puts the
+// list in AZAN_LIST as [name, file, Subuh file] ('' when a sound has no such
+// version). EsBunyiAzan / EsBunyiSubuh hold the file name; the first sound in
+// the list is the default. The phone keeps the file in eSolat/azan,
+// downloading it when it is missing (the main task, and Tetapan right after
+// the choice).
 var AZAN_DIR = ES_DIR + '/azan';
-var SOUND_DEFAULT = 'Asal';
-function azanFiles() {
-  var raw;
-  try { raw = listFiles(AZAN_DIR, false); } catch (e) { return []; }
-  var list = Array.isArray(raw) ? raw : String(raw || '').split('\n');
-  var out = [];
-  for (var i = 0; i < list.length; i++) {
-    var n = String(list[i]).trim().split('/').pop();
-    if (/\.mp3$/i.test(n) && n.indexOf('|') < 0 && out.indexOf(n) < 0) out.push(n);
-  }
-  return out.sort();
+function azanList() { return typeof AZAN_LIST === 'undefined' ? [] : AZAN_LIST; }
+// The sounds that have a version for this kind of prayer: [[name, file], ...].
+function azanChoices(fajr) {
+  return azanList().filter(function (a) { return a[fajr ? 2 : 1]; })
+    .map(function (a) { return [a[0], a[fajr ? 2 : 1]]; });
 }
-// The file to play for a prayer: the chosen one if it is still there.
+// The chosen file name if it is one of the choices, else the default (the first).
+function chosenSound(fajr) {
+  var f = g(fajr ? 'EsBunyiSubuh' : 'EsBunyiAzan').split('/').pop();
+  var list = azanChoices(fajr);
+  if (list.some(function (c) { return c[1] === f; })) return f;
+  return list.length ? list[0][1] : '';
+}
+// The file to play, if the main task found it on the phone (locals bunyi_ada /
+// subuh_ada from its Test File); '' if it isn't there (not downloaded yet).
 function azanSound(fajr) {
-  var p = g(fajr ? 'EsBunyiSubuh' : 'EsBunyiAzan');
-  if (p && azanFiles().indexOf(p.split('/').pop()) >= 0) return p;
-  return ES_DIR + '/' + (fajr ? 'azanFajr.mp3' : 'azan.mp3');
+  var f = chosenSound(fajr);
+  return f && l(fajr ? 'subuh_ada' : 'bunyi_ada') === 'true' ? AZAN_DIR + '/' + f : '';
 }
-// "eSolat/azan/Makkah.mp3" -> "Makkah"; the default -> "Asal".
+// The chosen sound's name, e.g. "Alafasy Hejaz 2010".
 function soundName(fajr) {
-  var p = azanSound(fajr);
-  return p.indexOf(AZAN_DIR + '/') === 0 ? p.split('/').pop().replace(/\.mp3$/i, '') : SOUND_DEFAULT;
+  var f = chosenSound(fajr);
+  var c = azanChoices(fajr).filter(function (x) { return x[1] === f; })[0];
+  return c ? c[0] : '-';
 }
 // Azan volume: a media volume level (Android's usual 0 to 15 scale), or ''
 // to leave the phone's volume alone.
@@ -368,7 +374,13 @@ var ZONES = {
 //   need_next = 1  -> it is December and next year's data isn't here yet, so
 //                      try to fetch it (after the notification is updated);
 //                      next_body is the POST body for that request
+// It also sets the azan sounds: the actions after it download
+// eSolat/azan/<EsBunyiAzan> (and Subuh) when missing, so these must be file
+// names from the list; empty or anything else becomes the default (the first).
 // ---------------------------------------------------------------------------
+
+if (g('EsBunyiAzan') !== chosenSound(false)) setGlobal('EsBunyiAzan', chosenSound(false));
+if (g('EsBunyiSubuh') !== chosenSound(true)) setGlobal('EsBunyiSubuh', chosenSound(true));
 
 var zone = g('EsZone');
 

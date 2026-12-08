@@ -1,5 +1,6 @@
 (function () {
-var ES_BUILD = '2026-12-08 14:06';
+var ES_BUILD = '2026-12-08 15:43';
+var AZAN_LIST = [["Alafasy Hejaz 2010", "alafasy-hejaz-2010.mp3", "alafasy-hejaz-2010_subuh.mp3"], ["Alafasy Lami 2005", "alafasy-lami-2005.mp3", "alafasy-lami-2005_subuh.mp3"]];
 // ===== common.js =====
 // ---------------------------------------------------------------------------
 // eSolat - shared helpers. build.py prepends this file to every JavaScriptlet
@@ -224,32 +225,37 @@ function puasaLabel(mode) {
 }
 
 // ---- Bunyi azan (EsBunyiAzan, EsBunyiSubuh, EsAzanVol) -----------------------
-// The user's own MP3s go in eSolat/azan; Tasker's listFiles() may give names or
-// full paths, as a newline-separated string or an array, so only the last part
-// of each is kept. The default sounds are eSolat/azan.mp3 and azanFajr.mp3.
+// The sounds are the project's audio/azan folder on GitHub; the build puts the
+// list in AZAN_LIST as [name, file, Subuh file] ('' when a sound has no such
+// version). EsBunyiAzan / EsBunyiSubuh hold the file name; the first sound in
+// the list is the default. The phone keeps the file in eSolat/azan,
+// downloading it when it is missing (the main task, and Tetapan right after
+// the choice).
 var AZAN_DIR = ES_DIR + '/azan';
-var SOUND_DEFAULT = 'Asal';
-function azanFiles() {
-  var raw;
-  try { raw = listFiles(AZAN_DIR, false); } catch (e) { return []; }
-  var list = Array.isArray(raw) ? raw : String(raw || '').split('\n');
-  var out = [];
-  for (var i = 0; i < list.length; i++) {
-    var n = String(list[i]).trim().split('/').pop();
-    if (/\.mp3$/i.test(n) && n.indexOf('|') < 0 && out.indexOf(n) < 0) out.push(n);
-  }
-  return out.sort();
+function azanList() { return typeof AZAN_LIST === 'undefined' ? [] : AZAN_LIST; }
+// The sounds that have a version for this kind of prayer: [[name, file], ...].
+function azanChoices(fajr) {
+  return azanList().filter(function (a) { return a[fajr ? 2 : 1]; })
+    .map(function (a) { return [a[0], a[fajr ? 2 : 1]]; });
 }
-// The file to play for a prayer: the chosen one if it is still there.
+// The chosen file name if it is one of the choices, else the default (the first).
+function chosenSound(fajr) {
+  var f = g(fajr ? 'EsBunyiSubuh' : 'EsBunyiAzan').split('/').pop();
+  var list = azanChoices(fajr);
+  if (list.some(function (c) { return c[1] === f; })) return f;
+  return list.length ? list[0][1] : '';
+}
+// The file to play, if the main task found it on the phone (locals bunyi_ada /
+// subuh_ada from its Test File); '' if it isn't there (not downloaded yet).
 function azanSound(fajr) {
-  var p = g(fajr ? 'EsBunyiSubuh' : 'EsBunyiAzan');
-  if (p && azanFiles().indexOf(p.split('/').pop()) >= 0) return p;
-  return ES_DIR + '/' + (fajr ? 'azanFajr.mp3' : 'azan.mp3');
+  var f = chosenSound(fajr);
+  return f && l(fajr ? 'subuh_ada' : 'bunyi_ada') === 'true' ? AZAN_DIR + '/' + f : '';
 }
-// "eSolat/azan/Makkah.mp3" -> "Makkah"; the default -> "Asal".
+// The chosen sound's name, e.g. "Alafasy Hejaz 2010".
 function soundName(fajr) {
-  var p = azanSound(fajr);
-  return p.indexOf(AZAN_DIR + '/') === 0 ? p.split('/').pop().replace(/\.mp3$/i, '') : SOUND_DEFAULT;
+  var f = chosenSound(fajr);
+  var c = azanChoices(fajr).filter(function (x) { return x[1] === f; })[0];
+  return c ? c[0] : '-';
 }
 // Azan volume: a media volume level (Android's usual 0 to 15 scale), or ''
 // to leave the phone's volume alone.
@@ -367,7 +373,8 @@ var ZONES = {
 // Kemas Kini (set_kind refresh / update) run in this task and show their
 // result in a list dialog (res_title, res_items) before the menu comes back.
 // Bunyi azan is three lists deep: what to change (azan, azan Subuh, volume),
-// then the choices for it. It edits the same globals people can set by hand
+// then the choices for it. A sound not yet on the phone is downloaded right
+// after (set_kind sound_dl, dl_file), with the result in a list dialog. It edits the same globals people can set by hand
 // in Tasker: EsAzan, EsBunyiAzan, EsBunyiSubuh, EsAzanVol, EsPeringatan,
 // EsDhuha, EsPuasa, EsJumaat and EsSenyapWifi.
 //
@@ -385,7 +392,6 @@ var MENU_AZAN = 'Azan: ', MENU_REMIND = 'Peringatan: ', MENU_WIFI = 'WiFi senyap
 var MENU_SOUND = 'Bunyi azan: ', MENU_DHUHA = 'Dhuha: ', MENU_PUASA = 'Puasa sunat: ', MENU_JUMAAT = 'Jumaat: ';
 // Bunyi azan, second list
 var SOUND_AZAN = 'Azan: ', SOUND_FAJR = 'Azan Subuh: ', SOUND_VOL = 'Kelantangan: ';
-var NO_FILES = 'Tiada fail lain: salin MP3 ke folder ' + AZAN_DIR;
 var MENU_REFRESH = 'Muat Semula', MENU_UPDATE = 'Kemas Kini';
 var REMIND_CHOICES = [0, 5, 10, 15, 20, 30];
 var TICK = ' ✓';
@@ -421,17 +427,11 @@ function zoneItems(stateName) {
 // Hidup / Mati, the current one ticked.
 function onOffItems(on) { return [ON + (on ? TICK : ''), OFF + (on ? '' : TICK)]; }
 
-// Bunyi azan: the sounds to choose from (the default, then the user's MP3s
-// in eSolat/azan), the current one ticked.
+// Bunyi azan: the sounds in the project's audio/azan with a version for this
+// prayer, the current one ticked.
 function soundItems(fajr) {
-  var cur = soundName(fajr), files = azanFiles();
-  var items = [SOUND_DEFAULT + (cur === SOUND_DEFAULT ? TICK : '')];
-  for (var i = 0; i < files.length; i++) {
-    var n = files[i].replace(/\.mp3$/i, '');
-    items.push(n + (n === cur ? TICK : ''));
-  }
-  if (!files.length) items.push(NO_FILES);
-  return items;
+  var cur = soundName(fajr);
+  return azanChoices(fajr).map(function (c) { return c[0] + (c[0] === cur ? TICK : ''); });
 }
 
 function remindLabel(n) { return n ? n + ' minit sebelum' : 'Mati'; }
@@ -493,12 +493,13 @@ if (kind === 'state') {
   }
 } else if (kind === 'file_azan' || kind === 'file_fajr') {
   var fajr = kind === 'file_fajr', key = fajr ? 'EsBunyiSubuh' : 'EsBunyiAzan';
-  var file = azanFiles().filter(function (f) { return f.replace(/\.mp3$/i, '') === sel; })[0];
-  if (sel === NO_FILES) {
-    finish('Salin fail MP3 ke folder ' + AZAN_DIR + ', kemudian pilih di sini', false);
-  } else if (file || sel === SOUND_DEFAULT) {
-    setGlobal(key, file ? AZAN_DIR + '/' + file : '');
+  var pick = azanChoices(fajr).filter(function (c) { return c[0] === sel; })[0];
+  if (pick) {
+    setGlobal(key, pick[1]);
     finish('Bunyi azan' + (fajr ? ' Subuh' : '') + ': ' + sel, false);
+    putLocal('set_kind', 'sound_dl');              // the task downloads it if it isn't here yet
+    putLocal('dl_file', pick[1]);
+    putLocal('dl_name', sel);
   } else {
     finish('', false);
   }

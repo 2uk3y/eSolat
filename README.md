@@ -19,7 +19,8 @@ src/js/settings*.js  Tetapan menu (Tetapan button, or tap the timetable notifica
 src/js/update.js     Kemas Kini: check the downloaded project file
 src/js/refresh.js    Muat Semula: save the fresh download, report the result
 src/js/azan_*.js     azan volume: set before playing, put back after
-audio/*.mp3          azan audio (the phone downloads it from GitHub)
+src/js/sound_dl.js   Tetapan: result of downloading a chosen azan sound
+audio/azan/*.mp3     the azan sounds (the phone downloads the chosen one from GitHub)
 src/an_templates.json AutoNotification plugin settings (from the original project)
 build.py             generates dist/eSolat.prj.xml with all JS embedded
 test/                Node tests that run the real scripts on a fake Tasker
@@ -54,9 +55,11 @@ variable. The build fails if it finds one.
    `eSolat/<ZONE>_<YEAR>.json` is missing or invalid (or a refresh was asked
    for), set `%need_dl`.
 2. If needed, download the full year from the e-Solat API to
-   `eSolat/muat_turun.json`. Download the azan MP3s if they are missing, or if
-   their last download didn't finish (`%EsAzanFile` / `%EsFajrFile` stay `dl`
-   until a download ends with HTTP 200 and no error, then become `ok`).
+   `eSolat/muat_turun.json`. Download the chosen azan sounds
+   (`eSolat/azan/<file>`, from `audio/azan` on GitHub) if they are missing; a
+   failed download is deleted and tried again next run. Until the file is
+   there, the azan notification says `(Azan tidak dimainkan: fail azan belum
+   dimuat turun)`.
 3. `run.js`: keep the download only if it is a full, valid year for this zone
    (otherwise keep the old file). Find today **by date**, then alert once if a
    prayer has just started (**eSolat Notifikasi Azan**, plus audio), if one
@@ -145,15 +148,31 @@ global variables, which can still be set by hand:
 | `%EsAzan` | `off` = notification only, no azan audio |
 | `%EsSenyapWifi` | comma-separated WiFi names, e.g. `PCN_WIFI_STAFF,Masjid`: azan is muted when one is connected **or nearby** (exact name). When the phone is connected to some other WiFi, Android only reports that one, so a nearby name is not seen then |
 | `%EsPeringatan` | minutes of reminder before each prayer, 5–60 (default `10`), or `off` |
-| `%EsBunyiAzan`, `%EsBunyiSubuh` | azan file to play, e.g. `eSolat/azan/Makkah.mp3`; empty = the default (`eSolat/azan.mp3`, `azanFajr.mp3`) |
+| `%EsBunyiAzan`, `%EsBunyiSubuh` | azan sound to play, a file name from `audio/azan`, e.g. `alafasy-lami-2005.mp3`; empty (or a name not in the list) = the first in the list |
 | `%EsAzanVol` | azan media volume, `5` / `8` / `11` / `15` (Android's 0–15 scale); empty = leave the phone's volume |
 | `%EsDhuha` | `off` = no Dhuha notification |
 | `%EsPuasa` | `all` (default), `isnin` (Monday and Thursday only), `khas` (the special days only) or `off` |
 | `%EsJumaat` | `off` = no Friday morning reminder |
 
-**Bunyi azan**: copy your own MP3 files into the `eSolat/azan` folder on the
-phone, then pick one in Tetapan > Bunyi azan (for Zohor to Isyak, and
-separately for Subuh). If the chosen file is removed, the default plays.
+**Bunyi azan**: the sounds offered are the MP3s in this project's
+`audio/azan` folder. Name them in lowercase with hyphens:
+`<name>.mp3` for Zohor to Isyak and `<name>_subuh.mp3` for Subuh (with
+"as-solatu khairun minan naum"), e.g. `alafasy-hejaz-2010.mp3` and
+`alafasy-hejaz-2010_subuh.mp3`, shown as **Alafasy Hejaz 2010**. A sound may
+have only one of the two. The first by name is the default. The build lists
+them, so after adding a file run the build, commit and push, then import the
+new project (Kemas Kini).
+
+| Sound | Zohor to Isyak | Subuh |
+|---|---|---|
+| Alafasy Hejaz 2010 (default) | `alafasy-hejaz-2010.mp3` | `alafasy-hejaz-2010_subuh.mp3` |
+| Alafasy Lami 2005 | `alafasy-lami-2005.mp3` | `alafasy-lami-2005_subuh.mp3` |
+
+When one is picked in Tetapan > Bunyi azan, it is downloaded from GitHub to
+`eSolat/azan` on the phone if it isn't there yet, and the result shown in a
+list. If that fails, the main task tries again each time it runs. The old
+`eSolat/azan.mp3` and `azanFajr.mp3` are deleted by the daily tidy-up.
+
 With a volume chosen, the azan sets the media volume before it plays, and
 **Henti Azan** (or the next run of the main task, 15 minutes on) puts the
 phone's own volume back.
@@ -172,7 +191,9 @@ Download the project file on the phone:
 1. In Tasker, delete or rename the old **eSolat** project.
 2. Long-press the project tab bar > **Import Project** > pick `eSolat.prj.xml`
    from Download, and enable its profiles.
-3. Run the **eSolat** task once. Pick your state and zone.
+3. Run the **eSolat** task once, with internet on. Pick your state and zone.
+   It downloads this year's prayer times and the default azan sounds
+   (`eSolat/azan/`).
 
 Your old zone in `%zoneSolat` is picked up automatically.
 

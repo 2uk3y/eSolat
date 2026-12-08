@@ -9,7 +9,7 @@
 // ---------------------------------------------------------------------------
 
 var KEEP_PATTERN = /^[A-Z]{3}\d{2}_\d{4}\.json$/;     // our own <ZONE>_<YEAR>.json
-var OLD_PATTERN = /^([A-Z]{3}\d{2}\.json|data\.json|controller\.js)$/;   // old project
+var OLD_PATTERN = /^([A-Z]{3}\d{2}\.json|data\.json|controller\.js|azan\.mp3|azanFajr\.mp3)$/;   // old files
 
 function saveNextYear(zone, ny) {
   if (l('need_next') !== '1') return;

@@ -374,7 +374,8 @@ function main() {
     }
 
     // Friday Zohor gets the notification but no azan audio (Jumaat prayer).
-    var skip = azanSkipReason(ev.key === 'dhuhr' && isFriday);
+    var skip = azanSkipReason(ev.key === 'dhuhr' && isFriday) ||
+      (azanSound(ev.key === 'fajr') ? '' : 'fail azan belum dimuat turun');
     setGlobal('EsAlertName', ev.name);
     setGlobal('EsAlertTime', fmt12(ev.time));
     setGlobal('EsAlertText', 'Telah masuk waktu solat fardhu ' + ev.name + ' bagi kawasan ' + ZONES[zone] +

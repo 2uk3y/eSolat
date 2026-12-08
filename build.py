@@ -50,8 +50,11 @@ BUILD, NOW_MS = _stamps()
 
 # ---- external resources ----------------------------------------------------
 ESOLAT_URL = 'https://www.e-solat.gov.my/index.php'
-AZAN_URL = 'https://raw.githubusercontent.com/2uk3y/eSolat/main/audio/azan.mp3'
-AZAN_FAJR_URL = 'https://raw.githubusercontent.com/2uk3y/eSolat/main/audio/azanFajr.mp3'
+# The azan sounds offered in Tetapan > Bunyi azan: audio/azan/<name>.mp3 (Zohor
+# to Isyak) and <name>_subuh.mp3 (Subuh). The phone downloads the one chosen
+# from here into eSolat/azan/ (the same file name).
+AZAN_DIR_URL = 'https://raw.githubusercontent.com/2uk3y/eSolat/main/audio/azan/'
+AZAN_PHONE_DIR = 'eSolat/azan/'
 
 # ---- Tasker condition operators ---------------------------------------------
 MATCH, NOT_MATCH, IS_SET, NOT_SET = 2, 3, 12, 13
@@ -85,6 +88,21 @@ NEXT_TMP = 'eSolat/muat_turun_tahun_depan.json'
 # JavaScript bundling
 # ---------------------------------------------------------------------------
 
+def azan_list():
+    """[[label, normal file, Subuh file], ...] from audio/azan, sorted by
+    name (the first is the default); '' where a sound has only one of the two. 'alafasy-hejaz-2010' -> 'Alafasy Hejaz 2010'."""
+    found = {}
+    for f in sorted((ROOT / 'audio' / 'azan').glob('[!.]*')):       # not .DS_Store
+        m = re.fullmatch(r'([a-z0-9]+(?:-[a-z0-9]+)*)(_subuh)?\.mp3', f.name)
+        if not m:
+            sys.exit(f'build: audio/azan/{f.name}: name it like alafasy-hejaz-2010.mp3 or ..._subuh.mp3')
+        found.setdefault(m.group(1), ['', ''])[1 if m.group(2) else 0] = f.name
+    return [[' '.join(w.capitalize() for w in k.split('-'))] + v for k, v in sorted(found.items())]
+
+
+AZAN_LIST = json.dumps(azan_list(), ensure_ascii=False)
+
+
 def js_bundle(*names):
     parts = []
     for n in names:
@@ -92,7 +110,8 @@ def js_bundle(*names):
         if '%' in text:
             sys.exit(f'build: src/js/{n}.js contains "%"; Tasker would treat it as a variable')
         parts.append(f'// ===== {n}.js =====\n{text.strip()}\n')
-    return f"(function () {{\nvar ES_BUILD = '{BUILD}';\n" + '\n'.join(parts) + '})();\n'
+    return (f"(function () {{\nvar ES_BUILD = '{BUILD}';\nvar AZAN_LIST = {AZAN_LIST};\n"
+            + '\n'.join(parts) + '})();\n')
 
 
 JS_SCRIPTS = {
@@ -109,6 +128,7 @@ JS_SCRIPTS = {
     'refresh': js_bundle('common', 'zones', 'refresh'),
     'azan_vol': js_bundle('common', 'azan_vol'),
     'azan_restore': js_bundle('common', 'azan_restore'),
+    'sound_dl': js_bundle('common', 'sound_dl'),
 }
 
 
@@ -222,6 +242,11 @@ def http_get(url, save_to, **kw):
 
 def test_file_exists(path, var, **kw):
     return A(342, [Int('arg0', 5), Str('arg1', path), Str('arg2', var), Int('arg3', 0), Int('arg4', 1)], cont=True, **kw)
+
+
+def create_dir(path, **kw):
+    # Create Directory (with parents); fine if it is already there.
+    return A(409, [Str('arg0', path), Int('arg1', 1), Int('arg2', 0)], cont=True, **kw)
 
 
 def delete_file(path, **kw):
@@ -376,28 +401,47 @@ def result_dialog(button, cond=None):
 
 SETTINGS_LOCALS = ['%set_items', '%set_done', '%set_show', '%set_refresh', '%set_close', '%set_msg',
                    '%set_kind', '%sub_title', '%sub_items', '%set_more',
-                   '%res_title', '%res_items']
+                   '%res_title', '%res_items', '%dl_file', '%dl_name', '%dl_ada', '%dl_ok']
 # Action number of 'Senarai kedua' in the Tetapan task: after the clears and
 # the 7 main-menu actions (checked by the tests).
 SECOND_LIST = len(SETTINGS_LOCALS) + 8
 
 
-def azan_download(path, url, marker, label):
-    """Download an azan MP3 if it is missing, or if its last download never
-    finished. The global marker is 'dl' while a download is under way and
-    'ok' once one got HTTP 200 with no error; a file from before the marker
-    existed (marker unset) is trusted."""
-    exists, want = f'%{marker.lower()}_ada', f'%{marker.lower()}_perlu'
-    get = [(want, MATCH, '1')]
+def chosen_azan_download(glob, exists, label):
+    """The azan sound (global EsBunyiAzan / EsBunyiSubuh, a file name from
+    audio/azan, set by prepare.js): download it into eSolat/azan if it isn't there,
+    delete a failed download, and leave whether it is there in the local
+    `exists` (true/false) for run.js."""
+    path, chosen = AZAN_PHONE_DIR + glob, [(glob, IS_SET, '')]
+    get = chosen + [(exists, MATCH, 'false')]
     return [
-        test_file_exists(path, exists),
-        var_set(want, '1', cond=[(exists, MATCH, 'false'), (f'%{marker}', MATCH, 'dl')], join='Or'),
-        var_set(f'%{marker}', 'dl', cond=get),
-        delete_file(path, cond=get),
+        test_file_exists(path, exists, cond=chosen),
+        create_dir(AZAN_PHONE_DIR.rstrip('/'), cond=get),
         var_clear('%err', cond=get),
         var_clear('%http_response_code', cond=get),
-        http_get(url, path, follow_redirects=True, timeout=300, label=label, cond=get),
-        var_set(f'%{marker}', 'ok', cond=get + [('%http_response_code', MATCH, '200'), ('%err', NOT_SET, '')]),
+        http_get(AZAN_DIR_URL + glob, path, follow_redirects=True, timeout=300, label=label, cond=get),
+        delete_file(path, cond=get + [('%http_response_code', NOT_MATCH, '200')]),
+        delete_file(path, cond=get + [('%err', IS_SET, '')]),
+        test_file_exists(path, exists, cond=get),
+    ]
+
+
+def sound_dl_steps(cond):
+    # Tetapan > Bunyi azan: fetch the sound just chosen if it isn't here yet
+    # (sound_dl.js reports the result).
+    path = AZAN_PHONE_DIR + '%dl_file'
+    get = cond + [('%dl_ada', MATCH, 'false')]
+    return [
+        test_file_exists(path, '%dl_ada', cond=cond),
+        flash('eSolat: memuat turun bunyi azan...', cond=get),
+        create_dir(AZAN_PHONE_DIR.rstrip('/'), cond=get),
+        var_clear('%err', cond=get),
+        var_clear('%http_response_code', cond=get),
+        http_get(AZAN_DIR_URL + '%dl_file', path, follow_redirects=True, timeout=300,
+                 label='Muat turun bunyi azan', cond=get),
+        var_set('%dl_ok', '1', cond=get + [('%http_response_code', MATCH, '200'), ('%err', NOT_SET, '')]),
+        delete_file(path, cond=get + [('%dl_ok', NOT_SET, '')]),
+        javascriptlet('sound_dl', 'Keputusan muat turun', cond=cond),
     ]
 
 
@@ -409,8 +453,8 @@ TASKS = [
         flash('eSolat: memuat turun data waktu solat...', cond=DL_FLAG),
         delete_file('eSolat/muat_turun.json', cond=DL_FLAG),
         esolat_download(cond=DL_FLAG),
-        *azan_download('eSolat/azan.mp3', AZAN_URL, 'EsAzanFile', 'Muat turun azan'),
-        *azan_download('eSolat/azanFajr.mp3', AZAN_FAJR_URL, 'EsFajrFile', 'Muat turun azan Subuh'),
+        *chosen_azan_download('%EsBunyiAzan', '%bunyi_ada', 'Muat turun bunyi azan'),
+        *chosen_azan_download('%EsBunyiSubuh', '%subuh_ada', 'Muat turun bunyi azan Subuh'),
         javascriptlet('run', 'Kira waktu solat'),
         # After the notification is up: December fetch of next year's data.
         delete_file(NEXT_TMP, cond=NEXT_FLAG),
@@ -542,6 +586,7 @@ TASKS = [
         # choice or Kembali goes back to the menu (the Goto at the end).
         *update_steps(cond=[('%set_kind', MATCH, 'update')]),
         *refresh_steps(cond=[('%set_kind', MATCH, 'refresh')]),
+        *sound_dl_steps(cond=[('%set_kind', MATCH, 'sound_dl')]),
         *result_dialog('Kembali', cond=[('%res_title', IS_SET, '')]),
         flash('%set_msg', cond=[('%set_show', MATCH, '1')]),
         perform_task(T_MAIN, cond=[('%set_refresh', MATCH, '1')]),
@@ -627,7 +672,7 @@ DESCRIPTION = """<p>
         <li>Notifikasi waktu Dhuha (tanpa azan); tajuk "Menuju Dhuha" selepas Syuruk</li>
         <li>Peringatan puasa sunat pada waktu Isyak malam sebelumnya (Isnin, Khamis, Ayyamul Bidh, Arafah, Tasua, Asyura, enam Syawal), dan tanda "Puasa sunat" pada jadual</li>
         <li>Peringatan pagi Jumaat (Surah al-Kahfi, waktu solat Jumaat)</li>
-        <li>Bunyi azan sendiri: salin fail MP3 ke folder eSolat/azan dan pilih dalam Tetapan, dengan kelantangan azan</li>
+        <li>Bunyi azan: pilih dalam Tetapan (dimuat turun dari GitHub ke eSolat/azan), dengan kelantangan azan</li>
         <li>Leret atau tekan <b>Henti Azan</b> pada notifikasi azan untuk menghentikan azan</li>
         <li>Kiraan detik ke waktu solat seterusnya pada notifikasi, dan tanda ▸ pada jadual (selepas Isyak, jadual esok)</li>
         <li><b>Tetapan</b> (butang, atau tekan notifikasi jadual): azan, bunyi azan, peringatan, Dhuha, puasa sunat, Jumaat, WiFi senyap, zon, Muat Semula dan Kemas Kini</li>

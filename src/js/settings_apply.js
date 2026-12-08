@@ -45,12 +45,13 @@ if (kind === 'state') {
   }
 } else if (kind === 'file_azan' || kind === 'file_fajr') {
   var fajr = kind === 'file_fajr', key = fajr ? 'EsBunyiSubuh' : 'EsBunyiAzan';
-  var file = azanFiles().filter(function (f) { return f.replace(/\.mp3$/i, '') === sel; })[0];
-  if (sel === NO_FILES) {
-    finish('Salin fail MP3 ke folder ' + AZAN_DIR + ', kemudian pilih di sini', false);
-  } else if (file || sel === SOUND_DEFAULT) {
-    setGlobal(key, file ? AZAN_DIR + '/' + file : '');
+  var pick = azanChoices(fajr).filter(function (c) { return c[0] === sel; })[0];
+  if (pick) {
+    setGlobal(key, pick[1]);
     finish('Bunyi azan' + (fajr ? ' Subuh' : '') + ': ' + sel, false);
+    putLocal('set_kind', 'sound_dl');              // the task downloads it if it isn't here yet
+    putLocal('dl_file', pick[1]);
+    putLocal('dl_name', sel);
   } else {
     finish('', false);
   }
