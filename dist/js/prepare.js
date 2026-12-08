@@ -1,5 +1,5 @@
 (function () {
-var ES_BUILD = '2026-12-08 11:06';
+var ES_BUILD = '2026-12-08 11:30';
 // ===== common.js =====
 // ---------------------------------------------------------------------------
 // eSolat - shared helpers. build.py prepends this file to every JavaScriptlet
@@ -128,18 +128,37 @@ function quietList() {
 
 // The WiFi names the phone can see, from Tasker's WIFII: the connected network
 // when there is one, otherwise the networks from the latest scan (nearby, not
-// connected). Each name is on its own line in quotes. "<unknown ssid>" (Android
-// hiding the name: no location permission) is skipped, and | and , are removed
-// because they separate list items.
+// connected). A connected name is on its own line in quotes. A scan (checked
+// on the user's phone, 2026-12-08) lists each access point as
+//   PCN_WIFI_STAFF          <- name, no quotes
+//   Mac: 2c:e3:8e:2e:bb:27
+//   Cap: [...]
+//   Sig: 6                  <- signal strength, higher is stronger
+// so a name is a quoted line, or any line just above a "Mac:" line. One name
+// often has several access points; each name is listed once, strongest first.
+// "<unknown ssid>" (Android hiding the name: no location permission) is
+// skipped, and | and , are removed because they separate list items.
 function wifiNames() {
-  var lines = g('WIFII').split('\n'), out = [];
+  var lines = g('WIFII').split('\n'), best = {}, order = [];
   for (var i = 0; i < lines.length; i++) {
     var t = lines[i].trim();
-    if (t.length < 3 || t.charAt(0) !== '"' || t.charAt(t.length - 1) !== '"') continue;
-    t = t.slice(1, -1).replace(/[|,]/g, '').trim();
-    if (t && !/unknown ssid/i.test(t) && out.indexOf(t) < 0) out.push(t);
+    var quoted = t.length > 2 && t.charAt(0) === '"' && t.charAt(t.length - 1) === '"';
+    var aboveMac = i + 1 < lines.length && /^Mac:/i.test(lines[i + 1].trim());
+    if (!quoted && !aboveMac) continue;
+    if (quoted) t = t.slice(1, -1);
+    t = t.replace(/[|,]/g, '').trim();
+    if (!t || /^Mac:/i.test(t) || /unknown ssid/i.test(t)) continue;
+    var sig = -1;
+    for (var j = i + 1; j < lines.length && j < i + 6 && lines[j].trim(); j++) {
+      var m = /^Sig:\s*(-?\d+)/i.exec(lines[j].trim());
+      if (m) { sig = parseInt(m[1], 10); break; }
+    }
+    if (!(t in best)) { best[t] = sig; order.push(t); } else if (sig > best[t]) best[t] = sig;
   }
-  return out;
+  // Strongest first; Array.sort may not be stable, so ties keep WIFII order.
+  return order.map(function (n, k) { return { n: n, k: k }; })
+    .sort(function (a, b) { return (best[b.n] - best[a.n]) || (a.k - b.k); })
+    .map(function (e) { return e.n; });
 }
 
 // The first name in EsSenyapWifi that is connected or nearby, or ''.

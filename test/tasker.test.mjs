@@ -46,6 +46,12 @@ function leapYearFile() {
   return JSON.stringify({ ...d, prayerTime: out });
 }
 
+// %WIFII when not connected, in the format seen on the user's phone
+// (2026-12-08): names without quotes, one block per access point.
+const ap = (name, sig) => `${name}\nMac: 00:00:00:00:00:${String(sig).padStart(2, '0')}\nCap: [ESS]\nSig: ${sig}\nChl: 11\n`;
+const WIFI_SCAN = '>>> SCAN <<<\n\n' + [ap('OFFICE_GUEST', 6), ap('OFFICE_STAFF', 6), ap('Kedai Kopi, Wifi', 2),
+  ap('OFFICE_STAFF', 8), ap('OFFICE_STAFF_6G', 7), ap('Masjid', 4)].join('\n');
+
 // ---------------------------------------------------------------- prepare.js
 test('prepare: no zone -> open zone picker', () => {
   const s = tasker({ now: '2026-12-07T08:00:00' }).run('prepare');
@@ -201,8 +207,7 @@ test('run: no azan when phone is silent, %EsAzan=off, or on a quiet WiFi', () =>
     [{ INTERRUPT: 'priority' }, 'mod Jangan Ganggu'], [{ INTERRUPT: 'none' }, 'mod Jangan Ganggu'],
     [{ EsSenyapWifi: 'Pejabat, OFFICE_STAFF', WIFII: '>>> CONNECTION <<<\n"OFFICE_STAFF"\nMac: x' }, 'WiFi senyap OFFICE_STAFF'],
     // not connected: nearby networks from the last scan
-    [{ EsSenyapWifi: 'PCN_WIFI_STAFF', WIFII: '>>> SCAN <<<\nWifi\n"Rumah"\nMac: a\n\nWifi\n"PCN_WIFI_STAFF"\nMac: b' },
-      'WiFi senyap PCN_WIFI_STAFF']]) {
+    [{ EsSenyapWifi: 'Rumah,OFFICE_STAFF', WIFII: WIFI_SCAN }, 'WiFi senyap OFFICE_STAFF']]) {
     const s = tasker({ now: '2026-12-07T13:07:00', globals: { ...BASE, ...extra }, files: HAVE_2026 }).run('run');
     assert.deepEqual(taskNames(s), ['eSolat Notifikasi Azan', 'eSolat Jadual'], JSON.stringify(extra));
     assert.ok(s.globals.EsAlertText.endsWith(' (Azan tidak dimainkan: ' + why + ')'), JSON.stringify(extra));
@@ -215,9 +220,9 @@ test('run: no azan when phone is silent, %EsAzan=off, or on a quiet WiFi', () =>
     globals: { ...BASE, EsSenyapWifi: 'Pejabat', WIFII: '>>> CONNECTION <<<\n"Rumah"' } }).run('run');
   assert.ok(taskNames(s).includes('eSolat Main Azan'));
   // names match exactly, not as part of another name
-  for (const WIFII of ['>>> CONNECTION <<<\n"Pejabat_Tetamu"', '>>> SCAN <<<\nWifi\n"PCN_WIFI_STAFF_5G"\nMac: Pejabat']) {
+  for (const [WIFII, quiet] of [['>>> CONNECTION <<<\n"Pejabat_Tetamu"', 'Pejabat'], [WIFI_SCAN, 'OFFICE,STAFF,Cap: [ESS]']]) {
     const p = tasker({ now: '2026-12-07T13:07:00', files: HAVE_2026,
-      globals: { ...BASE, EsSenyapWifi: 'Pejabat,PCN_WIFI_STAFF', WIFII } }).run('run');
+      globals: { ...BASE, EsSenyapWifi: quiet, WIFII } }).run('run');
     assert.ok(taskNames(p).includes('eSolat Main Azan'), WIFII);
   }
 });
@@ -622,11 +627,12 @@ test('settings: WiFi senyap adds the connected WiFi and removes names', () => {
 });
 
 test('settings: WiFi senyap offers nearby networks when not connected', () => {
-  const WIFII = '>>> SCAN <<<\nWifi\n"PCN_WIFI_STAFF"\nMac: a\n\nWifi\n"Rumah, Kita"\nMac: b\n\nWifi\n"Masjid"';
-  const add = settings({ WIFII, EsSenyapWifi: 'Masjid' }, ['WiFi', 'Tambah: PCN']);
-  assert.deepEqual(add.sub, ['Tambah: PCN_WIFI_STAFF', 'Tambah: Rumah Kita', 'Buang: Masjid']);
-  assert.equal(add.s.globals.EsSenyapWifi, 'Masjid,PCN_WIFI_STAFF');
-  assert.match(add.s.locals.set_msg, /PCN_WIFI_STAFF berdekatan/);
+  // each name once, strongest first; "Masjid" is already listed; ", " removed
+  const add = settings({ WIFII: WIFI_SCAN, EsSenyapWifi: 'Masjid' }, ['WiFi', 'Tambah: OFFICE_STAFF']);
+  assert.deepEqual(add.sub, ['Tambah: OFFICE_STAFF', 'Tambah: OFFICE_STAFF_6G', 'Tambah: OFFICE_GUEST',
+    'Tambah: Kedai Kopi Wifi', 'Buang: Masjid']);
+  assert.equal(add.s.globals.EsSenyapWifi, 'Masjid,OFFICE_STAFF');
+  assert.match(add.s.locals.set_msg, /OFFICE_STAFF berdekatan/);
 });
 
 test('settings: WiFi with nothing to add or remove just explains', () => {
