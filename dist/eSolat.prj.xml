@@ -1,8 +1,8 @@
 <TaskerData sr="" dvi="1" tv="6.7.9">
-<Profile sr="prof911" ve="2"><cdate>1796706085099</cdate><clp>true</clp><edate>1796706085099</edate><id>911</id><mid0>901</mid0><nme>eSolat Boot</nme><Event sr="con0" ve="2"><code>411</code><pri>0</pri></Event></Profile>
-<Profile sr="prof912" ve="2"><cdate>1796706085099</cdate><clp>true</clp><edate>1796706085099</edate><id>912</id><mid0>901</mid0><nme>eSolat Tengah Malam</nme><Time sr="con0"><fh>0</fh><fm>1</fm><th>0</th><tm>1</tm></Time></Profile>
-<Profile sr="prof913" ve="2"><cdate>1796706085099</cdate><clp>true</clp><edate>1796706085099</edate><id>913</id><mid0>901</mid0><nme>eSolat Waktu Solat</nme><Time sr="con0"><fromvar>%EsNextTime</fromvar><tovar>%EsNextTime</tovar></Time></Profile>
-<Profile sr="prof914" ve="2"><cdate>1796706085099</cdate><clp>true</clp><edate>1796706085099</edate><id>914</id><mid0>906</mid0><nme>eSolat Henti Azan</nme><Event sr="con0" ve="2"><code>1825107102</code><pri>0</pri><Bundle sr="arg0"><Vals sr="val"><com.twofortyfouram.locale.intent.extra.BLURB>Event Behaviour
+<Profile sr="prof911" ve="2"><cdate>1796706929290</cdate><clp>true</clp><edate>1796706929290</edate><id>911</id><mid0>901</mid0><nme>eSolat Boot</nme><Event sr="con0" ve="2"><code>411</code><pri>0</pri></Event></Profile>
+<Profile sr="prof912" ve="2"><cdate>1796706929290</cdate><clp>true</clp><edate>1796706929290</edate><id>912</id><mid0>901</mid0><nme>eSolat Tengah Malam</nme><Time sr="con0"><fh>0</fh><fm>1</fm><th>0</th><tm>1</tm></Time></Profile>
+<Profile sr="prof913" ve="2"><cdate>1796706929290</cdate><clp>true</clp><edate>1796706929290</edate><id>913</id><mid0>901</mid0><nme>eSolat Waktu Solat</nme><Time sr="con0"><fromvar>%EsNextTime</fromvar><tovar>%EsNextTime</tovar></Time></Profile>
+<Profile sr="prof914" ve="2"><cdate>1796706929290</cdate><clp>true</clp><edate>1796706929290</edate><id>914</id><mid0>906</mid0><nme>eSolat Henti Azan</nme><Event sr="con0" ve="2"><code>1825107102</code><pri>0</pri><Bundle sr="arg0"><Vals sr="val"><com.twofortyfouram.locale.intent.extra.BLURB>Event Behaviour
 Filter: esolatStopAzan (exact)</com.twofortyfouram.locale.intent.extra.BLURB><com.twofortyfouram.locale.intent.extra.BLURB-type>java.lang.String</com.twofortyfouram.locale.intent.extra.BLURB-type><command_params_var>anpar</command_params_var><command_params_var-type>java.lang.String</command_params_var-type><command_var>ancomm</command_var><command_var-type>java.lang.String</command_var-type><config_notification_command>esolatStopAzan</config_notification_command><config_notification_command-type>java.lang.String</config_notification_command-type><message_single_case_insensitive>false</message_single_case_insensitive><message_single_case_insensitive-type>java.lang.Boolean</message_single_case_insensitive-type><message_single_exact>true</message_single_exact><message_single_exact-type>java.lang.Boolean</message_single_exact-type><message_single_regex>false</message_single_regex><message_single_regex-type>java.lang.Boolean</message_single_regex-type><message_var>anmessage</message_var><message_var-type>java.lang.String</message_var-type><net.dinglisch.android.tasker.EXTRA_NSR_DEPRECATED>true</net.dinglisch.android.tasker.EXTRA_NSR_DEPRECATED><net.dinglisch.android.tasker.EXTRA_NSR_DEPRECATED-type>java.lang.Boolean</net.dinglisch.android.tasker.EXTRA_NSR_DEPRECATED-type><net.dinglisch.android.tasker.RELEVANT_VARIABLES>&lt;StringArray sr=""&gt;&lt;_array_net.dinglisch.android.tasker.RELEVANT_VARIABLES0&gt;%ancomm
 Everything to the right of =:=
 Everything to the right of =:=&lt;/_array_net.dinglisch.android.tasker.RELEVANT_VARIABLES0&gt;&lt;_array_net.dinglisch.android.tasker.RELEVANT_VARIABLES1&gt;%anmessage
@@ -10,7 +10,7 @@ Whole AutoNotification Message
 Whole AutoNotification Message&lt;/_array_net.dinglisch.android.tasker.RELEVANT_VARIABLES1&gt;&lt;_array_net.dinglisch.android.tasker.RELEVANT_VARIABLES2&gt;%anpar()
 Array of single words to the left of =:=
 Array of single words to the left of =:=&lt;/_array_net.dinglisch.android.tasker.RELEVANT_VARIABLES2&gt;&lt;/StringArray&gt;</net.dinglisch.android.tasker.RELEVANT_VARIABLES><net.dinglisch.android.tasker.RELEVANT_VARIABLES-type>[Ljava.lang.String;</net.dinglisch.android.tasker.RELEVANT_VARIABLES-type><net.dinglisch.android.tasker.extras.REQUESTED_TIMEOUT>0</net.dinglisch.android.tasker.extras.REQUESTED_TIMEOUT><net.dinglisch.android.tasker.extras.REQUESTED_TIMEOUT-type>java.lang.Integer</net.dinglisch.android.tasker.extras.REQUESTED_TIMEOUT-type><net.dinglisch.android.tasker.extras.VARIABLE_REPLACE_KEYS>command_params_var command_var config_notification_command message_var plugininstanceid plugintypeid </net.dinglisch.android.tasker.extras.VARIABLE_REPLACE_KEYS><net.dinglisch.android.tasker.extras.VARIABLE_REPLACE_KEYS-type>java.lang.String</net.dinglisch.android.tasker.extras.VARIABLE_REPLACE_KEYS-type><net.dinglisch.android.tasker.subbundled>true</net.dinglisch.android.tasker.subbundled><net.dinglisch.android.tasker.subbundled-type>java.lang.Boolean</net.dinglisch.android.tasker.subbundled-type><plugininstanceid>13aa649c-22e6-5ec0-bde5-d50e9e80ce56</plugininstanceid><plugininstanceid-type>java.lang.String</plugininstanceid-type><plugintypeid>com.joaomgcd.autonotification.intent.IntentCommandEvent</plugintypeid><plugintypeid-type>java.lang.String</plugintypeid-type></Vals></Bundle><Str sr="arg1" ve="3">com.joaomgcd.autonotification</Str><Str sr="arg2" ve="3">com.joaomgcd.autonotification.activity.ActivityConfigConditionTaskerEvent</Str><Int sr="arg3" val="1"/></Event></Profile>
-<Profile sr="prof915" ve="2"><cdate>1796706085099</cdate><clp>true</clp><edate>1796706085099</edate><id>915</id><mid0>907</mid0><nme>eSolat Muat Semula</nme><Event sr="con0" ve="2"><code>1825107102</code><pri>0</pri><Bundle sr="arg0"><Vals sr="val"><com.twofortyfouram.locale.intent.extra.BLURB>Event Behaviour
+<Profile sr="prof915" ve="2"><cdate>1796706929290</cdate><clp>true</clp><edate>1796706929290</edate><id>915</id><mid0>907</mid0><nme>eSolat Muat Semula</nme><Event sr="con0" ve="2"><code>1825107102</code><pri>0</pri><Bundle sr="arg0"><Vals sr="val"><com.twofortyfouram.locale.intent.extra.BLURB>Event Behaviour
 Filter: esolatRefresh (exact)</com.twofortyfouram.locale.intent.extra.BLURB><com.twofortyfouram.locale.intent.extra.BLURB-type>java.lang.String</com.twofortyfouram.locale.intent.extra.BLURB-type><command_params_var>anpar</command_params_var><command_params_var-type>java.lang.String</command_params_var-type><command_var>ancomm</command_var><command_var-type>java.lang.String</command_var-type><config_notification_command>esolatRefresh</config_notification_command><config_notification_command-type>java.lang.String</config_notification_command-type><message_single_case_insensitive>false</message_single_case_insensitive><message_single_case_insensitive-type>java.lang.Boolean</message_single_case_insensitive-type><message_single_exact>true</message_single_exact><message_single_exact-type>java.lang.Boolean</message_single_exact-type><message_single_regex>false</message_single_regex><message_single_regex-type>java.lang.Boolean</message_single_regex-type><message_var>anmessage</message_var><message_var-type>java.lang.String</message_var-type><net.dinglisch.android.tasker.EXTRA_NSR_DEPRECATED>true</net.dinglisch.android.tasker.EXTRA_NSR_DEPRECATED><net.dinglisch.android.tasker.EXTRA_NSR_DEPRECATED-type>java.lang.Boolean</net.dinglisch.android.tasker.EXTRA_NSR_DEPRECATED-type><net.dinglisch.android.tasker.RELEVANT_VARIABLES>&lt;StringArray sr=""&gt;&lt;_array_net.dinglisch.android.tasker.RELEVANT_VARIABLES0&gt;%ancomm
 Everything to the right of =:=
 Everything to the right of =:=&lt;/_array_net.dinglisch.android.tasker.RELEVANT_VARIABLES0&gt;&lt;_array_net.dinglisch.android.tasker.RELEVANT_VARIABLES1&gt;%anmessage
@@ -18,7 +18,7 @@ Whole AutoNotification Message
 Whole AutoNotification Message&lt;/_array_net.dinglisch.android.tasker.RELEVANT_VARIABLES1&gt;&lt;_array_net.dinglisch.android.tasker.RELEVANT_VARIABLES2&gt;%anpar()
 Array of single words to the left of =:=
 Array of single words to the left of =:=&lt;/_array_net.dinglisch.android.tasker.RELEVANT_VARIABLES2&gt;&lt;/StringArray&gt;</net.dinglisch.android.tasker.RELEVANT_VARIABLES><net.dinglisch.android.tasker.RELEVANT_VARIABLES-type>[Ljava.lang.String;</net.dinglisch.android.tasker.RELEVANT_VARIABLES-type><net.dinglisch.android.tasker.extras.REQUESTED_TIMEOUT>0</net.dinglisch.android.tasker.extras.REQUESTED_TIMEOUT><net.dinglisch.android.tasker.extras.REQUESTED_TIMEOUT-type>java.lang.Integer</net.dinglisch.android.tasker.extras.REQUESTED_TIMEOUT-type><net.dinglisch.android.tasker.extras.VARIABLE_REPLACE_KEYS>command_params_var command_var config_notification_command message_var plugininstanceid plugintypeid </net.dinglisch.android.tasker.extras.VARIABLE_REPLACE_KEYS><net.dinglisch.android.tasker.extras.VARIABLE_REPLACE_KEYS-type>java.lang.String</net.dinglisch.android.tasker.extras.VARIABLE_REPLACE_KEYS-type><net.dinglisch.android.tasker.subbundled>true</net.dinglisch.android.tasker.subbundled><net.dinglisch.android.tasker.subbundled-type>java.lang.Boolean</net.dinglisch.android.tasker.subbundled-type><plugininstanceid>f2bda9a4-c719-51e9-80b8-396581a6e943</plugininstanceid><plugininstanceid-type>java.lang.String</plugininstanceid-type><plugintypeid>com.joaomgcd.autonotification.intent.IntentCommandEvent</plugintypeid><plugintypeid-type>java.lang.String</plugintypeid-type></Vals></Bundle><Str sr="arg1" ve="3">com.joaomgcd.autonotification</Str><Str sr="arg2" ve="3">com.joaomgcd.autonotification.activity.ActivityConfigConditionTaskerEvent</Str><Int sr="arg3" val="1"/></Event></Profile>
-<Profile sr="prof918" ve="2"><cdate>1796706085099</cdate><clp>true</clp><edate>1796706085099</edate><id>918</id><mid0>910</mid0><nme>eSolat Tetapan</nme><Event sr="con0" ve="2"><code>1825107102</code><pri>0</pri><Bundle sr="arg0"><Vals sr="val"><com.twofortyfouram.locale.intent.extra.BLURB>Event Behaviour
+<Profile sr="prof918" ve="2"><cdate>1796706929290</cdate><clp>true</clp><edate>1796706929290</edate><id>918</id><mid0>910</mid0><nme>eSolat Tetapan</nme><Event sr="con0" ve="2"><code>1825107102</code><pri>0</pri><Bundle sr="arg0"><Vals sr="val"><com.twofortyfouram.locale.intent.extra.BLURB>Event Behaviour
 Filter: esolatSettings (exact)</com.twofortyfouram.locale.intent.extra.BLURB><com.twofortyfouram.locale.intent.extra.BLURB-type>java.lang.String</com.twofortyfouram.locale.intent.extra.BLURB-type><command_params_var>anpar</command_params_var><command_params_var-type>java.lang.String</command_params_var-type><command_var>ancomm</command_var><command_var-type>java.lang.String</command_var-type><config_notification_command>esolatSettings</config_notification_command><config_notification_command-type>java.lang.String</config_notification_command-type><message_single_case_insensitive>false</message_single_case_insensitive><message_single_case_insensitive-type>java.lang.Boolean</message_single_case_insensitive-type><message_single_exact>true</message_single_exact><message_single_exact-type>java.lang.Boolean</message_single_exact-type><message_single_regex>false</message_single_regex><message_single_regex-type>java.lang.Boolean</message_single_regex-type><message_var>anmessage</message_var><message_var-type>java.lang.String</message_var-type><net.dinglisch.android.tasker.EXTRA_NSR_DEPRECATED>true</net.dinglisch.android.tasker.EXTRA_NSR_DEPRECATED><net.dinglisch.android.tasker.EXTRA_NSR_DEPRECATED-type>java.lang.Boolean</net.dinglisch.android.tasker.EXTRA_NSR_DEPRECATED-type><net.dinglisch.android.tasker.RELEVANT_VARIABLES>&lt;StringArray sr=""&gt;&lt;_array_net.dinglisch.android.tasker.RELEVANT_VARIABLES0&gt;%ancomm
 Everything to the right of =:=
 Everything to the right of =:=&lt;/_array_net.dinglisch.android.tasker.RELEVANT_VARIABLES0&gt;&lt;_array_net.dinglisch.android.tasker.RELEVANT_VARIABLES1&gt;%anmessage
@@ -26,7 +26,7 @@ Whole AutoNotification Message
 Whole AutoNotification Message&lt;/_array_net.dinglisch.android.tasker.RELEVANT_VARIABLES1&gt;&lt;_array_net.dinglisch.android.tasker.RELEVANT_VARIABLES2&gt;%anpar()
 Array of single words to the left of =:=
 Array of single words to the left of =:=&lt;/_array_net.dinglisch.android.tasker.RELEVANT_VARIABLES2&gt;&lt;/StringArray&gt;</net.dinglisch.android.tasker.RELEVANT_VARIABLES><net.dinglisch.android.tasker.RELEVANT_VARIABLES-type>[Ljava.lang.String;</net.dinglisch.android.tasker.RELEVANT_VARIABLES-type><net.dinglisch.android.tasker.extras.REQUESTED_TIMEOUT>0</net.dinglisch.android.tasker.extras.REQUESTED_TIMEOUT><net.dinglisch.android.tasker.extras.REQUESTED_TIMEOUT-type>java.lang.Integer</net.dinglisch.android.tasker.extras.REQUESTED_TIMEOUT-type><net.dinglisch.android.tasker.extras.VARIABLE_REPLACE_KEYS>command_params_var command_var config_notification_command message_var plugininstanceid plugintypeid </net.dinglisch.android.tasker.extras.VARIABLE_REPLACE_KEYS><net.dinglisch.android.tasker.extras.VARIABLE_REPLACE_KEYS-type>java.lang.String</net.dinglisch.android.tasker.extras.VARIABLE_REPLACE_KEYS-type><net.dinglisch.android.tasker.subbundled>true</net.dinglisch.android.tasker.subbundled><net.dinglisch.android.tasker.subbundled-type>java.lang.Boolean</net.dinglisch.android.tasker.subbundled-type><plugininstanceid>1af19f40-dddf-5201-9582-49c844cdbdb3</plugininstanceid><plugininstanceid-type>java.lang.String</plugininstanceid-type><plugintypeid>com.joaomgcd.autonotification.intent.IntentCommandEvent</plugintypeid><plugintypeid-type>java.lang.String</plugintypeid-type></Vals></Bundle><Str sr="arg1" ve="3">com.joaomgcd.autonotification</Str><Str sr="arg2" ve="3">com.joaomgcd.autonotification.activity.ActivityConfigConditionTaskerEvent</Str><Int sr="arg3" val="1"/></Event></Profile>
-<Project sr="proj0" ve="2"><cdate>1796706085099</cdate><id>06cd9c8f-2325-5097-b754-f8f8535d4609</id><name>eSolat</name><pids>911,912,913,914,915,918</pids><tids>901,902,903,904,909,905,906,907,908,910,920</tids><Share sr="Share"><b>false</b><d>&lt;p&gt;
+<Project sr="proj0" ve="2"><cdate>1796706929290</cdate><id>06cd9c8f-2325-5097-b754-f8f8535d4609</id><name>eSolat</name><pids>911,912,913,914,915,918</pids><tids>901,902,903,904,909,905,906,907,910,920</tids><Share sr="Share"><b>false</b><d>&lt;p&gt;
     Waktu solat Malaysia (data JAKIM e-Solat) dalam notifikasi, dengan azan apabila masuk waktu.
 &lt;/p&gt;
 &lt;p&gt;
@@ -58,8 +58,8 @@ Array of single words to the left of =:=&lt;/_array_net.dinglisch.android.tasker
 &lt;p&gt;
     Untuk sebarang komen / cadangan, sila hubungi &lt;strong&gt;&lt;a target="_blank" href="https://t.me/o2uk3yo"&gt;2uk3y&lt;/a&gt;&lt;/strong&gt;
 &lt;/p&gt;</d><g>AutoNotification,Notifications</g><p>true</p><t>eSolat</t></Share></Project>
-<Task sr="task901"><cdate>1796706085099</cdate><edate>1796706085099</edate><id>901</id><nme>eSolat</nme><pri>100</pri><Action sr="act0" ve="7"><code>129</code><label>Sediakan</label><Str sr="arg0" ve="3">(function () {
-var ES_BUILD = '2026-12-08 13:01';
+<Task sr="task901"><cdate>1796706929290</cdate><edate>1796706929290</edate><id>901</id><nme>eSolat</nme><pri>100</pri><Action sr="act0" ve="7"><code>129</code><label>Sediakan</label><Str sr="arg0" ve="3">(function () {
+var ES_BUILD = '2026-12-08 13:15';
 // ===== common.js =====
 // ---------------------------------------------------------------------------
 // eSolat - shared helpers. build.py prepends this file to every JavaScriptlet
@@ -242,6 +242,14 @@ function quietWifiNear() {
     if (seen.indexOf(list[i]) &gt;= 0) return list[i];
   }
   return '';
+}
+
+// ---- Result dialog (Kemas Kini, Muat Semula) --------------------------------
+// The task shows res_items as a list under the title res_title; any choice or
+// the button goes back (to the Tetapan menu, or closes from a notification).
+function showResult(title, lines) {
+  putLocal('res_title', title);
+  putLocal('res_items', lines.map(function (t) { return String(t).replace(/[|]/g, '/'); }).join('|'));
 }
 
 // ---- Settings shared by the main task and the Tetapan menu ----------------
@@ -396,10 +404,10 @@ if (!zone) {
   putLocal('next_body', 'datestart=' + ny + '-01-01&amp;dateend=' + ny + '-12-31');
 }
 })();
-</Str><Str sr="arg1" ve="3"/><Int sr="arg2" val="1"/><Int sr="arg3" val="45"/></Action><Action sr="act1" ve="7"><code>130</code><Str sr="arg0" ve="3">eSolat Pilih Zon</Str><Int sr="arg1"><var>%priority</var></Int><Int sr="arg10" val="1"/><Str sr="arg2" ve="3"/><Str sr="arg3" ve="3"/><Str sr="arg4" ve="3"/><Int sr="arg5" val="0"/><Int sr="arg6" val="0"/><Str sr="arg7" ve="3"/><Int sr="arg8" val="0"/><Int sr="arg9" val="0"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%need_zone</lhs><op>2</op><rhs>1</rhs></Condition></ConditionList></Action><Action sr="act2" ve="7"><code>137</code><Int sr="arg0" val="0"/><Str sr="arg1" ve="3"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%need_zone</lhs><op>2</op><rhs>1</rhs></Condition></ConditionList></Action><Action sr="act3" ve="7"><code>548</code><Str sr="arg0" ve="3">eSolat: memuat turun data waktu solat...</Str><Int sr="arg1" val="1"/><Str sr="arg10" ve="3"/><Int sr="arg11" val="1"/><Int sr="arg12" val="0"/><Str sr="arg13" ve="3"/><Int sr="arg14" val="0"/><Str sr="arg15" ve="3"/><Int sr="arg2" val="0"/><Str sr="arg3" ve="3">eSolat</Str><Str sr="arg4" ve="3"/><Str sr="arg5" ve="3"/><Str sr="arg6" ve="3"/><Str sr="arg7" ve="3"/><Str sr="arg8" ve="3"/><Int sr="arg9" val="1"/><ConditionList sr="if"><bool0>And</bool0><Condition sr="c0" ve="3"><lhs>%need_dl</lhs><op>2</op><rhs>1</rhs></Condition><Condition sr="c1" ve="3"><lhs>%par1</lhs><op>3</op><rhs>muat</rhs></Condition></ConditionList></Action><Action sr="act4" ve="7"><code>550</code><label>Mesej muat turun</label><Str sr="arg0" ve="3">eSolat</Str><Str sr="arg1" ve="3">Memuat turun data waktu solat...</Str><Str sr="arg2" ve="3"/><Str sr="arg3" ve="3">Popup</Str><Int sr="arg4" val="3"/><Int sr="arg5" val="1"/><ConditionList sr="if"><bool0>And</bool0><Condition sr="c0" ve="3"><lhs>%need_dl</lhs><op>2</op><rhs>1</rhs></Condition><Condition sr="c1" ve="3"><lhs>%par1</lhs><op>2</op><rhs>muat</rhs></Condition></ConditionList></Action><Action sr="act5" ve="7"><code>406</code><se>false</se><Str sr="arg0" ve="3">eSolat/muat_turun.json</Str><Int sr="arg1" val="0"/><Int sr="arg2" val="0"/><Int sr="arg3" val="1"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%need_dl</lhs><op>2</op><rhs>1</rhs></Condition></ConditionList></Action><Action sr="act6" ve="7"><code>339</code><label>Muat turun data</label><se>false</se><Bundle sr="arg0"><Vals sr="val"/></Bundle><Int sr="arg1" val="0"/><Int sr="arg10" val="0"/><Int sr="arg11" val="0"/><Int sr="arg12" val="1"/><Str sr="arg2" ve="3">https://www.e-solat.gov.my/index.php</Str><Str sr="arg3" ve="3"/><Str sr="arg4" ve="3">r:esolatApi/takwimsolat
+</Str><Str sr="arg1" ve="3"/><Int sr="arg2" val="1"/><Int sr="arg3" val="45"/></Action><Action sr="act1" ve="7"><code>130</code><Str sr="arg0" ve="3">eSolat Pilih Zon</Str><Int sr="arg1"><var>%priority</var></Int><Int sr="arg10" val="1"/><Str sr="arg2" ve="3"/><Str sr="arg3" ve="3"/><Str sr="arg4" ve="3"/><Int sr="arg5" val="0"/><Int sr="arg6" val="0"/><Str sr="arg7" ve="3"/><Int sr="arg8" val="0"/><Int sr="arg9" val="0"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%need_zone</lhs><op>2</op><rhs>1</rhs></Condition></ConditionList></Action><Action sr="act2" ve="7"><code>137</code><Int sr="arg0" val="0"/><Str sr="arg1" ve="3"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%need_zone</lhs><op>2</op><rhs>1</rhs></Condition></ConditionList></Action><Action sr="act3" ve="7"><code>548</code><Str sr="arg0" ve="3">eSolat: memuat turun data waktu solat...</Str><Int sr="arg1" val="1"/><Str sr="arg10" ve="3"/><Int sr="arg11" val="1"/><Int sr="arg12" val="0"/><Str sr="arg13" ve="3"/><Int sr="arg14" val="0"/><Str sr="arg15" ve="3"/><Int sr="arg2" val="0"/><Str sr="arg3" ve="3">eSolat</Str><Str sr="arg4" ve="3"/><Str sr="arg5" ve="3"/><Str sr="arg6" ve="3"/><Str sr="arg7" ve="3"/><Str sr="arg8" ve="3"/><Int sr="arg9" val="1"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%need_dl</lhs><op>2</op><rhs>1</rhs></Condition></ConditionList></Action><Action sr="act4" ve="7"><code>406</code><se>false</se><Str sr="arg0" ve="3">eSolat/muat_turun.json</Str><Int sr="arg1" val="0"/><Int sr="arg2" val="0"/><Int sr="arg3" val="1"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%need_dl</lhs><op>2</op><rhs>1</rhs></Condition></ConditionList></Action><Action sr="act5" ve="7"><code>339</code><label>Muat turun data</label><se>false</se><Bundle sr="arg0"><Vals sr="val"/></Bundle><Int sr="arg1" val="0"/><Int sr="arg10" val="0"/><Int sr="arg11" val="0"/><Int sr="arg12" val="1"/><Str sr="arg2" ve="3">https://www.e-solat.gov.my/index.php</Str><Str sr="arg3" ve="3"/><Str sr="arg4" ve="3">r:esolatApi/takwimsolat
 period:year
-zone:%EsZone</Str><Str sr="arg5" ve="3"/><Str sr="arg6" ve="3"/><Str sr="arg7" ve="3">eSolat/muat_turun.json</Str><Int sr="arg8" val="30"/><Int sr="arg9" val="0"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%need_dl</lhs><op>2</op><rhs>1</rhs></Condition></ConditionList></Action><Action sr="act7" ve="7"><code>342</code><se>false</se><Int sr="arg0" val="5"/><Str sr="arg1" ve="3">eSolat/azan.mp3</Str><Str sr="arg2" ve="3">%esazanfile_ada</Str><Int sr="arg3" val="0"/><Int sr="arg4" val="1"/></Action><Action sr="act8" ve="7"><code>547</code><Str sr="arg0" ve="3">%esazanfile_perlu</Str><Str sr="arg1" ve="3">1</Str><Int sr="arg2" val="0"/><Int sr="arg3" val="0"/><Int sr="arg4" val="0"/><Int sr="arg5" val="3"/><Int sr="arg6" val="0"/><ConditionList sr="if"><bool0>Or</bool0><Condition sr="c0" ve="3"><lhs>%esazanfile_ada</lhs><op>2</op><rhs>false</rhs></Condition><Condition sr="c1" ve="3"><lhs>%EsAzanFile</lhs><op>2</op><rhs>dl</rhs></Condition></ConditionList></Action><Action sr="act9" ve="7"><code>547</code><Str sr="arg0" ve="3">%EsAzanFile</Str><Str sr="arg1" ve="3">dl</Str><Int sr="arg2" val="0"/><Int sr="arg3" val="0"/><Int sr="arg4" val="0"/><Int sr="arg5" val="3"/><Int sr="arg6" val="0"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%esazanfile_perlu</lhs><op>2</op><rhs>1</rhs></Condition></ConditionList></Action><Action sr="act10" ve="7"><code>406</code><se>false</se><Str sr="arg0" ve="3">eSolat/azan.mp3</Str><Int sr="arg1" val="0"/><Int sr="arg2" val="0"/><Int sr="arg3" val="1"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%esazanfile_perlu</lhs><op>2</op><rhs>1</rhs></Condition></ConditionList></Action><Action sr="act11" ve="7"><code>549</code><Str sr="arg0" ve="3">%err</Str><Int sr="arg1" val="0"/><Int sr="arg2" val="0"/><Int sr="arg3" val="0"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%esazanfile_perlu</lhs><op>2</op><rhs>1</rhs></Condition></ConditionList></Action><Action sr="act12" ve="7"><code>549</code><Str sr="arg0" ve="3">%http_response_code</Str><Int sr="arg1" val="0"/><Int sr="arg2" val="0"/><Int sr="arg3" val="0"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%esazanfile_perlu</lhs><op>2</op><rhs>1</rhs></Condition></ConditionList></Action><Action sr="act13" ve="7"><code>339</code><label>Muat turun azan</label><se>false</se><Bundle sr="arg0"><Vals sr="val"/></Bundle><Int sr="arg1" val="0"/><Int sr="arg10" val="1"/><Int sr="arg11" val="0"/><Int sr="arg12" val="0"/><Str sr="arg2" ve="3">https://raw.githubusercontent.com/2uk3y/eSolat/main/audio/azan.mp3</Str><Str sr="arg3" ve="3"/><Str sr="arg4" ve="3"/><Str sr="arg5" ve="3"/><Str sr="arg6" ve="3"/><Str sr="arg7" ve="3">eSolat/azan.mp3</Str><Int sr="arg8" val="300"/><Int sr="arg9" val="0"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%esazanfile_perlu</lhs><op>2</op><rhs>1</rhs></Condition></ConditionList></Action><Action sr="act14" ve="7"><code>547</code><Str sr="arg0" ve="3">%EsAzanFile</Str><Str sr="arg1" ve="3">ok</Str><Int sr="arg2" val="0"/><Int sr="arg3" val="0"/><Int sr="arg4" val="0"/><Int sr="arg5" val="3"/><Int sr="arg6" val="0"/><ConditionList sr="if"><bool0>And</bool0><bool1>And</bool1><Condition sr="c0" ve="3"><lhs>%esazanfile_perlu</lhs><op>2</op><rhs>1</rhs></Condition><Condition sr="c1" ve="3"><lhs>%http_response_code</lhs><op>2</op><rhs>200</rhs></Condition><Condition sr="c2" ve="3"><lhs>%err</lhs><op>13</op><rhs></rhs></Condition></ConditionList></Action><Action sr="act15" ve="7"><code>342</code><se>false</se><Int sr="arg0" val="5"/><Str sr="arg1" ve="3">eSolat/azanFajr.mp3</Str><Str sr="arg2" ve="3">%esfajrfile_ada</Str><Int sr="arg3" val="0"/><Int sr="arg4" val="1"/></Action><Action sr="act16" ve="7"><code>547</code><Str sr="arg0" ve="3">%esfajrfile_perlu</Str><Str sr="arg1" ve="3">1</Str><Int sr="arg2" val="0"/><Int sr="arg3" val="0"/><Int sr="arg4" val="0"/><Int sr="arg5" val="3"/><Int sr="arg6" val="0"/><ConditionList sr="if"><bool0>Or</bool0><Condition sr="c0" ve="3"><lhs>%esfajrfile_ada</lhs><op>2</op><rhs>false</rhs></Condition><Condition sr="c1" ve="3"><lhs>%EsFajrFile</lhs><op>2</op><rhs>dl</rhs></Condition></ConditionList></Action><Action sr="act17" ve="7"><code>547</code><Str sr="arg0" ve="3">%EsFajrFile</Str><Str sr="arg1" ve="3">dl</Str><Int sr="arg2" val="0"/><Int sr="arg3" val="0"/><Int sr="arg4" val="0"/><Int sr="arg5" val="3"/><Int sr="arg6" val="0"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%esfajrfile_perlu</lhs><op>2</op><rhs>1</rhs></Condition></ConditionList></Action><Action sr="act18" ve="7"><code>406</code><se>false</se><Str sr="arg0" ve="3">eSolat/azanFajr.mp3</Str><Int sr="arg1" val="0"/><Int sr="arg2" val="0"/><Int sr="arg3" val="1"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%esfajrfile_perlu</lhs><op>2</op><rhs>1</rhs></Condition></ConditionList></Action><Action sr="act19" ve="7"><code>549</code><Str sr="arg0" ve="3">%err</Str><Int sr="arg1" val="0"/><Int sr="arg2" val="0"/><Int sr="arg3" val="0"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%esfajrfile_perlu</lhs><op>2</op><rhs>1</rhs></Condition></ConditionList></Action><Action sr="act20" ve="7"><code>549</code><Str sr="arg0" ve="3">%http_response_code</Str><Int sr="arg1" val="0"/><Int sr="arg2" val="0"/><Int sr="arg3" val="0"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%esfajrfile_perlu</lhs><op>2</op><rhs>1</rhs></Condition></ConditionList></Action><Action sr="act21" ve="7"><code>339</code><label>Muat turun azan Subuh</label><se>false</se><Bundle sr="arg0"><Vals sr="val"/></Bundle><Int sr="arg1" val="0"/><Int sr="arg10" val="1"/><Int sr="arg11" val="0"/><Int sr="arg12" val="0"/><Str sr="arg2" ve="3">https://raw.githubusercontent.com/2uk3y/eSolat/main/audio/azanFajr.mp3</Str><Str sr="arg3" ve="3"/><Str sr="arg4" ve="3"/><Str sr="arg5" ve="3"/><Str sr="arg6" ve="3"/><Str sr="arg7" ve="3">eSolat/azanFajr.mp3</Str><Int sr="arg8" val="300"/><Int sr="arg9" val="0"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%esfajrfile_perlu</lhs><op>2</op><rhs>1</rhs></Condition></ConditionList></Action><Action sr="act22" ve="7"><code>547</code><Str sr="arg0" ve="3">%EsFajrFile</Str><Str sr="arg1" ve="3">ok</Str><Int sr="arg2" val="0"/><Int sr="arg3" val="0"/><Int sr="arg4" val="0"/><Int sr="arg5" val="3"/><Int sr="arg6" val="0"/><ConditionList sr="if"><bool0>And</bool0><bool1>And</bool1><Condition sr="c0" ve="3"><lhs>%esfajrfile_perlu</lhs><op>2</op><rhs>1</rhs></Condition><Condition sr="c1" ve="3"><lhs>%http_response_code</lhs><op>2</op><rhs>200</rhs></Condition><Condition sr="c2" ve="3"><lhs>%err</lhs><op>13</op><rhs></rhs></Condition></ConditionList></Action><Action sr="act23" ve="7"><code>129</code><label>Kira waktu solat</label><Str sr="arg0" ve="3">(function () {
-var ES_BUILD = '2026-12-08 13:01';
+zone:%EsZone</Str><Str sr="arg5" ve="3"/><Str sr="arg6" ve="3"/><Str sr="arg7" ve="3">eSolat/muat_turun.json</Str><Int sr="arg8" val="30"/><Int sr="arg9" val="0"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%need_dl</lhs><op>2</op><rhs>1</rhs></Condition></ConditionList></Action><Action sr="act6" ve="7"><code>342</code><se>false</se><Int sr="arg0" val="5"/><Str sr="arg1" ve="3">eSolat/azan.mp3</Str><Str sr="arg2" ve="3">%esazanfile_ada</Str><Int sr="arg3" val="0"/><Int sr="arg4" val="1"/></Action><Action sr="act7" ve="7"><code>547</code><Str sr="arg0" ve="3">%esazanfile_perlu</Str><Str sr="arg1" ve="3">1</Str><Int sr="arg2" val="0"/><Int sr="arg3" val="0"/><Int sr="arg4" val="0"/><Int sr="arg5" val="3"/><Int sr="arg6" val="0"/><ConditionList sr="if"><bool0>Or</bool0><Condition sr="c0" ve="3"><lhs>%esazanfile_ada</lhs><op>2</op><rhs>false</rhs></Condition><Condition sr="c1" ve="3"><lhs>%EsAzanFile</lhs><op>2</op><rhs>dl</rhs></Condition></ConditionList></Action><Action sr="act8" ve="7"><code>547</code><Str sr="arg0" ve="3">%EsAzanFile</Str><Str sr="arg1" ve="3">dl</Str><Int sr="arg2" val="0"/><Int sr="arg3" val="0"/><Int sr="arg4" val="0"/><Int sr="arg5" val="3"/><Int sr="arg6" val="0"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%esazanfile_perlu</lhs><op>2</op><rhs>1</rhs></Condition></ConditionList></Action><Action sr="act9" ve="7"><code>406</code><se>false</se><Str sr="arg0" ve="3">eSolat/azan.mp3</Str><Int sr="arg1" val="0"/><Int sr="arg2" val="0"/><Int sr="arg3" val="1"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%esazanfile_perlu</lhs><op>2</op><rhs>1</rhs></Condition></ConditionList></Action><Action sr="act10" ve="7"><code>549</code><Str sr="arg0" ve="3">%err</Str><Int sr="arg1" val="0"/><Int sr="arg2" val="0"/><Int sr="arg3" val="0"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%esazanfile_perlu</lhs><op>2</op><rhs>1</rhs></Condition></ConditionList></Action><Action sr="act11" ve="7"><code>549</code><Str sr="arg0" ve="3">%http_response_code</Str><Int sr="arg1" val="0"/><Int sr="arg2" val="0"/><Int sr="arg3" val="0"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%esazanfile_perlu</lhs><op>2</op><rhs>1</rhs></Condition></ConditionList></Action><Action sr="act12" ve="7"><code>339</code><label>Muat turun azan</label><se>false</se><Bundle sr="arg0"><Vals sr="val"/></Bundle><Int sr="arg1" val="0"/><Int sr="arg10" val="1"/><Int sr="arg11" val="0"/><Int sr="arg12" val="0"/><Str sr="arg2" ve="3">https://raw.githubusercontent.com/2uk3y/eSolat/main/audio/azan.mp3</Str><Str sr="arg3" ve="3"/><Str sr="arg4" ve="3"/><Str sr="arg5" ve="3"/><Str sr="arg6" ve="3"/><Str sr="arg7" ve="3">eSolat/azan.mp3</Str><Int sr="arg8" val="300"/><Int sr="arg9" val="0"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%esazanfile_perlu</lhs><op>2</op><rhs>1</rhs></Condition></ConditionList></Action><Action sr="act13" ve="7"><code>547</code><Str sr="arg0" ve="3">%EsAzanFile</Str><Str sr="arg1" ve="3">ok</Str><Int sr="arg2" val="0"/><Int sr="arg3" val="0"/><Int sr="arg4" val="0"/><Int sr="arg5" val="3"/><Int sr="arg6" val="0"/><ConditionList sr="if"><bool0>And</bool0><bool1>And</bool1><Condition sr="c0" ve="3"><lhs>%esazanfile_perlu</lhs><op>2</op><rhs>1</rhs></Condition><Condition sr="c1" ve="3"><lhs>%http_response_code</lhs><op>2</op><rhs>200</rhs></Condition><Condition sr="c2" ve="3"><lhs>%err</lhs><op>13</op><rhs></rhs></Condition></ConditionList></Action><Action sr="act14" ve="7"><code>342</code><se>false</se><Int sr="arg0" val="5"/><Str sr="arg1" ve="3">eSolat/azanFajr.mp3</Str><Str sr="arg2" ve="3">%esfajrfile_ada</Str><Int sr="arg3" val="0"/><Int sr="arg4" val="1"/></Action><Action sr="act15" ve="7"><code>547</code><Str sr="arg0" ve="3">%esfajrfile_perlu</Str><Str sr="arg1" ve="3">1</Str><Int sr="arg2" val="0"/><Int sr="arg3" val="0"/><Int sr="arg4" val="0"/><Int sr="arg5" val="3"/><Int sr="arg6" val="0"/><ConditionList sr="if"><bool0>Or</bool0><Condition sr="c0" ve="3"><lhs>%esfajrfile_ada</lhs><op>2</op><rhs>false</rhs></Condition><Condition sr="c1" ve="3"><lhs>%EsFajrFile</lhs><op>2</op><rhs>dl</rhs></Condition></ConditionList></Action><Action sr="act16" ve="7"><code>547</code><Str sr="arg0" ve="3">%EsFajrFile</Str><Str sr="arg1" ve="3">dl</Str><Int sr="arg2" val="0"/><Int sr="arg3" val="0"/><Int sr="arg4" val="0"/><Int sr="arg5" val="3"/><Int sr="arg6" val="0"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%esfajrfile_perlu</lhs><op>2</op><rhs>1</rhs></Condition></ConditionList></Action><Action sr="act17" ve="7"><code>406</code><se>false</se><Str sr="arg0" ve="3">eSolat/azanFajr.mp3</Str><Int sr="arg1" val="0"/><Int sr="arg2" val="0"/><Int sr="arg3" val="1"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%esfajrfile_perlu</lhs><op>2</op><rhs>1</rhs></Condition></ConditionList></Action><Action sr="act18" ve="7"><code>549</code><Str sr="arg0" ve="3">%err</Str><Int sr="arg1" val="0"/><Int sr="arg2" val="0"/><Int sr="arg3" val="0"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%esfajrfile_perlu</lhs><op>2</op><rhs>1</rhs></Condition></ConditionList></Action><Action sr="act19" ve="7"><code>549</code><Str sr="arg0" ve="3">%http_response_code</Str><Int sr="arg1" val="0"/><Int sr="arg2" val="0"/><Int sr="arg3" val="0"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%esfajrfile_perlu</lhs><op>2</op><rhs>1</rhs></Condition></ConditionList></Action><Action sr="act20" ve="7"><code>339</code><label>Muat turun azan Subuh</label><se>false</se><Bundle sr="arg0"><Vals sr="val"/></Bundle><Int sr="arg1" val="0"/><Int sr="arg10" val="1"/><Int sr="arg11" val="0"/><Int sr="arg12" val="0"/><Str sr="arg2" ve="3">https://raw.githubusercontent.com/2uk3y/eSolat/main/audio/azanFajr.mp3</Str><Str sr="arg3" ve="3"/><Str sr="arg4" ve="3"/><Str sr="arg5" ve="3"/><Str sr="arg6" ve="3"/><Str sr="arg7" ve="3">eSolat/azanFajr.mp3</Str><Int sr="arg8" val="300"/><Int sr="arg9" val="0"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%esfajrfile_perlu</lhs><op>2</op><rhs>1</rhs></Condition></ConditionList></Action><Action sr="act21" ve="7"><code>547</code><Str sr="arg0" ve="3">%EsFajrFile</Str><Str sr="arg1" ve="3">ok</Str><Int sr="arg2" val="0"/><Int sr="arg3" val="0"/><Int sr="arg4" val="0"/><Int sr="arg5" val="3"/><Int sr="arg6" val="0"/><ConditionList sr="if"><bool0>And</bool0><bool1>And</bool1><Condition sr="c0" ve="3"><lhs>%esfajrfile_perlu</lhs><op>2</op><rhs>1</rhs></Condition><Condition sr="c1" ve="3"><lhs>%http_response_code</lhs><op>2</op><rhs>200</rhs></Condition><Condition sr="c2" ve="3"><lhs>%err</lhs><op>13</op><rhs></rhs></Condition></ConditionList></Action><Action sr="act22" ve="7"><code>129</code><label>Kira waktu solat</label><Str sr="arg0" ve="3">(function () {
+var ES_BUILD = '2026-12-08 13:15';
 // ===== common.js =====
 // ---------------------------------------------------------------------------
 // eSolat - shared helpers. build.py prepends this file to every JavaScriptlet
@@ -584,6 +592,14 @@ function quietWifiNear() {
   return '';
 }
 
+// ---- Result dialog (Kemas Kini, Muat Semula) --------------------------------
+// The task shows res_items as a list under the title res_title; any choice or
+// the button goes back (to the Tetapan menu, or closes from a notification).
+function showResult(title, lines) {
+  putLocal('res_title', title);
+  putLocal('res_items', lines.map(function (t) { return String(t).replace(/[|]/g, '/'); }).join('|'));
+}
+
 // ---- Settings shared by the main task and the Tetapan menu ----------------
 var REMIND_DEFAULT = 10;   // the global EsPeringatan when it isn't a number
 var REMIND_MIN = 5, REMIND_MAX = 60;
@@ -709,7 +725,6 @@ var RETRY_MIN = 30;         // retry after this long when there is no data
 
 function showError(now, msg) {
   setGlobal('EsRalat', '1');                           // shows the Muat Semula button
-  putLocal('muat_msg', msg);                           // Muat Semula popup
   setGlobal('EsTitle', 'eSolat: tiada data');
   setGlobal('EsText', msg);
   setGlobal('EsJadualHtml', msg + '&lt;br&gt;' + BLANK + '&lt;br&gt;Tekan Muat Semula untuk cuba lagi.');
@@ -918,22 +933,17 @@ function main() {
   var days = null;
 
   // 1. Use the fresh download if it is a valid full year for this zone.
-  //    muat_msg: what happened, for the Muat Semula popup.
-  var dl = l('need_dl') === '1';
-  if (dl) {
+  if (l('need_dl') === '1') {
     raw = readJson(ES_TMP);
     days = indexYear(raw, zone, year);
     if (days) {
       writeFile(path, JSON.stringify(raw), false);
       setGlobal('EsForce', '');
-      putLocal('muat_msg', 'Data waktu solat ' + year + ' bagi zon ' + zone + ' telah dimuat turun semula.');
     }
   }
   if (!days) {
     raw = readJson(path);
     days = indexYear(raw, zone, year);
-    putLocal('muat_msg', dl ? 'Muat turun gagal. Semak sambungan internet. Data sedia ada masih digunakan.'
-      : 'Data waktu solat ' + year + ' bagi zon ' + zone + ' sudah ada.');
   }
   if (!days) {
     showError(now, 'Data waktu solat ' + year + ' bagi zon ' + zone + ' tidak dapat dimuat turun. Semak sambungan internet.');
@@ -1061,10 +1071,10 @@ function main() {
 
 main();
 })();
-</Str><Str sr="arg1" ve="3"/><Int sr="arg2" val="1"/><Int sr="arg3" val="45"/></Action><Action sr="act24" ve="7"><code>550</code><label>Keputusan Muat Semula</label><Str sr="arg0" ve="3">eSolat</Str><Str sr="arg1" ve="3">%muat_msg</Str><Str sr="arg2" ve="3"/><Str sr="arg3" ve="3">Popup</Str><Int sr="arg4" val="30"/><Int sr="arg5" val="1"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%par1</lhs><op>2</op><rhs>muat</rhs></Condition></ConditionList></Action><Action sr="act25" ve="7"><code>406</code><se>false</se><Str sr="arg0" ve="3">eSolat/muat_turun_tahun_depan.json</Str><Int sr="arg1" val="0"/><Int sr="arg2" val="0"/><Int sr="arg3" val="1"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%need_next</lhs><op>2</op><rhs>1</rhs></Condition></ConditionList></Action><Action sr="act26" ve="7"><code>339</code><label>Muat turun tahun depan</label><se>false</se><Bundle sr="arg0"><Vals sr="val"/></Bundle><Int sr="arg1" val="1"/><Int sr="arg10" val="0"/><Int sr="arg11" val="0"/><Int sr="arg12" val="1"/><Str sr="arg2" ve="3">https://www.e-solat.gov.my/index.php</Str><Str sr="arg3" ve="3">Content-Type:application/x-www-form-urlencoded</Str><Str sr="arg4" ve="3">r:esolatApi/takwimsolat
+</Str><Str sr="arg1" ve="3"/><Int sr="arg2" val="1"/><Int sr="arg3" val="45"/></Action><Action sr="act23" ve="7"><code>406</code><se>false</se><Str sr="arg0" ve="3">eSolat/muat_turun_tahun_depan.json</Str><Int sr="arg1" val="0"/><Int sr="arg2" val="0"/><Int sr="arg3" val="1"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%need_next</lhs><op>2</op><rhs>1</rhs></Condition></ConditionList></Action><Action sr="act24" ve="7"><code>339</code><label>Muat turun tahun depan</label><se>false</se><Bundle sr="arg0"><Vals sr="val"/></Bundle><Int sr="arg1" val="1"/><Int sr="arg10" val="0"/><Int sr="arg11" val="0"/><Int sr="arg12" val="1"/><Str sr="arg2" ve="3">https://www.e-solat.gov.my/index.php</Str><Str sr="arg3" ve="3">Content-Type:application/x-www-form-urlencoded</Str><Str sr="arg4" ve="3">r:esolatApi/takwimsolat
 period:duration
-zone:%EsZone</Str><Str sr="arg5" ve="3">%next_body</Str><Str sr="arg6" ve="3"/><Str sr="arg7" ve="3">eSolat/muat_turun_tahun_depan.json</Str><Int sr="arg8" val="30"/><Int sr="arg9" val="0"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%need_next</lhs><op>2</op><rhs>1</rhs></Condition></ConditionList></Action><Action sr="act27" ve="7"><code>129</code><label>Simpan tahun depan, buang fail lama</label><Str sr="arg0" ve="3">(function () {
-var ES_BUILD = '2026-12-08 13:01';
+zone:%EsZone</Str><Str sr="arg5" ve="3">%next_body</Str><Str sr="arg6" ve="3"/><Str sr="arg7" ve="3">eSolat/muat_turun_tahun_depan.json</Str><Int sr="arg8" val="30"/><Int sr="arg9" val="0"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%need_next</lhs><op>2</op><rhs>1</rhs></Condition></ConditionList></Action><Action sr="act25" ve="7"><code>129</code><label>Simpan tahun depan, buang fail lama</label><Str sr="arg0" ve="3">(function () {
+var ES_BUILD = '2026-12-08 13:15';
 // ===== common.js =====
 // ---------------------------------------------------------------------------
 // eSolat - shared helpers. build.py prepends this file to every JavaScriptlet
@@ -1247,6 +1257,14 @@ function quietWifiNear() {
     if (seen.indexOf(list[i]) &gt;= 0) return list[i];
   }
   return '';
+}
+
+// ---- Result dialog (Kemas Kini, Muat Semula) --------------------------------
+// The task shows res_items as a list under the title res_title; any choice or
+// the button goes back (to the Tetapan menu, or closes from a notification).
+function showResult(title, lines) {
+  putLocal('res_title', title);
+  putLocal('res_items', lines.map(function (t) { return String(t).replace(/[|]/g, '/'); }).join('|'));
 }
 
 // ---- Settings shared by the main task and the Tetapan menu ----------------
@@ -1418,8 +1436,8 @@ function tidy(zone, year) {
 })();
 })();
 </Str><Str sr="arg1" ve="3"/><Int sr="arg2" val="1"/><Int sr="arg3" val="45"/></Action></Task>
-<Task sr="task902"><cdate>1796706085099</cdate><edate>1796706085099</edate><id>902</id><nme>eSolat Pilih Zon</nme><pri>100</pri><Action sr="act0" ve="7"><code>129</code><label>Senarai negeri</label><Str sr="arg0" ve="3">(function () {
-var ES_BUILD = '2026-12-08 13:01';
+<Task sr="task902"><cdate>1796706929290</cdate><edate>1796706929290</edate><id>902</id><nme>eSolat Pilih Zon</nme><pri>100</pri><Action sr="act0" ve="7"><code>129</code><label>Senarai negeri</label><Str sr="arg0" ve="3">(function () {
+var ES_BUILD = '2026-12-08 13:15';
 // ===== common.js =====
 // ---------------------------------------------------------------------------
 // eSolat - shared helpers. build.py prepends this file to every JavaScriptlet
@@ -1602,6 +1620,14 @@ function quietWifiNear() {
     if (seen.indexOf(list[i]) &gt;= 0) return list[i];
   }
   return '';
+}
+
+// ---- Result dialog (Kemas Kini, Muat Semula) --------------------------------
+// The task shows res_items as a list under the title res_title; any choice or
+// the button goes back (to the Tetapan menu, or closes from a notification).
+function showResult(title, lines) {
+  putLocal('res_title', title);
+  putLocal('res_items', lines.map(function (t) { return String(t).replace(/[|]/g, '/'); }).join('|'));
 }
 
 // ---- Settings shared by the main task and the Tetapan menu ----------------
@@ -1709,7 +1735,7 @@ var ZONES = {
 putLocal('state_items', STATES.map(function (s) { return s[1]; }).join('|'));
 })();
 </Str><Str sr="arg1" ve="3"/><Int sr="arg2" val="1"/><Int sr="arg3" val="45"/></Action><Action sr="act1" ve="7"><code>354</code><Str sr="arg0" ve="3">%states</Str><Str sr="arg1" ve="3">%state_items</Str><Str sr="arg2" ve="3">|</Str></Action><Action sr="act2" ve="7"><code>549</code><Str sr="arg0" ve="3">%ld_selected</Str><Int sr="arg1" val="0"/><Int sr="arg2" val="0"/><Int sr="arg3" val="0"/></Action><Action sr="act3" ve="7"><code>549</code><Str sr="arg0" ve="3">%ld_button</Str><Int sr="arg1" val="0"/><Int sr="arg2" val="0"/><Int sr="arg3" val="0"/></Action><Action sr="act4" ve="7"><code>378</code><label>Dialog negeri</label><se>false</se><Bundle sr="arg0"><Vals sr="val"/></Bundle><Int sr="arg1" val="0"/><Int sr="arg10" val="0"/><Int sr="arg11" val="0"/><Int sr="arg12" val="0"/><Str sr="arg13" ve="3"/><Str sr="arg2" ve="3">Pilih Negeri</Str><Str sr="arg3" ve="3">%states</Str><Str sr="arg4" ve="3"/><Str sr="arg5" ve="3"/><Str sr="arg6" ve="3">Batal</Str><Str sr="arg7" ve="3"/><Str sr="arg8" ve="3"/><Int sr="arg9" val="60"/></Action><Action sr="act5" ve="7"><code>548</code><Str sr="arg0" ve="3">Pemilihan zon dibatalkan</Str><Int sr="arg1" val="1"/><Str sr="arg10" ve="3"/><Int sr="arg11" val="1"/><Int sr="arg12" val="0"/><Str sr="arg13" ve="3"/><Int sr="arg14" val="0"/><Str sr="arg15" ve="3"/><Int sr="arg2" val="0"/><Str sr="arg3" ve="3">eSolat</Str><Str sr="arg4" ve="3"/><Str sr="arg5" ve="3"/><Str sr="arg6" ve="3"/><Str sr="arg7" ve="3"/><Str sr="arg8" ve="3"/><Int sr="arg9" val="1"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%ld_selected</lhs><op>13</op><rhs></rhs></Condition></ConditionList></Action><Action sr="act6" ve="7"><code>137</code><Int sr="arg0" val="0"/><Str sr="arg1" ve="3"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%ld_selected</lhs><op>13</op><rhs></rhs></Condition></ConditionList></Action><Action sr="act7" ve="7"><code>129</code><label>Senarai zon</label><Str sr="arg0" ve="3">(function () {
-var ES_BUILD = '2026-12-08 13:01';
+var ES_BUILD = '2026-12-08 13:15';
 // ===== common.js =====
 // ---------------------------------------------------------------------------
 // eSolat - shared helpers. build.py prepends this file to every JavaScriptlet
@@ -1892,6 +1918,14 @@ function quietWifiNear() {
     if (seen.indexOf(list[i]) &gt;= 0) return list[i];
   }
   return '';
+}
+
+// ---- Result dialog (Kemas Kini, Muat Semula) --------------------------------
+// The task shows res_items as a list under the title res_title; any choice or
+// the button goes back (to the Tetapan menu, or closes from a notification).
+function showResult(title, lines) {
+  putLocal('res_title', title);
+  putLocal('res_items', lines.map(function (t) { return String(t).replace(/[|]/g, '/'); }).join('|'));
 }
 
 // ---- Settings shared by the main task and the Tetapan menu ----------------
@@ -2007,7 +2041,7 @@ if (state) {
 putLocal('zone_items', items.join('|'));
 })();
 </Str><Str sr="arg1" ve="3"/><Int sr="arg2" val="1"/><Int sr="arg3" val="45"/></Action><Action sr="act8" ve="7"><code>354</code><Str sr="arg0" ve="3">%zones</Str><Str sr="arg1" ve="3">%zone_items</Str><Str sr="arg2" ve="3">|</Str></Action><Action sr="act9" ve="7"><code>549</code><Str sr="arg0" ve="3">%ld_selected</Str><Int sr="arg1" val="0"/><Int sr="arg2" val="0"/><Int sr="arg3" val="0"/></Action><Action sr="act10" ve="7"><code>549</code><Str sr="arg0" ve="3">%ld_button</Str><Int sr="arg1" val="0"/><Int sr="arg2" val="0"/><Int sr="arg3" val="0"/></Action><Action sr="act11" ve="7"><code>378</code><label>Dialog zon</label><se>false</se><Bundle sr="arg0"><Vals sr="val"/></Bundle><Int sr="arg1" val="0"/><Int sr="arg10" val="0"/><Int sr="arg11" val="0"/><Int sr="arg12" val="0"/><Str sr="arg13" ve="3"/><Str sr="arg2" ve="3">Pilih Zon</Str><Str sr="arg3" ve="3">%zones</Str><Str sr="arg4" ve="3"/><Str sr="arg5" ve="3"/><Str sr="arg6" ve="3">Batal</Str><Str sr="arg7" ve="3"/><Str sr="arg8" ve="3"/><Int sr="arg9" val="60"/></Action><Action sr="act12" ve="7"><code>135</code><label>Kembali ke negeri</label><Int sr="arg0" val="0"/><Int sr="arg1" val="1"/><Str sr="arg2" ve="3"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%ld_selected</lhs><op>13</op><rhs></rhs></Condition></ConditionList></Action><Action sr="act13" ve="7"><code>129</code><label>Simpan zon</label><Str sr="arg0" ve="3">(function () {
-var ES_BUILD = '2026-12-08 13:01';
+var ES_BUILD = '2026-12-08 13:15';
 // ===== common.js =====
 // ---------------------------------------------------------------------------
 // eSolat - shared helpers. build.py prepends this file to every JavaScriptlet
@@ -2190,6 +2224,14 @@ function quietWifiNear() {
     if (seen.indexOf(list[i]) &gt;= 0) return list[i];
   }
   return '';
+}
+
+// ---- Result dialog (Kemas Kini, Muat Semula) --------------------------------
+// The task shows res_items as a list under the title res_title; any choice or
+// the button goes back (to the Tetapan menu, or closes from a notification).
+function showResult(title, lines) {
+  putLocal('res_title', title);
+  putLocal('res_items', lines.map(function (t) { return String(t).replace(/[|]/g, '/'); }).join('|'));
 }
 
 // ---- Settings shared by the main task and the Tetapan menu ----------------
@@ -2305,7 +2347,7 @@ if (ZONES[code]) {
 }
 })();
 </Str><Str sr="arg1" ve="3"/><Int sr="arg2" val="1"/><Int sr="arg3" val="45"/></Action><Action sr="act14" ve="7"><code>137</code><Int sr="arg0" val="0"/><Str sr="arg1" ve="3"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%zone_ok</lhs><op>3</op><rhs>1</rhs></Condition></ConditionList></Action><Action sr="act15" ve="7"><code>548</code><Str sr="arg0" ve="3">Zon solat: %EsZone</Str><Int sr="arg1" val="1"/><Str sr="arg10" ve="3"/><Int sr="arg11" val="1"/><Int sr="arg12" val="0"/><Str sr="arg13" ve="3"/><Int sr="arg14" val="0"/><Str sr="arg15" ve="3"/><Int sr="arg2" val="0"/><Str sr="arg3" ve="3">eSolat</Str><Str sr="arg4" ve="3"/><Str sr="arg5" ve="3"/><Str sr="arg6" ve="3"/><Str sr="arg7" ve="3"/><Str sr="arg8" ve="3"/><Int sr="arg9" val="1"/></Action><Action sr="act16" ve="7"><code>130</code><Str sr="arg0" ve="3">eSolat</Str><Int sr="arg1"><var>%priority</var></Int><Int sr="arg10" val="1"/><Str sr="arg2" ve="3"/><Str sr="arg3" ve="3"/><Str sr="arg4" ve="3"/><Int sr="arg5" val="0"/><Int sr="arg6" val="0"/><Str sr="arg7" ve="3"/><Int sr="arg8" val="0"/><Int sr="arg9" val="0"/></Action></Task>
-<Task sr="task903"><cdate>1796706085099</cdate><edate>1796706085099</edate><id>903</id><nme>eSolat Jadual</nme><pri>100</pri><Action sr="act0" ve="7"><code>166160670</code><label>Notifikasi jadual (ralat)</label><se>false</se><Bundle sr="arg0"><Vals sr="val"><ActionIconString1>&lt;null&gt;</ActionIconString1><ActionIconString1-type>java.lang.String</ActionIconString1-type><ActionIconString2>&lt;null&gt;</ActionIconString2><ActionIconString2-type>java.lang.String</ActionIconString2-type><ActionIconString3>&lt;null&gt;</ActionIconString3><ActionIconString3-type>java.lang.String</ActionIconString3-type><ActionIconString4>&lt;null&gt;</ActionIconString4><ActionIconString4-type>java.lang.String</ActionIconString4-type><ActionIconString5>&lt;null&gt;</ActionIconString5><ActionIconString5-type>java.lang.String</ActionIconString5-type><AppendTexts>false</AppendTexts><AppendTexts-type>java.lang.Boolean</AppendTexts-type><BackgroundColor>&lt;null&gt;</BackgroundColor><BackgroundColor-type>java.lang.String</BackgroundColor-type><BadgeType>&lt;null&gt;</BadgeType><BadgeType-type>java.lang.String</BadgeType-type><Button1UnlockScreen>true</Button1UnlockScreen><Button1UnlockScreen-type>java.lang.Boolean</Button1UnlockScreen-type><Button2UnlockScreen>false</Button2UnlockScreen><Button2UnlockScreen-type>java.lang.Boolean</Button2UnlockScreen-type><Button3UnlockScreen>false</Button3UnlockScreen><Button3UnlockScreen-type>java.lang.Boolean</Button3UnlockScreen-type><Button4UnlockScreen>false</Button4UnlockScreen><Button4UnlockScreen-type>java.lang.Boolean</Button4UnlockScreen-type><Button5UnlockScreen>false</Button5UnlockScreen><Button5UnlockScreen-type>java.lang.Boolean</Button5UnlockScreen-type><ChronometerCountDown>true</ChronometerCountDown><ChronometerCountDown-type>java.lang.Boolean</ChronometerCountDown-type><Colorize>false</Colorize><Colorize-type>java.lang.Boolean</Colorize-type><DismissOnTouchVariable>&lt;null&gt;</DismissOnTouchVariable><DismissOnTouchVariable-type>java.lang.String</DismissOnTouchVariable-type><ExtraInfo>&lt;null&gt;</ExtraInfo><ExtraInfo-type>java.lang.String</ExtraInfo-type><GroupAlertBehaviour>&lt;null&gt;</GroupAlertBehaviour><GroupAlertBehaviour-type>java.lang.String</GroupAlertBehaviour-type><GroupKey>eSolat_table</GroupKey><GroupKey-type>java.lang.String</GroupKey-type><IconExpanded>&lt;null&gt;</IconExpanded><IconExpanded-type>java.lang.String</IconExpanded-type><IsGroupSummary>false</IsGroupSummary><IsGroupSummary-type>java.lang.Boolean</IsGroupSummary-type><IsGroupVariable>&lt;null&gt;</IsGroupVariable><IsGroupVariable-type>java.lang.String</IsGroupVariable-type><MediaAlbum>&lt;null&gt;</MediaAlbum><MediaAlbum-type>java.lang.String</MediaAlbum-type><MediaArtist>&lt;null&gt;</MediaArtist><MediaArtist-type>java.lang.String</MediaArtist-type><MediaDuration>&lt;null&gt;</MediaDuration><MediaDuration-type>java.lang.String</MediaDuration-type><MediaIcon>&lt;null&gt;</MediaIcon><MediaIcon-type>java.lang.String</MediaIcon-type><MediaLayout>false</MediaLayout><MediaLayout-type>java.lang.Boolean</MediaLayout-type><MediaNextCommand>&lt;null&gt;</MediaNextCommand><MediaNextCommand-type>java.lang.String</MediaNextCommand-type><MediaPauseCommand>&lt;null&gt;</MediaPauseCommand><MediaPauseCommand-type>java.lang.String</MediaPauseCommand-type><MediaPlayCommand>&lt;null&gt;</MediaPlayCommand><MediaPlayCommand-type>java.lang.String</MediaPlayCommand-type><MediaPlaybackState>&lt;null&gt;</MediaPlaybackState><MediaPlaybackState-type>java.lang.String</MediaPlaybackState-type><MediaPosition>&lt;null&gt;</MediaPosition><MediaPosition-type>java.lang.String</MediaPosition-type><MediaPreviousCommand>&lt;null&gt;</MediaPreviousCommand><MediaPreviousCommand-type>java.lang.String</MediaPreviousCommand-type><MediaTrack>&lt;null&gt;</MediaTrack><MediaTrack-type>java.lang.String</MediaTrack-type><MessagingImages>&lt;null&gt;</MessagingImages><MessagingImages-type>java.lang.String</MessagingImages-type><MessagingOwnIcon>&lt;null&gt;</MessagingOwnIcon><MessagingOwnIcon-type>java.lang.String</MessagingOwnIcon-type><MessagingOwnName>&lt;null&gt;</MessagingOwnName><MessagingOwnName-type>java.lang.String</MessagingOwnName-type><MessagingPersonBot>&lt;null&gt;</MessagingPersonBot><MessagingPersonBot-type>java.lang.String</MessagingPersonBot-type><MessagingPersonIcons>&lt;null&gt;</MessagingPersonIcons><MessagingPersonIcons-type>java.lang.String</MessagingPersonIcons-type><MessagingPersonImportant>&lt;null&gt;</MessagingPersonImportant><MessagingPersonImportant-type>java.lang.String</MessagingPersonImportant-type><MessagingPersonNames>&lt;null&gt;</MessagingPersonNames><MessagingPersonNames-type>java.lang.String</MessagingPersonNames-type><MessagingPersonUri>&lt;null&gt;</MessagingPersonUri><MessagingPersonUri-type>java.lang.String</MessagingPersonUri-type><MessagingSeparator>&lt;null&gt;</MessagingSeparator><MessagingSeparator-type>java.lang.String</MessagingSeparator-type><MessagingTexts>&lt;null&gt;</MessagingTexts><MessagingTexts-type>java.lang.String</MessagingTexts-type><NotificationChannelBypassDnd>false</NotificationChannelBypassDnd><NotificationChannelBypassDnd-type>java.lang.Boolean</NotificationChannelBypassDnd-type><NotificationChannelDescription>&lt;null&gt;</NotificationChannelDescription><NotificationChannelDescription-type>java.lang.String</NotificationChannelDescription-type><NotificationChannelId>eSolat_time</NotificationChannelId><NotificationChannelId-type>java.lang.String</NotificationChannelId-type><NotificationChannelImportance>&lt;null&gt;</NotificationChannelImportance><NotificationChannelImportance-type>java.lang.String</NotificationChannelImportance-type><NotificationChannelName>&lt;null&gt;</NotificationChannelName><NotificationChannelName-type>java.lang.String</NotificationChannelName-type><NotificationChannelShowBadge>false</NotificationChannelShowBadge><NotificationChannelShowBadge-type>java.lang.Boolean</NotificationChannelShowBadge-type><PersistentVariable>&lt;null&gt;</PersistentVariable><PersistentVariable-type>java.lang.String</PersistentVariable-type><PhoneOnly>false</PhoneOnly><PhoneOnly-type>java.lang.Boolean</PhoneOnly-type><PriorityVariable>&lt;null&gt;</PriorityVariable><PriorityVariable-type>java.lang.String</PriorityVariable-type><PublicVersion>&lt;null&gt;</PublicVersion><PublicVersion-type>java.lang.String</PublicVersion-type><ReplyAction>&lt;null&gt;</ReplyAction><ReplyAction-type>java.lang.String</ReplyAction-type><ReplyChoices>&lt;null&gt;</ReplyChoices><ReplyChoices-type>java.lang.String</ReplyChoices-type><ReplyLabel>&lt;null&gt;</ReplyLabel><ReplyLabel-type>java.lang.String</ReplyLabel-type><ShareButtonsVariable>&lt;null&gt;</ShareButtonsVariable><ShareButtonsVariable-type>java.lang.String</ShareButtonsVariable-type><SkipPictureCache>false</SkipPictureCache><SkipPictureCache-type>java.lang.Boolean</SkipPictureCache-type><SoundPath>&lt;null&gt;</SoundPath><SoundPath-type>java.lang.String</SoundPath-type><StatusBarIconString>🌙</StatusBarIconString><StatusBarIconString-type>java.lang.String</StatusBarIconString-type><StatusBarTextSize>16</StatusBarTextSize><StatusBarTextSize-type>java.lang.String</StatusBarTextSize-type><TextExpanded>%EsJadualHtml</TextExpanded><TextExpanded-type>java.lang.String</TextExpanded-type><Time>%EsNextMs</Time><Time-type>java.lang.String</Time-type><TimeFormat>&lt;null&gt;</TimeFormat><TimeFormat-type>java.lang.String</TimeFormat-type><Timeout>&lt;null&gt;</Timeout><Timeout-type>java.lang.String</Timeout-type><TitleExpanded>WAKTU SOLAT</TitleExpanded><TitleExpanded-type>java.lang.String</TitleExpanded-type><UpdateNotification>false</UpdateNotification><UpdateNotification-type>java.lang.Boolean</UpdateNotification-type><UseChronometer>true</UseChronometer><UseChronometer-type>java.lang.Boolean</UseChronometer-type><UseHTML>true</UseHTML><UseHTML-type>java.lang.Boolean</UseHTML-type><Visibility>&lt;null&gt;</Visibility><Visibility-type>java.lang.String</Visibility-type><com.twofortyfouram.locale.intent.extra.BLURB>Use HTML: true
+<Task sr="task903"><cdate>1796706929290</cdate><edate>1796706929290</edate><id>903</id><nme>eSolat Jadual</nme><pri>100</pri><Action sr="act0" ve="7"><code>166160670</code><label>Notifikasi jadual (ralat)</label><se>false</se><Bundle sr="arg0"><Vals sr="val"><ActionIconString1>&lt;null&gt;</ActionIconString1><ActionIconString1-type>java.lang.String</ActionIconString1-type><ActionIconString2>&lt;null&gt;</ActionIconString2><ActionIconString2-type>java.lang.String</ActionIconString2-type><ActionIconString3>&lt;null&gt;</ActionIconString3><ActionIconString3-type>java.lang.String</ActionIconString3-type><ActionIconString4>&lt;null&gt;</ActionIconString4><ActionIconString4-type>java.lang.String</ActionIconString4-type><ActionIconString5>&lt;null&gt;</ActionIconString5><ActionIconString5-type>java.lang.String</ActionIconString5-type><AppendTexts>false</AppendTexts><AppendTexts-type>java.lang.Boolean</AppendTexts-type><BackgroundColor>&lt;null&gt;</BackgroundColor><BackgroundColor-type>java.lang.String</BackgroundColor-type><BadgeType>&lt;null&gt;</BadgeType><BadgeType-type>java.lang.String</BadgeType-type><Button1UnlockScreen>true</Button1UnlockScreen><Button1UnlockScreen-type>java.lang.Boolean</Button1UnlockScreen-type><Button2UnlockScreen>false</Button2UnlockScreen><Button2UnlockScreen-type>java.lang.Boolean</Button2UnlockScreen-type><Button3UnlockScreen>false</Button3UnlockScreen><Button3UnlockScreen-type>java.lang.Boolean</Button3UnlockScreen-type><Button4UnlockScreen>false</Button4UnlockScreen><Button4UnlockScreen-type>java.lang.Boolean</Button4UnlockScreen-type><Button5UnlockScreen>false</Button5UnlockScreen><Button5UnlockScreen-type>java.lang.Boolean</Button5UnlockScreen-type><ChronometerCountDown>true</ChronometerCountDown><ChronometerCountDown-type>java.lang.Boolean</ChronometerCountDown-type><Colorize>false</Colorize><Colorize-type>java.lang.Boolean</Colorize-type><DismissOnTouchVariable>&lt;null&gt;</DismissOnTouchVariable><DismissOnTouchVariable-type>java.lang.String</DismissOnTouchVariable-type><ExtraInfo>&lt;null&gt;</ExtraInfo><ExtraInfo-type>java.lang.String</ExtraInfo-type><GroupAlertBehaviour>&lt;null&gt;</GroupAlertBehaviour><GroupAlertBehaviour-type>java.lang.String</GroupAlertBehaviour-type><GroupKey>eSolat_table</GroupKey><GroupKey-type>java.lang.String</GroupKey-type><IconExpanded>&lt;null&gt;</IconExpanded><IconExpanded-type>java.lang.String</IconExpanded-type><IsGroupSummary>false</IsGroupSummary><IsGroupSummary-type>java.lang.Boolean</IsGroupSummary-type><IsGroupVariable>&lt;null&gt;</IsGroupVariable><IsGroupVariable-type>java.lang.String</IsGroupVariable-type><MediaAlbum>&lt;null&gt;</MediaAlbum><MediaAlbum-type>java.lang.String</MediaAlbum-type><MediaArtist>&lt;null&gt;</MediaArtist><MediaArtist-type>java.lang.String</MediaArtist-type><MediaDuration>&lt;null&gt;</MediaDuration><MediaDuration-type>java.lang.String</MediaDuration-type><MediaIcon>&lt;null&gt;</MediaIcon><MediaIcon-type>java.lang.String</MediaIcon-type><MediaLayout>false</MediaLayout><MediaLayout-type>java.lang.Boolean</MediaLayout-type><MediaNextCommand>&lt;null&gt;</MediaNextCommand><MediaNextCommand-type>java.lang.String</MediaNextCommand-type><MediaPauseCommand>&lt;null&gt;</MediaPauseCommand><MediaPauseCommand-type>java.lang.String</MediaPauseCommand-type><MediaPlayCommand>&lt;null&gt;</MediaPlayCommand><MediaPlayCommand-type>java.lang.String</MediaPlayCommand-type><MediaPlaybackState>&lt;null&gt;</MediaPlaybackState><MediaPlaybackState-type>java.lang.String</MediaPlaybackState-type><MediaPosition>&lt;null&gt;</MediaPosition><MediaPosition-type>java.lang.String</MediaPosition-type><MediaPreviousCommand>&lt;null&gt;</MediaPreviousCommand><MediaPreviousCommand-type>java.lang.String</MediaPreviousCommand-type><MediaTrack>&lt;null&gt;</MediaTrack><MediaTrack-type>java.lang.String</MediaTrack-type><MessagingImages>&lt;null&gt;</MessagingImages><MessagingImages-type>java.lang.String</MessagingImages-type><MessagingOwnIcon>&lt;null&gt;</MessagingOwnIcon><MessagingOwnIcon-type>java.lang.String</MessagingOwnIcon-type><MessagingOwnName>&lt;null&gt;</MessagingOwnName><MessagingOwnName-type>java.lang.String</MessagingOwnName-type><MessagingPersonBot>&lt;null&gt;</MessagingPersonBot><MessagingPersonBot-type>java.lang.String</MessagingPersonBot-type><MessagingPersonIcons>&lt;null&gt;</MessagingPersonIcons><MessagingPersonIcons-type>java.lang.String</MessagingPersonIcons-type><MessagingPersonImportant>&lt;null&gt;</MessagingPersonImportant><MessagingPersonImportant-type>java.lang.String</MessagingPersonImportant-type><MessagingPersonNames>&lt;null&gt;</MessagingPersonNames><MessagingPersonNames-type>java.lang.String</MessagingPersonNames-type><MessagingPersonUri>&lt;null&gt;</MessagingPersonUri><MessagingPersonUri-type>java.lang.String</MessagingPersonUri-type><MessagingSeparator>&lt;null&gt;</MessagingSeparator><MessagingSeparator-type>java.lang.String</MessagingSeparator-type><MessagingTexts>&lt;null&gt;</MessagingTexts><MessagingTexts-type>java.lang.String</MessagingTexts-type><NotificationChannelBypassDnd>false</NotificationChannelBypassDnd><NotificationChannelBypassDnd-type>java.lang.Boolean</NotificationChannelBypassDnd-type><NotificationChannelDescription>&lt;null&gt;</NotificationChannelDescription><NotificationChannelDescription-type>java.lang.String</NotificationChannelDescription-type><NotificationChannelId>eSolat_time</NotificationChannelId><NotificationChannelId-type>java.lang.String</NotificationChannelId-type><NotificationChannelImportance>&lt;null&gt;</NotificationChannelImportance><NotificationChannelImportance-type>java.lang.String</NotificationChannelImportance-type><NotificationChannelName>&lt;null&gt;</NotificationChannelName><NotificationChannelName-type>java.lang.String</NotificationChannelName-type><NotificationChannelShowBadge>false</NotificationChannelShowBadge><NotificationChannelShowBadge-type>java.lang.Boolean</NotificationChannelShowBadge-type><PersistentVariable>&lt;null&gt;</PersistentVariable><PersistentVariable-type>java.lang.String</PersistentVariable-type><PhoneOnly>false</PhoneOnly><PhoneOnly-type>java.lang.Boolean</PhoneOnly-type><PriorityVariable>&lt;null&gt;</PriorityVariable><PriorityVariable-type>java.lang.String</PriorityVariable-type><PublicVersion>&lt;null&gt;</PublicVersion><PublicVersion-type>java.lang.String</PublicVersion-type><ReplyAction>&lt;null&gt;</ReplyAction><ReplyAction-type>java.lang.String</ReplyAction-type><ReplyChoices>&lt;null&gt;</ReplyChoices><ReplyChoices-type>java.lang.String</ReplyChoices-type><ReplyLabel>&lt;null&gt;</ReplyLabel><ReplyLabel-type>java.lang.String</ReplyLabel-type><ShareButtonsVariable>&lt;null&gt;</ShareButtonsVariable><ShareButtonsVariable-type>java.lang.String</ShareButtonsVariable-type><SkipPictureCache>false</SkipPictureCache><SkipPictureCache-type>java.lang.Boolean</SkipPictureCache-type><SoundPath>&lt;null&gt;</SoundPath><SoundPath-type>java.lang.String</SoundPath-type><StatusBarIconString>🌙</StatusBarIconString><StatusBarIconString-type>java.lang.String</StatusBarIconString-type><StatusBarTextSize>16</StatusBarTextSize><StatusBarTextSize-type>java.lang.String</StatusBarTextSize-type><TextExpanded>%EsJadualHtml</TextExpanded><TextExpanded-type>java.lang.String</TextExpanded-type><Time>%EsNextMs</Time><Time-type>java.lang.String</Time-type><TimeFormat>&lt;null&gt;</TimeFormat><TimeFormat-type>java.lang.String</TimeFormat-type><Timeout>&lt;null&gt;</Timeout><Timeout-type>java.lang.String</Timeout-type><TitleExpanded>WAKTU SOLAT</TitleExpanded><TitleExpanded-type>java.lang.String</TitleExpanded-type><UpdateNotification>false</UpdateNotification><UpdateNotification-type>java.lang.Boolean</UpdateNotification-type><UseChronometer>true</UseChronometer><UseChronometer-type>java.lang.Boolean</UseChronometer-type><UseHTML>true</UseHTML><UseHTML-type>java.lang.Boolean</UseHTML-type><Visibility>&lt;null&gt;</Visibility><Visibility-type>java.lang.String</Visibility-type><com.twofortyfouram.locale.intent.extra.BLURB>Use HTML: true
 Title: %EsTitle
 Text: %EsText
 Title Expanded: WAKTU SOLAT
@@ -2352,7 +2394,7 @@ Error Code
 Only available if you select &amp;lt;b&amp;gt;Continue Task After Error&amp;lt;/b&amp;gt; and the action ends in error&lt;/_array_net.dinglisch.android.tasker.RELEVANT_VARIABLES7&gt;&lt;_array_net.dinglisch.android.tasker.RELEVANT_VARIABLES8&gt;%errmsg
 Error Message
 Only available if you select &amp;lt;b&amp;gt;Continue Task After Error&amp;lt;/b&amp;gt; and the action ends in error&lt;/_array_net.dinglisch.android.tasker.RELEVANT_VARIABLES8&gt;&lt;/StringArray&gt;</net.dinglisch.android.tasker.RELEVANT_VARIABLES><net.dinglisch.android.tasker.RELEVANT_VARIABLES-type>[Ljava.lang.String;</net.dinglisch.android.tasker.RELEVANT_VARIABLES-type><net.dinglisch.android.tasker.extras.VARIABLE_REPLACE_KEYS>parameters plugininstanceid plugintypeid </net.dinglisch.android.tasker.extras.VARIABLE_REPLACE_KEYS><net.dinglisch.android.tasker.extras.VARIABLE_REPLACE_KEYS-type>java.lang.String</net.dinglisch.android.tasker.extras.VARIABLE_REPLACE_KEYS-type><net.dinglisch.android.tasker.subbundled>true</net.dinglisch.android.tasker.subbundled><net.dinglisch.android.tasker.subbundled-type>java.lang.Boolean</net.dinglisch.android.tasker.subbundled-type><parameters>{"hideNotifications":false,"icon":"android.resource://net.dinglisch.android.taskerm/hd_ab_device_access_time","label":"%EsNextName","requireUnlock":false,"state":"2","subtitle":"%EsNextDisplay","tile":"1","tileAdvanced":{},"generatedValues":{}}</parameters><parameters-type>java.lang.String</parameters-type><plugininstanceid>9e28dbbe-b708-5a68-91e3-7fdcb3a56427</plugininstanceid><plugininstanceid-type>java.lang.String</plugininstanceid-type><plugintypeid>com.joaomgcd.autonotification.intent.IntentTile</plugintypeid><plugintypeid-type>java.lang.String</plugintypeid-type></Vals></Bundle><Str sr="arg1" ve="3">com.joaomgcd.autonotification</Str><Str sr="arg2" ve="3">com.joaomgcd.autonotification.activity.ActivityConfigTile</Str><Int sr="arg3" val="60"/><Int sr="arg4" val="1"/></Action></Task>
-<Task sr="task904"><cdate>1796706085099</cdate><edate>1796706085099</edate><id>904</id><nme>eSolat Notifikasi Azan</nme><pri>100</pri><Action sr="act0" ve="7"><code>547</code><label>Teks azan lalai</label><Str sr="arg0" ve="3">%EsAlertText</Str><Str sr="arg1" ve="3">Telah masuk waktu solat fardhu %EsAlertName bagi kawasan %EsZoneName dan kawasan-kawasan yang sewaktu dengannya. Marilah menunaikan solat.</Str><Int sr="arg2" val="0"/><Int sr="arg3" val="0"/><Int sr="arg4" val="0"/><Int sr="arg5" val="3"/><Int sr="arg6" val="0"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%EsAlertText</lhs><op>13</op><rhs></rhs></Condition></ConditionList></Action><Action sr="act1" ve="7"><code>166160670</code><label>Notifikasi azan</label><se>false</se><Bundle sr="arg0"><Vals sr="val"><ActionIconString1>&lt;null&gt;</ActionIconString1><ActionIconString1-type>java.lang.String</ActionIconString1-type><ActionIconString2>&lt;null&gt;</ActionIconString2><ActionIconString2-type>java.lang.String</ActionIconString2-type><ActionIconString3>&lt;null&gt;</ActionIconString3><ActionIconString3-type>java.lang.String</ActionIconString3-type><ActionIconString4>&lt;null&gt;</ActionIconString4><ActionIconString4-type>java.lang.String</ActionIconString4-type><ActionIconString5>&lt;null&gt;</ActionIconString5><ActionIconString5-type>java.lang.String</ActionIconString5-type><AppendTexts>false</AppendTexts><AppendTexts-type>java.lang.Boolean</AppendTexts-type><BackgroundColor>&lt;null&gt;</BackgroundColor><BackgroundColor-type>java.lang.String</BackgroundColor-type><BadgeType>&lt;null&gt;</BadgeType><BadgeType-type>java.lang.String</BadgeType-type><Button1UnlockScreen>false</Button1UnlockScreen><Button1UnlockScreen-type>java.lang.Boolean</Button1UnlockScreen-type><Button2UnlockScreen>false</Button2UnlockScreen><Button2UnlockScreen-type>java.lang.Boolean</Button2UnlockScreen-type><Button3UnlockScreen>false</Button3UnlockScreen><Button3UnlockScreen-type>java.lang.Boolean</Button3UnlockScreen-type><Button4UnlockScreen>false</Button4UnlockScreen><Button4UnlockScreen-type>java.lang.Boolean</Button4UnlockScreen-type><Button5UnlockScreen>false</Button5UnlockScreen><Button5UnlockScreen-type>java.lang.Boolean</Button5UnlockScreen-type><ChronometerCountDown>false</ChronometerCountDown><ChronometerCountDown-type>java.lang.Boolean</ChronometerCountDown-type><Colorize>false</Colorize><Colorize-type>java.lang.Boolean</Colorize-type><DismissOnTouchVariable>&lt;null&gt;</DismissOnTouchVariable><DismissOnTouchVariable-type>java.lang.String</DismissOnTouchVariable-type><ExtraInfo>&lt;null&gt;</ExtraInfo><ExtraInfo-type>java.lang.String</ExtraInfo-type><GroupAlertBehaviour>&lt;null&gt;</GroupAlertBehaviour><GroupAlertBehaviour-type>java.lang.String</GroupAlertBehaviour-type><GroupKey>Azan</GroupKey><GroupKey-type>java.lang.String</GroupKey-type><IconExpanded>&lt;null&gt;</IconExpanded><IconExpanded-type>java.lang.String</IconExpanded-type><IsGroupSummary>false</IsGroupSummary><IsGroupSummary-type>java.lang.Boolean</IsGroupSummary-type><IsGroupVariable>&lt;null&gt;</IsGroupVariable><IsGroupVariable-type>java.lang.String</IsGroupVariable-type><MediaAlbum>&lt;null&gt;</MediaAlbum><MediaAlbum-type>java.lang.String</MediaAlbum-type><MediaArtist>&lt;null&gt;</MediaArtist><MediaArtist-type>java.lang.String</MediaArtist-type><MediaDuration>&lt;null&gt;</MediaDuration><MediaDuration-type>java.lang.String</MediaDuration-type><MediaIcon>&lt;null&gt;</MediaIcon><MediaIcon-type>java.lang.String</MediaIcon-type><MediaLayout>false</MediaLayout><MediaLayout-type>java.lang.Boolean</MediaLayout-type><MediaNextCommand>&lt;null&gt;</MediaNextCommand><MediaNextCommand-type>java.lang.String</MediaNextCommand-type><MediaPauseCommand>&lt;null&gt;</MediaPauseCommand><MediaPauseCommand-type>java.lang.String</MediaPauseCommand-type><MediaPlayCommand>&lt;null&gt;</MediaPlayCommand><MediaPlayCommand-type>java.lang.String</MediaPlayCommand-type><MediaPlaybackState>&lt;null&gt;</MediaPlaybackState><MediaPlaybackState-type>java.lang.String</MediaPlaybackState-type><MediaPosition>&lt;null&gt;</MediaPosition><MediaPosition-type>java.lang.String</MediaPosition-type><MediaPreviousCommand>&lt;null&gt;</MediaPreviousCommand><MediaPreviousCommand-type>java.lang.String</MediaPreviousCommand-type><MediaTrack>&lt;null&gt;</MediaTrack><MediaTrack-type>java.lang.String</MediaTrack-type><MessagingImages>&lt;null&gt;</MessagingImages><MessagingImages-type>java.lang.String</MessagingImages-type><MessagingOwnIcon>&lt;null&gt;</MessagingOwnIcon><MessagingOwnIcon-type>java.lang.String</MessagingOwnIcon-type><MessagingOwnName>&lt;null&gt;</MessagingOwnName><MessagingOwnName-type>java.lang.String</MessagingOwnName-type><MessagingPersonBot>&lt;null&gt;</MessagingPersonBot><MessagingPersonBot-type>java.lang.String</MessagingPersonBot-type><MessagingPersonIcons>&lt;null&gt;</MessagingPersonIcons><MessagingPersonIcons-type>java.lang.String</MessagingPersonIcons-type><MessagingPersonImportant>&lt;null&gt;</MessagingPersonImportant><MessagingPersonImportant-type>java.lang.String</MessagingPersonImportant-type><MessagingPersonNames>&lt;null&gt;</MessagingPersonNames><MessagingPersonNames-type>java.lang.String</MessagingPersonNames-type><MessagingPersonUri>&lt;null&gt;</MessagingPersonUri><MessagingPersonUri-type>java.lang.String</MessagingPersonUri-type><MessagingSeparator>&lt;null&gt;</MessagingSeparator><MessagingSeparator-type>java.lang.String</MessagingSeparator-type><MessagingTexts>&lt;null&gt;</MessagingTexts><MessagingTexts-type>java.lang.String</MessagingTexts-type><NotificationChannelBypassDnd>false</NotificationChannelBypassDnd><NotificationChannelBypassDnd-type>java.lang.Boolean</NotificationChannelBypassDnd-type><NotificationChannelDescription>&lt;null&gt;</NotificationChannelDescription><NotificationChannelDescription-type>java.lang.String</NotificationChannelDescription-type><NotificationChannelId>AzanNotification</NotificationChannelId><NotificationChannelId-type>java.lang.String</NotificationChannelId-type><NotificationChannelImportance>&lt;null&gt;</NotificationChannelImportance><NotificationChannelImportance-type>java.lang.String</NotificationChannelImportance-type><NotificationChannelName>&lt;null&gt;</NotificationChannelName><NotificationChannelName-type>java.lang.String</NotificationChannelName-type><NotificationChannelShowBadge>false</NotificationChannelShowBadge><NotificationChannelShowBadge-type>java.lang.Boolean</NotificationChannelShowBadge-type><PersistentVariable>&lt;null&gt;</PersistentVariable><PersistentVariable-type>java.lang.String</PersistentVariable-type><PhoneOnly>false</PhoneOnly><PhoneOnly-type>java.lang.Boolean</PhoneOnly-type><PriorityVariable>&lt;null&gt;</PriorityVariable><PriorityVariable-type>java.lang.String</PriorityVariable-type><PublicVersion>&lt;null&gt;</PublicVersion><PublicVersion-type>java.lang.String</PublicVersion-type><ReplyAction>&lt;null&gt;</ReplyAction><ReplyAction-type>java.lang.String</ReplyAction-type><ReplyChoices>&lt;null&gt;</ReplyChoices><ReplyChoices-type>java.lang.String</ReplyChoices-type><ReplyLabel>&lt;null&gt;</ReplyLabel><ReplyLabel-type>java.lang.String</ReplyLabel-type><ShareButtonsVariable>&lt;null&gt;</ShareButtonsVariable><ShareButtonsVariable-type>java.lang.String</ShareButtonsVariable-type><SkipPictureCache>false</SkipPictureCache><SkipPictureCache-type>java.lang.Boolean</SkipPictureCache-type><SoundPath>&lt;null&gt;</SoundPath><SoundPath-type>java.lang.String</SoundPath-type><StatusBarIconString>🌙</StatusBarIconString><StatusBarIconString-type>java.lang.String</StatusBarIconString-type><StatusBarTextSize>16</StatusBarTextSize><StatusBarTextSize-type>java.lang.String</StatusBarTextSize-type><TextExpanded>%EsAlertText</TextExpanded><TextExpanded-type>java.lang.String</TextExpanded-type><Time>&lt;null&gt;</Time><Time-type>java.lang.String</Time-type><TimeFormat>&lt;null&gt;</TimeFormat><TimeFormat-type>java.lang.String</TimeFormat-type><Timeout>&lt;null&gt;</Timeout><Timeout-type>java.lang.String</Timeout-type><TitleExpanded>Telah masuk waktu %EsAlertName · %EsAlertTime</TitleExpanded><TitleExpanded-type>java.lang.String</TitleExpanded-type><UpdateNotification>false</UpdateNotification><UpdateNotification-type>java.lang.Boolean</UpdateNotification-type><UseChronometer>false</UseChronometer><UseChronometer-type>java.lang.Boolean</UseChronometer-type><UseHTML>true</UseHTML><UseHTML-type>java.lang.Boolean</UseHTML-type><Visibility>&lt;null&gt;</Visibility><Visibility-type>java.lang.String</Visibility-type><com.twofortyfouram.locale.intent.extra.BLURB>Use HTML: true
+<Task sr="task904"><cdate>1796706929290</cdate><edate>1796706929290</edate><id>904</id><nme>eSolat Notifikasi Azan</nme><pri>100</pri><Action sr="act0" ve="7"><code>547</code><label>Teks azan lalai</label><Str sr="arg0" ve="3">%EsAlertText</Str><Str sr="arg1" ve="3">Telah masuk waktu solat fardhu %EsAlertName bagi kawasan %EsZoneName dan kawasan-kawasan yang sewaktu dengannya. Marilah menunaikan solat.</Str><Int sr="arg2" val="0"/><Int sr="arg3" val="0"/><Int sr="arg4" val="0"/><Int sr="arg5" val="3"/><Int sr="arg6" val="0"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%EsAlertText</lhs><op>13</op><rhs></rhs></Condition></ConditionList></Action><Action sr="act1" ve="7"><code>166160670</code><label>Notifikasi azan</label><se>false</se><Bundle sr="arg0"><Vals sr="val"><ActionIconString1>&lt;null&gt;</ActionIconString1><ActionIconString1-type>java.lang.String</ActionIconString1-type><ActionIconString2>&lt;null&gt;</ActionIconString2><ActionIconString2-type>java.lang.String</ActionIconString2-type><ActionIconString3>&lt;null&gt;</ActionIconString3><ActionIconString3-type>java.lang.String</ActionIconString3-type><ActionIconString4>&lt;null&gt;</ActionIconString4><ActionIconString4-type>java.lang.String</ActionIconString4-type><ActionIconString5>&lt;null&gt;</ActionIconString5><ActionIconString5-type>java.lang.String</ActionIconString5-type><AppendTexts>false</AppendTexts><AppendTexts-type>java.lang.Boolean</AppendTexts-type><BackgroundColor>&lt;null&gt;</BackgroundColor><BackgroundColor-type>java.lang.String</BackgroundColor-type><BadgeType>&lt;null&gt;</BadgeType><BadgeType-type>java.lang.String</BadgeType-type><Button1UnlockScreen>false</Button1UnlockScreen><Button1UnlockScreen-type>java.lang.Boolean</Button1UnlockScreen-type><Button2UnlockScreen>false</Button2UnlockScreen><Button2UnlockScreen-type>java.lang.Boolean</Button2UnlockScreen-type><Button3UnlockScreen>false</Button3UnlockScreen><Button3UnlockScreen-type>java.lang.Boolean</Button3UnlockScreen-type><Button4UnlockScreen>false</Button4UnlockScreen><Button4UnlockScreen-type>java.lang.Boolean</Button4UnlockScreen-type><Button5UnlockScreen>false</Button5UnlockScreen><Button5UnlockScreen-type>java.lang.Boolean</Button5UnlockScreen-type><ChronometerCountDown>false</ChronometerCountDown><ChronometerCountDown-type>java.lang.Boolean</ChronometerCountDown-type><Colorize>false</Colorize><Colorize-type>java.lang.Boolean</Colorize-type><DismissOnTouchVariable>&lt;null&gt;</DismissOnTouchVariable><DismissOnTouchVariable-type>java.lang.String</DismissOnTouchVariable-type><ExtraInfo>&lt;null&gt;</ExtraInfo><ExtraInfo-type>java.lang.String</ExtraInfo-type><GroupAlertBehaviour>&lt;null&gt;</GroupAlertBehaviour><GroupAlertBehaviour-type>java.lang.String</GroupAlertBehaviour-type><GroupKey>Azan</GroupKey><GroupKey-type>java.lang.String</GroupKey-type><IconExpanded>&lt;null&gt;</IconExpanded><IconExpanded-type>java.lang.String</IconExpanded-type><IsGroupSummary>false</IsGroupSummary><IsGroupSummary-type>java.lang.Boolean</IsGroupSummary-type><IsGroupVariable>&lt;null&gt;</IsGroupVariable><IsGroupVariable-type>java.lang.String</IsGroupVariable-type><MediaAlbum>&lt;null&gt;</MediaAlbum><MediaAlbum-type>java.lang.String</MediaAlbum-type><MediaArtist>&lt;null&gt;</MediaArtist><MediaArtist-type>java.lang.String</MediaArtist-type><MediaDuration>&lt;null&gt;</MediaDuration><MediaDuration-type>java.lang.String</MediaDuration-type><MediaIcon>&lt;null&gt;</MediaIcon><MediaIcon-type>java.lang.String</MediaIcon-type><MediaLayout>false</MediaLayout><MediaLayout-type>java.lang.Boolean</MediaLayout-type><MediaNextCommand>&lt;null&gt;</MediaNextCommand><MediaNextCommand-type>java.lang.String</MediaNextCommand-type><MediaPauseCommand>&lt;null&gt;</MediaPauseCommand><MediaPauseCommand-type>java.lang.String</MediaPauseCommand-type><MediaPlayCommand>&lt;null&gt;</MediaPlayCommand><MediaPlayCommand-type>java.lang.String</MediaPlayCommand-type><MediaPlaybackState>&lt;null&gt;</MediaPlaybackState><MediaPlaybackState-type>java.lang.String</MediaPlaybackState-type><MediaPosition>&lt;null&gt;</MediaPosition><MediaPosition-type>java.lang.String</MediaPosition-type><MediaPreviousCommand>&lt;null&gt;</MediaPreviousCommand><MediaPreviousCommand-type>java.lang.String</MediaPreviousCommand-type><MediaTrack>&lt;null&gt;</MediaTrack><MediaTrack-type>java.lang.String</MediaTrack-type><MessagingImages>&lt;null&gt;</MessagingImages><MessagingImages-type>java.lang.String</MessagingImages-type><MessagingOwnIcon>&lt;null&gt;</MessagingOwnIcon><MessagingOwnIcon-type>java.lang.String</MessagingOwnIcon-type><MessagingOwnName>&lt;null&gt;</MessagingOwnName><MessagingOwnName-type>java.lang.String</MessagingOwnName-type><MessagingPersonBot>&lt;null&gt;</MessagingPersonBot><MessagingPersonBot-type>java.lang.String</MessagingPersonBot-type><MessagingPersonIcons>&lt;null&gt;</MessagingPersonIcons><MessagingPersonIcons-type>java.lang.String</MessagingPersonIcons-type><MessagingPersonImportant>&lt;null&gt;</MessagingPersonImportant><MessagingPersonImportant-type>java.lang.String</MessagingPersonImportant-type><MessagingPersonNames>&lt;null&gt;</MessagingPersonNames><MessagingPersonNames-type>java.lang.String</MessagingPersonNames-type><MessagingPersonUri>&lt;null&gt;</MessagingPersonUri><MessagingPersonUri-type>java.lang.String</MessagingPersonUri-type><MessagingSeparator>&lt;null&gt;</MessagingSeparator><MessagingSeparator-type>java.lang.String</MessagingSeparator-type><MessagingTexts>&lt;null&gt;</MessagingTexts><MessagingTexts-type>java.lang.String</MessagingTexts-type><NotificationChannelBypassDnd>false</NotificationChannelBypassDnd><NotificationChannelBypassDnd-type>java.lang.Boolean</NotificationChannelBypassDnd-type><NotificationChannelDescription>&lt;null&gt;</NotificationChannelDescription><NotificationChannelDescription-type>java.lang.String</NotificationChannelDescription-type><NotificationChannelId>AzanNotification</NotificationChannelId><NotificationChannelId-type>java.lang.String</NotificationChannelId-type><NotificationChannelImportance>&lt;null&gt;</NotificationChannelImportance><NotificationChannelImportance-type>java.lang.String</NotificationChannelImportance-type><NotificationChannelName>&lt;null&gt;</NotificationChannelName><NotificationChannelName-type>java.lang.String</NotificationChannelName-type><NotificationChannelShowBadge>false</NotificationChannelShowBadge><NotificationChannelShowBadge-type>java.lang.Boolean</NotificationChannelShowBadge-type><PersistentVariable>&lt;null&gt;</PersistentVariable><PersistentVariable-type>java.lang.String</PersistentVariable-type><PhoneOnly>false</PhoneOnly><PhoneOnly-type>java.lang.Boolean</PhoneOnly-type><PriorityVariable>&lt;null&gt;</PriorityVariable><PriorityVariable-type>java.lang.String</PriorityVariable-type><PublicVersion>&lt;null&gt;</PublicVersion><PublicVersion-type>java.lang.String</PublicVersion-type><ReplyAction>&lt;null&gt;</ReplyAction><ReplyAction-type>java.lang.String</ReplyAction-type><ReplyChoices>&lt;null&gt;</ReplyChoices><ReplyChoices-type>java.lang.String</ReplyChoices-type><ReplyLabel>&lt;null&gt;</ReplyLabel><ReplyLabel-type>java.lang.String</ReplyLabel-type><ShareButtonsVariable>&lt;null&gt;</ShareButtonsVariable><ShareButtonsVariable-type>java.lang.String</ShareButtonsVariable-type><SkipPictureCache>false</SkipPictureCache><SkipPictureCache-type>java.lang.Boolean</SkipPictureCache-type><SoundPath>&lt;null&gt;</SoundPath><SoundPath-type>java.lang.String</SoundPath-type><StatusBarIconString>🌙</StatusBarIconString><StatusBarIconString-type>java.lang.String</StatusBarIconString-type><StatusBarTextSize>16</StatusBarTextSize><StatusBarTextSize-type>java.lang.String</StatusBarTextSize-type><TextExpanded>%EsAlertText</TextExpanded><TextExpanded-type>java.lang.String</TextExpanded-type><Time>&lt;null&gt;</Time><Time-type>java.lang.String</Time-type><TimeFormat>&lt;null&gt;</TimeFormat><TimeFormat-type>java.lang.String</TimeFormat-type><Timeout>&lt;null&gt;</Timeout><Timeout-type>java.lang.String</Timeout-type><TitleExpanded>Telah masuk waktu %EsAlertName · %EsAlertTime</TitleExpanded><TitleExpanded-type>java.lang.String</TitleExpanded-type><UpdateNotification>false</UpdateNotification><UpdateNotification-type>java.lang.Boolean</UpdateNotification-type><UseChronometer>false</UseChronometer><UseChronometer-type>java.lang.Boolean</UseChronometer-type><UseHTML>true</UseHTML><UseHTML-type>java.lang.Boolean</UseHTML-type><Visibility>&lt;null&gt;</Visibility><Visibility-type>java.lang.String</Visibility-type><com.twofortyfouram.locale.intent.extra.BLURB>Use HTML: true
 Title: Telah masuk waktu %EsAlertName
 Text: %EsAlertTime · %EsZoneName
 Id: AzanNotify
@@ -2362,7 +2404,7 @@ Error Code
 Only available if you select &amp;lt;b&amp;gt;Continue Task After Error&amp;lt;/b&amp;gt; and the action ends in error&lt;/_array_net.dinglisch.android.tasker.RELEVANT_VARIABLES0&gt;&lt;_array_net.dinglisch.android.tasker.RELEVANT_VARIABLES1&gt;%errmsg
 Error Message
 Only available if you select &amp;lt;b&amp;gt;Continue Task After Error&amp;lt;/b&amp;gt; and the action ends in error&lt;/_array_net.dinglisch.android.tasker.RELEVANT_VARIABLES1&gt;&lt;/StringArray&gt;</net.dinglisch.android.tasker.RELEVANT_VARIABLES><net.dinglisch.android.tasker.RELEVANT_VARIABLES-type>[Ljava.lang.String;</net.dinglisch.android.tasker.RELEVANT_VARIABLES-type><net.dinglisch.android.tasker.extras.VARIABLE_REPLACE_KEYS>GroupKey NotificationChannelId StatusBarIconString StatusBarTextSize TextExpanded TitleExpanded config_action_1_icon config_notification_action_button1 config_notification_action_label1 config_notification_action_on_dismiss config_notification_icon config_notification_text config_notification_title notificaitionid plugininstanceid plugintypeid </net.dinglisch.android.tasker.extras.VARIABLE_REPLACE_KEYS><net.dinglisch.android.tasker.extras.VARIABLE_REPLACE_KEYS-type>java.lang.String</net.dinglisch.android.tasker.extras.VARIABLE_REPLACE_KEYS-type><net.dinglisch.android.tasker.subbundled>true</net.dinglisch.android.tasker.subbundled><net.dinglisch.android.tasker.subbundled-type>java.lang.Boolean</net.dinglisch.android.tasker.subbundled-type><notificaitionid>AzanNotify</notificaitionid><notificaitionid-type>java.lang.String</notificaitionid-type><notificaitionsound>&lt;null&gt;</notificaitionsound><notificaitionsound-type>java.lang.String</notificaitionsound-type><plugininstanceid>6d27a70e-9964-5519-b416-e4bf54fc8c31</plugininstanceid><plugininstanceid-type>java.lang.String</plugininstanceid-type><plugintypeid>com.joaomgcd.autonotification.intent.IntentNotification</plugintypeid><plugintypeid-type>java.lang.String</plugintypeid-type><preferenceScreen>&lt;null&gt;</preferenceScreen><preferenceScreen-type>java.lang.String</preferenceScreen-type></Vals></Bundle><Str sr="arg1" ve="3">com.joaomgcd.autonotification</Str><Str sr="arg2" ve="3">com.joaomgcd.autonotification.activity.ActivityConfigNotify</Str><Int sr="arg3" val="20"/><Int sr="arg4" val="1"/></Action></Task>
-<Task sr="task909"><cdate>1796706085099</cdate><edate>1796706085099</edate><id>909</id><nme>eSolat Peringatan</nme><pri>100</pri><Action sr="act0" ve="7"><code>166160670</code><label>Notifikasi peringatan</label><se>false</se><Bundle sr="arg0"><Vals sr="val"><ActionIconString1>&lt;null&gt;</ActionIconString1><ActionIconString1-type>java.lang.String</ActionIconString1-type><ActionIconString2>&lt;null&gt;</ActionIconString2><ActionIconString2-type>java.lang.String</ActionIconString2-type><ActionIconString3>&lt;null&gt;</ActionIconString3><ActionIconString3-type>java.lang.String</ActionIconString3-type><ActionIconString4>&lt;null&gt;</ActionIconString4><ActionIconString4-type>java.lang.String</ActionIconString4-type><ActionIconString5>&lt;null&gt;</ActionIconString5><ActionIconString5-type>java.lang.String</ActionIconString5-type><AppendTexts>false</AppendTexts><AppendTexts-type>java.lang.Boolean</AppendTexts-type><BackgroundColor>&lt;null&gt;</BackgroundColor><BackgroundColor-type>java.lang.String</BackgroundColor-type><BadgeType>&lt;null&gt;</BadgeType><BadgeType-type>java.lang.String</BadgeType-type><Button1UnlockScreen>false</Button1UnlockScreen><Button1UnlockScreen-type>java.lang.Boolean</Button1UnlockScreen-type><Button2UnlockScreen>false</Button2UnlockScreen><Button2UnlockScreen-type>java.lang.Boolean</Button2UnlockScreen-type><Button3UnlockScreen>false</Button3UnlockScreen><Button3UnlockScreen-type>java.lang.Boolean</Button3UnlockScreen-type><Button4UnlockScreen>false</Button4UnlockScreen><Button4UnlockScreen-type>java.lang.Boolean</Button4UnlockScreen-type><Button5UnlockScreen>false</Button5UnlockScreen><Button5UnlockScreen-type>java.lang.Boolean</Button5UnlockScreen-type><ChronometerCountDown>false</ChronometerCountDown><ChronometerCountDown-type>java.lang.Boolean</ChronometerCountDown-type><Colorize>false</Colorize><Colorize-type>java.lang.Boolean</Colorize-type><DismissOnTouchVariable>&lt;null&gt;</DismissOnTouchVariable><DismissOnTouchVariable-type>java.lang.String</DismissOnTouchVariable-type><ExtraInfo>&lt;null&gt;</ExtraInfo><ExtraInfo-type>java.lang.String</ExtraInfo-type><GroupAlertBehaviour>&lt;null&gt;</GroupAlertBehaviour><GroupAlertBehaviour-type>java.lang.String</GroupAlertBehaviour-type><GroupKey>Azan</GroupKey><GroupKey-type>java.lang.String</GroupKey-type><IconExpanded>&lt;null&gt;</IconExpanded><IconExpanded-type>java.lang.String</IconExpanded-type><IsGroupSummary>false</IsGroupSummary><IsGroupSummary-type>java.lang.Boolean</IsGroupSummary-type><IsGroupVariable>&lt;null&gt;</IsGroupVariable><IsGroupVariable-type>java.lang.String</IsGroupVariable-type><MediaAlbum>&lt;null&gt;</MediaAlbum><MediaAlbum-type>java.lang.String</MediaAlbum-type><MediaArtist>&lt;null&gt;</MediaArtist><MediaArtist-type>java.lang.String</MediaArtist-type><MediaDuration>&lt;null&gt;</MediaDuration><MediaDuration-type>java.lang.String</MediaDuration-type><MediaIcon>&lt;null&gt;</MediaIcon><MediaIcon-type>java.lang.String</MediaIcon-type><MediaLayout>false</MediaLayout><MediaLayout-type>java.lang.Boolean</MediaLayout-type><MediaNextCommand>&lt;null&gt;</MediaNextCommand><MediaNextCommand-type>java.lang.String</MediaNextCommand-type><MediaPauseCommand>&lt;null&gt;</MediaPauseCommand><MediaPauseCommand-type>java.lang.String</MediaPauseCommand-type><MediaPlayCommand>&lt;null&gt;</MediaPlayCommand><MediaPlayCommand-type>java.lang.String</MediaPlayCommand-type><MediaPlaybackState>&lt;null&gt;</MediaPlaybackState><MediaPlaybackState-type>java.lang.String</MediaPlaybackState-type><MediaPosition>&lt;null&gt;</MediaPosition><MediaPosition-type>java.lang.String</MediaPosition-type><MediaPreviousCommand>&lt;null&gt;</MediaPreviousCommand><MediaPreviousCommand-type>java.lang.String</MediaPreviousCommand-type><MediaTrack>&lt;null&gt;</MediaTrack><MediaTrack-type>java.lang.String</MediaTrack-type><MessagingImages>&lt;null&gt;</MessagingImages><MessagingImages-type>java.lang.String</MessagingImages-type><MessagingOwnIcon>&lt;null&gt;</MessagingOwnIcon><MessagingOwnIcon-type>java.lang.String</MessagingOwnIcon-type><MessagingOwnName>&lt;null&gt;</MessagingOwnName><MessagingOwnName-type>java.lang.String</MessagingOwnName-type><MessagingPersonBot>&lt;null&gt;</MessagingPersonBot><MessagingPersonBot-type>java.lang.String</MessagingPersonBot-type><MessagingPersonIcons>&lt;null&gt;</MessagingPersonIcons><MessagingPersonIcons-type>java.lang.String</MessagingPersonIcons-type><MessagingPersonImportant>&lt;null&gt;</MessagingPersonImportant><MessagingPersonImportant-type>java.lang.String</MessagingPersonImportant-type><MessagingPersonNames>&lt;null&gt;</MessagingPersonNames><MessagingPersonNames-type>java.lang.String</MessagingPersonNames-type><MessagingPersonUri>&lt;null&gt;</MessagingPersonUri><MessagingPersonUri-type>java.lang.String</MessagingPersonUri-type><MessagingSeparator>&lt;null&gt;</MessagingSeparator><MessagingSeparator-type>java.lang.String</MessagingSeparator-type><MessagingTexts>&lt;null&gt;</MessagingTexts><MessagingTexts-type>java.lang.String</MessagingTexts-type><NotificationChannelBypassDnd>false</NotificationChannelBypassDnd><NotificationChannelBypassDnd-type>java.lang.Boolean</NotificationChannelBypassDnd-type><NotificationChannelDescription>&lt;null&gt;</NotificationChannelDescription><NotificationChannelDescription-type>java.lang.String</NotificationChannelDescription-type><NotificationChannelId>AzanNotification</NotificationChannelId><NotificationChannelId-type>java.lang.String</NotificationChannelId-type><NotificationChannelImportance>&lt;null&gt;</NotificationChannelImportance><NotificationChannelImportance-type>java.lang.String</NotificationChannelImportance-type><NotificationChannelName>&lt;null&gt;</NotificationChannelName><NotificationChannelName-type>java.lang.String</NotificationChannelName-type><NotificationChannelShowBadge>false</NotificationChannelShowBadge><NotificationChannelShowBadge-type>java.lang.Boolean</NotificationChannelShowBadge-type><PersistentVariable>&lt;null&gt;</PersistentVariable><PersistentVariable-type>java.lang.String</PersistentVariable-type><PhoneOnly>false</PhoneOnly><PhoneOnly-type>java.lang.Boolean</PhoneOnly-type><PriorityVariable>&lt;null&gt;</PriorityVariable><PriorityVariable-type>java.lang.String</PriorityVariable-type><PublicVersion>&lt;null&gt;</PublicVersion><PublicVersion-type>java.lang.String</PublicVersion-type><ReplyAction>&lt;null&gt;</ReplyAction><ReplyAction-type>java.lang.String</ReplyAction-type><ReplyChoices>&lt;null&gt;</ReplyChoices><ReplyChoices-type>java.lang.String</ReplyChoices-type><ReplyLabel>&lt;null&gt;</ReplyLabel><ReplyLabel-type>java.lang.String</ReplyLabel-type><ShareButtonsVariable>&lt;null&gt;</ShareButtonsVariable><ShareButtonsVariable-type>java.lang.String</ShareButtonsVariable-type><SkipPictureCache>false</SkipPictureCache><SkipPictureCache-type>java.lang.Boolean</SkipPictureCache-type><SoundPath>&lt;null&gt;</SoundPath><SoundPath-type>java.lang.String</SoundPath-type><StatusBarIconString>🌙</StatusBarIconString><StatusBarIconString-type>java.lang.String</StatusBarIconString-type><StatusBarTextSize>16</StatusBarTextSize><StatusBarTextSize-type>java.lang.String</StatusBarTextSize-type><TextExpanded>%EsRemindText</TextExpanded><TextExpanded-type>java.lang.String</TextExpanded-type><Time>&lt;null&gt;</Time><Time-type>java.lang.String</Time-type><TimeFormat>&lt;null&gt;</TimeFormat><TimeFormat-type>java.lang.String</TimeFormat-type><Timeout>&lt;null&gt;</Timeout><Timeout-type>java.lang.String</Timeout-type><TitleExpanded>%EsRemindTitle</TitleExpanded><TitleExpanded-type>java.lang.String</TitleExpanded-type><UpdateNotification>false</UpdateNotification><UpdateNotification-type>java.lang.Boolean</UpdateNotification-type><UseChronometer>false</UseChronometer><UseChronometer-type>java.lang.Boolean</UseChronometer-type><UseHTML>true</UseHTML><UseHTML-type>java.lang.Boolean</UseHTML-type><Visibility>&lt;null&gt;</Visibility><Visibility-type>java.lang.String</Visibility-type><com.twofortyfouram.locale.intent.extra.BLURB>Use HTML: true
+<Task sr="task909"><cdate>1796706929290</cdate><edate>1796706929290</edate><id>909</id><nme>eSolat Peringatan</nme><pri>100</pri><Action sr="act0" ve="7"><code>166160670</code><label>Notifikasi peringatan</label><se>false</se><Bundle sr="arg0"><Vals sr="val"><ActionIconString1>&lt;null&gt;</ActionIconString1><ActionIconString1-type>java.lang.String</ActionIconString1-type><ActionIconString2>&lt;null&gt;</ActionIconString2><ActionIconString2-type>java.lang.String</ActionIconString2-type><ActionIconString3>&lt;null&gt;</ActionIconString3><ActionIconString3-type>java.lang.String</ActionIconString3-type><ActionIconString4>&lt;null&gt;</ActionIconString4><ActionIconString4-type>java.lang.String</ActionIconString4-type><ActionIconString5>&lt;null&gt;</ActionIconString5><ActionIconString5-type>java.lang.String</ActionIconString5-type><AppendTexts>false</AppendTexts><AppendTexts-type>java.lang.Boolean</AppendTexts-type><BackgroundColor>&lt;null&gt;</BackgroundColor><BackgroundColor-type>java.lang.String</BackgroundColor-type><BadgeType>&lt;null&gt;</BadgeType><BadgeType-type>java.lang.String</BadgeType-type><Button1UnlockScreen>false</Button1UnlockScreen><Button1UnlockScreen-type>java.lang.Boolean</Button1UnlockScreen-type><Button2UnlockScreen>false</Button2UnlockScreen><Button2UnlockScreen-type>java.lang.Boolean</Button2UnlockScreen-type><Button3UnlockScreen>false</Button3UnlockScreen><Button3UnlockScreen-type>java.lang.Boolean</Button3UnlockScreen-type><Button4UnlockScreen>false</Button4UnlockScreen><Button4UnlockScreen-type>java.lang.Boolean</Button4UnlockScreen-type><Button5UnlockScreen>false</Button5UnlockScreen><Button5UnlockScreen-type>java.lang.Boolean</Button5UnlockScreen-type><ChronometerCountDown>false</ChronometerCountDown><ChronometerCountDown-type>java.lang.Boolean</ChronometerCountDown-type><Colorize>false</Colorize><Colorize-type>java.lang.Boolean</Colorize-type><DismissOnTouchVariable>&lt;null&gt;</DismissOnTouchVariable><DismissOnTouchVariable-type>java.lang.String</DismissOnTouchVariable-type><ExtraInfo>&lt;null&gt;</ExtraInfo><ExtraInfo-type>java.lang.String</ExtraInfo-type><GroupAlertBehaviour>&lt;null&gt;</GroupAlertBehaviour><GroupAlertBehaviour-type>java.lang.String</GroupAlertBehaviour-type><GroupKey>Azan</GroupKey><GroupKey-type>java.lang.String</GroupKey-type><IconExpanded>&lt;null&gt;</IconExpanded><IconExpanded-type>java.lang.String</IconExpanded-type><IsGroupSummary>false</IsGroupSummary><IsGroupSummary-type>java.lang.Boolean</IsGroupSummary-type><IsGroupVariable>&lt;null&gt;</IsGroupVariable><IsGroupVariable-type>java.lang.String</IsGroupVariable-type><MediaAlbum>&lt;null&gt;</MediaAlbum><MediaAlbum-type>java.lang.String</MediaAlbum-type><MediaArtist>&lt;null&gt;</MediaArtist><MediaArtist-type>java.lang.String</MediaArtist-type><MediaDuration>&lt;null&gt;</MediaDuration><MediaDuration-type>java.lang.String</MediaDuration-type><MediaIcon>&lt;null&gt;</MediaIcon><MediaIcon-type>java.lang.String</MediaIcon-type><MediaLayout>false</MediaLayout><MediaLayout-type>java.lang.Boolean</MediaLayout-type><MediaNextCommand>&lt;null&gt;</MediaNextCommand><MediaNextCommand-type>java.lang.String</MediaNextCommand-type><MediaPauseCommand>&lt;null&gt;</MediaPauseCommand><MediaPauseCommand-type>java.lang.String</MediaPauseCommand-type><MediaPlayCommand>&lt;null&gt;</MediaPlayCommand><MediaPlayCommand-type>java.lang.String</MediaPlayCommand-type><MediaPlaybackState>&lt;null&gt;</MediaPlaybackState><MediaPlaybackState-type>java.lang.String</MediaPlaybackState-type><MediaPosition>&lt;null&gt;</MediaPosition><MediaPosition-type>java.lang.String</MediaPosition-type><MediaPreviousCommand>&lt;null&gt;</MediaPreviousCommand><MediaPreviousCommand-type>java.lang.String</MediaPreviousCommand-type><MediaTrack>&lt;null&gt;</MediaTrack><MediaTrack-type>java.lang.String</MediaTrack-type><MessagingImages>&lt;null&gt;</MessagingImages><MessagingImages-type>java.lang.String</MessagingImages-type><MessagingOwnIcon>&lt;null&gt;</MessagingOwnIcon><MessagingOwnIcon-type>java.lang.String</MessagingOwnIcon-type><MessagingOwnName>&lt;null&gt;</MessagingOwnName><MessagingOwnName-type>java.lang.String</MessagingOwnName-type><MessagingPersonBot>&lt;null&gt;</MessagingPersonBot><MessagingPersonBot-type>java.lang.String</MessagingPersonBot-type><MessagingPersonIcons>&lt;null&gt;</MessagingPersonIcons><MessagingPersonIcons-type>java.lang.String</MessagingPersonIcons-type><MessagingPersonImportant>&lt;null&gt;</MessagingPersonImportant><MessagingPersonImportant-type>java.lang.String</MessagingPersonImportant-type><MessagingPersonNames>&lt;null&gt;</MessagingPersonNames><MessagingPersonNames-type>java.lang.String</MessagingPersonNames-type><MessagingPersonUri>&lt;null&gt;</MessagingPersonUri><MessagingPersonUri-type>java.lang.String</MessagingPersonUri-type><MessagingSeparator>&lt;null&gt;</MessagingSeparator><MessagingSeparator-type>java.lang.String</MessagingSeparator-type><MessagingTexts>&lt;null&gt;</MessagingTexts><MessagingTexts-type>java.lang.String</MessagingTexts-type><NotificationChannelBypassDnd>false</NotificationChannelBypassDnd><NotificationChannelBypassDnd-type>java.lang.Boolean</NotificationChannelBypassDnd-type><NotificationChannelDescription>&lt;null&gt;</NotificationChannelDescription><NotificationChannelDescription-type>java.lang.String</NotificationChannelDescription-type><NotificationChannelId>AzanNotification</NotificationChannelId><NotificationChannelId-type>java.lang.String</NotificationChannelId-type><NotificationChannelImportance>&lt;null&gt;</NotificationChannelImportance><NotificationChannelImportance-type>java.lang.String</NotificationChannelImportance-type><NotificationChannelName>&lt;null&gt;</NotificationChannelName><NotificationChannelName-type>java.lang.String</NotificationChannelName-type><NotificationChannelShowBadge>false</NotificationChannelShowBadge><NotificationChannelShowBadge-type>java.lang.Boolean</NotificationChannelShowBadge-type><PersistentVariable>&lt;null&gt;</PersistentVariable><PersistentVariable-type>java.lang.String</PersistentVariable-type><PhoneOnly>false</PhoneOnly><PhoneOnly-type>java.lang.Boolean</PhoneOnly-type><PriorityVariable>&lt;null&gt;</PriorityVariable><PriorityVariable-type>java.lang.String</PriorityVariable-type><PublicVersion>&lt;null&gt;</PublicVersion><PublicVersion-type>java.lang.String</PublicVersion-type><ReplyAction>&lt;null&gt;</ReplyAction><ReplyAction-type>java.lang.String</ReplyAction-type><ReplyChoices>&lt;null&gt;</ReplyChoices><ReplyChoices-type>java.lang.String</ReplyChoices-type><ReplyLabel>&lt;null&gt;</ReplyLabel><ReplyLabel-type>java.lang.String</ReplyLabel-type><ShareButtonsVariable>&lt;null&gt;</ShareButtonsVariable><ShareButtonsVariable-type>java.lang.String</ShareButtonsVariable-type><SkipPictureCache>false</SkipPictureCache><SkipPictureCache-type>java.lang.Boolean</SkipPictureCache-type><SoundPath>&lt;null&gt;</SoundPath><SoundPath-type>java.lang.String</SoundPath-type><StatusBarIconString>🌙</StatusBarIconString><StatusBarIconString-type>java.lang.String</StatusBarIconString-type><StatusBarTextSize>16</StatusBarTextSize><StatusBarTextSize-type>java.lang.String</StatusBarTextSize-type><TextExpanded>%EsRemindText</TextExpanded><TextExpanded-type>java.lang.String</TextExpanded-type><Time>&lt;null&gt;</Time><Time-type>java.lang.String</Time-type><TimeFormat>&lt;null&gt;</TimeFormat><TimeFormat-type>java.lang.String</TimeFormat-type><Timeout>&lt;null&gt;</Timeout><Timeout-type>java.lang.String</Timeout-type><TitleExpanded>%EsRemindTitle</TitleExpanded><TitleExpanded-type>java.lang.String</TitleExpanded-type><UpdateNotification>false</UpdateNotification><UpdateNotification-type>java.lang.Boolean</UpdateNotification-type><UseChronometer>false</UseChronometer><UseChronometer-type>java.lang.Boolean</UseChronometer-type><UseHTML>true</UseHTML><UseHTML-type>java.lang.Boolean</UseHTML-type><Visibility>&lt;null&gt;</Visibility><Visibility-type>java.lang.String</Visibility-type><com.twofortyfouram.locale.intent.extra.BLURB>Use HTML: true
 Title: %EsRemindTitle
 Text: %EsZoneName
 Id: AzanNotify</com.twofortyfouram.locale.intent.extra.BLURB><com.twofortyfouram.locale.intent.extra.BLURB-type>java.lang.String</com.twofortyfouram.locale.intent.extra.BLURB-type><config_action_1_icon>&lt;null&gt;</config_action_1_icon><config_action_1_icon-type>java.lang.String</config_action_1_icon-type><config_action_2_icon>&lt;null&gt;</config_action_2_icon><config_action_2_icon-type>java.lang.String</config_action_2_icon-type><config_action_3_icon>&lt;null&gt;</config_action_3_icon><config_action_3_icon-type>java.lang.String</config_action_3_icon-type><config_action_4_icon>&lt;null&gt;</config_action_4_icon><config_action_4_icon-type>java.lang.String</config_action_4_icon-type><config_action_5_icon>&lt;null&gt;</config_action_5_icon><config_action_5_icon-type>java.lang.String</config_action_5_icon-type><config_notification_action>&lt;null&gt;</config_notification_action><config_notification_action-type>java.lang.String</config_notification_action-type><config_notification_action_button1>&lt;null&gt;</config_notification_action_button1><config_notification_action_button1-type>java.lang.String</config_notification_action_button1-type><config_notification_action_button2>&lt;null&gt;</config_notification_action_button2><config_notification_action_button2-type>java.lang.String</config_notification_action_button2-type><config_notification_action_button3>&lt;null&gt;</config_notification_action_button3><config_notification_action_button3-type>java.lang.String</config_notification_action_button3-type><config_notification_action_button4>&lt;null&gt;</config_notification_action_button4><config_notification_action_button4-type>java.lang.String</config_notification_action_button4-type><config_notification_action_button5>&lt;null&gt;</config_notification_action_button5><config_notification_action_button5-type>java.lang.String</config_notification_action_button5-type><config_notification_action_label1>&lt;null&gt;</config_notification_action_label1><config_notification_action_label1-type>java.lang.String</config_notification_action_label1-type><config_notification_action_label2>&lt;null&gt;</config_notification_action_label2><config_notification_action_label2-type>java.lang.String</config_notification_action_label2-type><config_notification_action_label3>&lt;null&gt;</config_notification_action_label3><config_notification_action_label3-type>java.lang.String</config_notification_action_label3-type><config_notification_action_on_dismiss>&lt;null&gt;</config_notification_action_on_dismiss><config_notification_action_on_dismiss-type>java.lang.String</config_notification_action_on_dismiss-type><config_notification_action_share>false</config_notification_action_share><config_notification_action_share-type>java.lang.Boolean</config_notification_action_share-type><config_notification_command>&lt;null&gt;</config_notification_command><config_notification_command-type>java.lang.String</config_notification_command-type><config_notification_content_info>&lt;null&gt;</config_notification_content_info><config_notification_content_info-type>java.lang.String</config_notification_content_info-type><config_notification_dismiss_on_touch>false</config_notification_dismiss_on_touch><config_notification_dismiss_on_touch-type>java.lang.Boolean</config_notification_dismiss_on_touch-type><config_notification_icon>https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f54c.png</config_notification_icon><config_notification_icon-type>java.lang.String</config_notification_icon-type><config_notification_indeterminate_progress>false</config_notification_indeterminate_progress><config_notification_indeterminate_progress-type>java.lang.Boolean</config_notification_indeterminate_progress-type><config_notification_led_color>&lt;null&gt;</config_notification_led_color><config_notification_led_color-type>java.lang.String</config_notification_led_color-type><config_notification_led_off>&lt;null&gt;</config_notification_led_off><config_notification_led_off-type>java.lang.String</config_notification_led_off-type><config_notification_led_on>&lt;null&gt;</config_notification_led_on><config_notification_led_on-type>java.lang.String</config_notification_led_on-type><config_notification_max_progress>&lt;null&gt;</config_notification_max_progress><config_notification_max_progress-type>java.lang.String</config_notification_max_progress-type><config_notification_number>&lt;null&gt;</config_notification_number><config_notification_number-type>java.lang.String</config_notification_number-type><config_notification_persistent>false</config_notification_persistent><config_notification_persistent-type>java.lang.Boolean</config_notification_persistent-type><config_notification_picture>&lt;null&gt;</config_notification_picture><config_notification_picture-type>java.lang.String</config_notification_picture-type><config_notification_priority>&lt;null&gt;</config_notification_priority><config_notification_priority-type>java.lang.String</config_notification_priority-type><config_notification_progress>&lt;null&gt;</config_notification_progress><config_notification_progress-type>java.lang.String</config_notification_progress-type><config_notification_subtext>&lt;null&gt;</config_notification_subtext><config_notification_subtext-type>java.lang.String</config_notification_subtext-type><config_notification_text>%EsZoneName</config_notification_text><config_notification_text-type>java.lang.String</config_notification_text-type><config_notification_ticker>&lt;null&gt;</config_notification_ticker><config_notification_ticker-type>java.lang.String</config_notification_ticker-type><config_notification_title>%EsRemindTitle</config_notification_title><config_notification_title-type>java.lang.String</config_notification_title-type><config_notification_url>&lt;null&gt;</config_notification_url><config_notification_url-type>java.lang.String</config_notification_url-type><config_notification_vibration>&lt;null&gt;</config_notification_vibration><config_notification_vibration-type>java.lang.String</config_notification_vibration-type><net.dinglisch.android.tasker.RELEVANT_VARIABLES>&lt;StringArray sr=""&gt;&lt;_array_net.dinglisch.android.tasker.RELEVANT_VARIABLES0&gt;%err
@@ -2370,11 +2412,12 @@ Error Code
 Only available if you select &amp;lt;b&amp;gt;Continue Task After Error&amp;lt;/b&amp;gt; and the action ends in error&lt;/_array_net.dinglisch.android.tasker.RELEVANT_VARIABLES0&gt;&lt;_array_net.dinglisch.android.tasker.RELEVANT_VARIABLES1&gt;%errmsg
 Error Message
 Only available if you select &amp;lt;b&amp;gt;Continue Task After Error&amp;lt;/b&amp;gt; and the action ends in error&lt;/_array_net.dinglisch.android.tasker.RELEVANT_VARIABLES1&gt;&lt;/StringArray&gt;</net.dinglisch.android.tasker.RELEVANT_VARIABLES><net.dinglisch.android.tasker.RELEVANT_VARIABLES-type>[Ljava.lang.String;</net.dinglisch.android.tasker.RELEVANT_VARIABLES-type><net.dinglisch.android.tasker.extras.VARIABLE_REPLACE_KEYS>GroupKey NotificationChannelId StatusBarIconString StatusBarTextSize TextExpanded TitleExpanded config_notification_icon config_notification_text config_notification_title notificaitionid plugininstanceid plugintypeid </net.dinglisch.android.tasker.extras.VARIABLE_REPLACE_KEYS><net.dinglisch.android.tasker.extras.VARIABLE_REPLACE_KEYS-type>java.lang.String</net.dinglisch.android.tasker.extras.VARIABLE_REPLACE_KEYS-type><net.dinglisch.android.tasker.subbundled>true</net.dinglisch.android.tasker.subbundled><net.dinglisch.android.tasker.subbundled-type>java.lang.Boolean</net.dinglisch.android.tasker.subbundled-type><notificaitionid>AzanNotify</notificaitionid><notificaitionid-type>java.lang.String</notificaitionid-type><notificaitionsound>&lt;null&gt;</notificaitionsound><notificaitionsound-type>java.lang.String</notificaitionsound-type><plugininstanceid>76373b43-7f36-5c42-9d74-0cad2a0d3143</plugininstanceid><plugininstanceid-type>java.lang.String</plugininstanceid-type><plugintypeid>com.joaomgcd.autonotification.intent.IntentNotification</plugintypeid><plugintypeid-type>java.lang.String</plugintypeid-type><preferenceScreen>&lt;null&gt;</preferenceScreen><preferenceScreen-type>java.lang.String</preferenceScreen-type></Vals></Bundle><Str sr="arg1" ve="3">com.joaomgcd.autonotification</Str><Str sr="arg2" ve="3">com.joaomgcd.autonotification.activity.ActivityConfigNotify</Str><Int sr="arg3" val="20"/><Int sr="arg4" val="1"/></Action></Task>
-<Task sr="task905"><cdate>1796706085099</cdate><edate>1796706085099</edate><id>905</id><nme>eSolat Main Azan</nme><pri>100</pri><Action sr="act0" ve="7"><code>449</code><se>false</se><Int sr="arg0" val="0"/></Action><Action sr="act1" ve="7"><code>445</code><label>Main azan</label><se>false</se><Str sr="arg0" ve="3">%par1</Str><Int sr="arg1" val="0"/><Int sr="arg2" val="0"/><Int sr="arg3" val="3"/><Int sr="arg4" val="1"/></Action></Task>
-<Task sr="task906"><cdate>1796706085099</cdate><edate>1796706085099</edate><id>906</id><nme>eSolat Henti Azan</nme><pri>100</pri><Action sr="act0" ve="7"><code>449</code><se>false</se><Int sr="arg0" val="0"/></Action></Task>
-<Task sr="task907"><cdate>1796706085099</cdate><edate>1796706085099</edate><id>907</id><nme>eSolat Muat Semula</nme><pri>100</pri><Action sr="act0" ve="7"><code>547</code><Str sr="arg0" ve="3">%EsForce</Str><Str sr="arg1" ve="3">1</Str><Int sr="arg2" val="0"/><Int sr="arg3" val="0"/><Int sr="arg4" val="0"/><Int sr="arg5" val="3"/><Int sr="arg6" val="0"/></Action><Action sr="act1" ve="7"><code>130</code><Str sr="arg0" ve="3">eSolat</Str><Int sr="arg1"><var>%priority</var></Int><Int sr="arg10" val="1"/><Str sr="arg2" ve="3">muat</Str><Str sr="arg3" ve="3"/><Str sr="arg4" ve="3"/><Int sr="arg5" val="0"/><Int sr="arg6" val="0"/><Str sr="arg7" ve="3"/><Int sr="arg8" val="0"/><Int sr="arg9" val="0"/></Action></Task>
-<Task sr="task908"><cdate>1796706085099</cdate><edate>1796706085099</edate><id>908</id><nme>eSolat Kemas Kini</nme><pri>100</pri><Action sr="act0" ve="7"><code>550</code><label>Mesej muat turun</label><Str sr="arg0" ve="3">eSolat</Str><Str sr="arg1" ve="3">Memuat turun versi terkini...</Str><Str sr="arg2" ve="3"/><Str sr="arg3" ve="3">Popup</Str><Int sr="arg4" val="3"/><Int sr="arg5" val="1"/></Action><Action sr="act1" ve="7"><code>406</code><se>false</se><Str sr="arg0" ve="3">Download/eSolat.prj.xml</Str><Int sr="arg1" val="0"/><Int sr="arg2" val="0"/><Int sr="arg3" val="1"/></Action><Action sr="act2" ve="7"><code>339</code><label>Muat turun projek</label><se>false</se><Bundle sr="arg0"><Vals sr="val"/></Bundle><Int sr="arg1" val="0"/><Int sr="arg10" val="1"/><Int sr="arg11" val="0"/><Int sr="arg12" val="0"/><Str sr="arg2" ve="3">https://raw.githubusercontent.com/2uk3y/eSolat/main/dist/eSolat.prj.xml</Str><Str sr="arg3" ve="3"/><Str sr="arg4" ve="3"/><Str sr="arg5" ve="3"/><Str sr="arg6" ve="3"/><Str sr="arg7" ve="3">Download/eSolat.prj.xml</Str><Int sr="arg8" val="30"/><Int sr="arg9" val="0"/></Action><Action sr="act3" ve="7"><code>129</code><label>Semak versi</label><Str sr="arg0" ve="3">(function () {
-var ES_BUILD = '2026-12-08 13:01';
+<Task sr="task905"><cdate>1796706929290</cdate><edate>1796706929290</edate><id>905</id><nme>eSolat Main Azan</nme><pri>100</pri><Action sr="act0" ve="7"><code>449</code><se>false</se><Int sr="arg0" val="0"/></Action><Action sr="act1" ve="7"><code>445</code><label>Main azan</label><se>false</se><Str sr="arg0" ve="3">%par1</Str><Int sr="arg1" val="0"/><Int sr="arg2" val="0"/><Int sr="arg3" val="3"/><Int sr="arg4" val="1"/></Action></Task>
+<Task sr="task906"><cdate>1796706929290</cdate><edate>1796706929290</edate><id>906</id><nme>eSolat Henti Azan</nme><pri>100</pri><Action sr="act0" ve="7"><code>449</code><se>false</se><Int sr="arg0" val="0"/></Action></Task>
+<Task sr="task907"><cdate>1796706929290</cdate><edate>1796706929290</edate><id>907</id><nme>eSolat Muat Semula</nme><pri>100</pri><Action sr="act0" ve="7"><code>548</code><Str sr="arg0" ve="3">eSolat: memuat turun data waktu solat...</Str><Int sr="arg1" val="1"/><Str sr="arg10" ve="3"/><Int sr="arg11" val="1"/><Int sr="arg12" val="0"/><Str sr="arg13" ve="3"/><Int sr="arg14" val="0"/><Str sr="arg15" ve="3"/><Int sr="arg2" val="0"/><Str sr="arg3" ve="3">eSolat</Str><Str sr="arg4" ve="3"/><Str sr="arg5" ve="3"/><Str sr="arg6" ve="3"/><Str sr="arg7" ve="3"/><Str sr="arg8" ve="3"/><Int sr="arg9" val="1"/></Action><Action sr="act1" ve="7"><code>406</code><se>false</se><Str sr="arg0" ve="3">eSolat/muat_turun.json</Str><Int sr="arg1" val="0"/><Int sr="arg2" val="0"/><Int sr="arg3" val="1"/></Action><Action sr="act2" ve="7"><code>339</code><label>Muat turun data</label><se>false</se><Bundle sr="arg0"><Vals sr="val"/></Bundle><Int sr="arg1" val="0"/><Int sr="arg10" val="0"/><Int sr="arg11" val="0"/><Int sr="arg12" val="1"/><Str sr="arg2" ve="3">https://www.e-solat.gov.my/index.php</Str><Str sr="arg3" ve="3"/><Str sr="arg4" ve="3">r:esolatApi/takwimsolat
+period:year
+zone:%EsZone</Str><Str sr="arg5" ve="3"/><Str sr="arg6" ve="3"/><Str sr="arg7" ve="3">eSolat/muat_turun.json</Str><Int sr="arg8" val="30"/><Int sr="arg9" val="0"/></Action><Action sr="act3" ve="7"><code>129</code><label>Simpan data baru</label><Str sr="arg0" ve="3">(function () {
+var ES_BUILD = '2026-12-08 13:15';
 // ===== common.js =====
 // ---------------------------------------------------------------------------
 // eSolat - shared helpers. build.py prepends this file to every JavaScriptlet
@@ -2557,6 +2600,14 @@ function quietWifiNear() {
     if (seen.indexOf(list[i]) &gt;= 0) return list[i];
   }
   return '';
+}
+
+// ---- Result dialog (Kemas Kini, Muat Semula) --------------------------------
+// The task shows res_items as a list under the title res_title; any choice or
+// the button goes back (to the Tetapan menu, or closes from a notification).
+function showResult(title, lines) {
+  putLocal('res_title', title);
+  putLocal('res_items', lines.map(function (t) { return String(t).replace(/[|]/g, '/'); }).join('|'));
 }
 
 // ---- Settings shared by the main task and the Tetapan menu ----------------
@@ -2572,36 +2623,123 @@ function remindMinutes() {
   return Math.max(REMIND_MIN, Math.min(REMIND_MAX, n));
 }
 
-// ===== update.js =====
+// ===== zones.js =====
 // ---------------------------------------------------------------------------
-// eSolat Kemas Kini - after the task has downloaded the latest project file
-// from GitHub, check it and say what to do next (in the local update_msg).
-// Tasker can't replace its own running project, so the user imports it.
+// eSolat - the JAKIM zone list. This is the ONLY place zones are defined: the
+// zone picker and the main script both use it.
+// Codes were checked against the e-Solat API (period=year) in December 2026.
 // ---------------------------------------------------------------------------
 
-var UPDATE_FILE = 'Download/eSolat.prj.xml';
+var STATES = [
+  ['JHR', 'Johor'],
+  ['KDH', 'Kedah'],
+  ['KTN', 'Kelantan'],
+  ['MLK', 'Melaka'],
+  ['NGS', 'Negeri Sembilan'],
+  ['PHG', 'Pahang'],
+  ['PLS', 'Perlis'],
+  ['PNG', 'Pulau Pinang'],
+  ['PRK', 'Perak'],
+  ['SBH', 'Sabah'],
+  ['SGR', 'Selangor'],
+  ['SWK', 'Sarawak'],
+  ['TRG', 'Terengganu'],
+  ['WLY', 'Wilayah Persekutuan']
+];
 
-function updateMessage() {
-  var text = '';
-  try { text = readFile(UPDATE_FILE) || ''; } catch (e) { text = ''; }
-  var m = /ES_BUILD = '([^']+)'/.exec(text);
-  if (text.indexOf('&lt;TaskerData') &lt; 0 || !m) {
-    return 'Kemas kini gagal dimuat turun. Semak sambungan internet.';
+var ZONES = {
+  JHR01: 'Pulau Aur dan Pulau Pemanggil',
+  JHR02: 'Johor Bahru, Kota Tinggi, Mersing, Kulai',
+  JHR03: 'Kluang, Pontian',
+  JHR04: 'Batu Pahat, Muar, Segamat, Gemas Johor, Tangkak',
+  KDH01: 'Kota Setar, Kubang Pasu, Pokok Sena (Daerah Kecil)',
+  KDH02: 'Kuala Muda, Yan, Pendang',
+  KDH03: 'Padang Terap, Sik',
+  KDH04: 'Baling',
+  KDH05: 'Bandar Baharu, Kulim',
+  KDH06: 'Langkawi',
+  KDH07: 'Puncak Gunung Jerai',
+  KTN01: 'Bachok, Kota Bharu, Machang, Pasir Mas, Pasir Puteh, Tanah Merah, Tumpat, Kuala Krai, Mukim Chiku',
+  KTN02: 'Gua Musang (Daerah Galas Dan Bertam), Jeli, Jajahan Kecil Lojing',
+  MLK01: 'Seluruh Negeri Melaka',
+  NGS01: 'Tampin, Jempol',
+  NGS02: 'Jelebu, Kuala Pilah, Rembau',
+  NGS03: 'Port Dickson, Seremban',
+  PHG01: 'Pulau Tioman',
+  PHG02: 'Kuantan, Pekan, Muadzam Shah',
+  PHG03: 'Jerantut, Temerloh, Maran, Bera, Chenor, Jengka',
+  PHG04: 'Bentong, Lipis, Raub',
+  PHG05: 'Genting Sempah, Janda Baik, Bukit Tinggi',
+  PHG06: 'Cameron Highlands, Genting Highlands, Bukit Fraser',
+  PHG07: 'Zon Khas Daerah Rompin (Mukim Rompin, Mukim Endau, Mukim Pontian)',
+  PLS01: 'Kangar, Padang Besar, Arau',
+  PNG01: 'Seluruh Negeri Pulau Pinang',
+  PRK01: 'Tapah, Slim River, Tanjung Malim',
+  PRK02: 'Kuala Kangsar, Sg. Siput, Ipoh, Batu Gajah, Kampar',
+  PRK03: 'Lenggong, Pengkalan Hulu, Grik',
+  PRK04: 'Temengor, Belum',
+  PRK05: 'Kg Gajah, Teluk Intan, Bagan Datuk, Seri Iskandar, Beruas, Parit, Lumut, Sitiawan, Pulau Pangkor',
+  PRK06: 'Selama, Taiping, Bagan Serai, Parit Buntar',
+  PRK07: 'Bukit Larut',
+  SBH01: 'Bahagian Sandakan (Timur), Bukit Garam, Semawang, Temanggong, Tambisan, Bandar Sandakan, Sukau',
+  SBH02: 'Beluran, Telupid, Pinangah, Terusan, Kuamut, Bahagian Sandakan (Barat)',
+  SBH03: 'Lahad Datu, Silabukan, Kunak, Sahabat, Semporna, Tungku, Bahagian Tawau (Timur)',
+  SBH04: 'Bandar Tawau, Balong, Merotai, Kalabakan, Bahagian Tawau (Barat)',
+  SBH05: 'Kudat, Kota Marudu, Pitas, Pulau Banggi, Bahagian Kudat',
+  SBH06: 'Gunung Kinabalu',
+  SBH07: 'Kota Kinabalu, Ranau, Kota Belud, Tuaran, Penampang, Papar, Putatan, Bahagian Pantai Barat',
+  SBH08: 'Pensiangan, Keningau, Tambunan, Nabawan, Bahagian Pendalaman (Atas)',
+  SBH09: 'Beaufort, Kuala Penyu, Sipitang, Tenom, Long Pasia, Membakut, Weston, Bahagian Pendalaman (Bawah)',
+  SGR01: 'Gombak, Petaling, Sepang, Hulu Langat, Hulu Selangor, Shah Alam',
+  SGR02: 'Kuala Selangor, Sabak Bernam',
+  SGR03: 'Klang, Kuala Langat',
+  SWK01: 'Limbang, Lawas, Sundar, Trusan',
+  SWK02: 'Miri, Niah, Bekenu, Sibuti, Marudi',
+  SWK03: 'Pandan, Belaga, Suai, Tatau, Sebauh, Bintulu',
+  SWK04: 'Sibu, Mukah, Dalat, Song, Igan, Oya, Balingian, Kanowit, Kapit',
+  SWK05: 'Sarikei, Matu, Julau, Rajang, Daro, Bintangor, Belawai',
+  SWK06: 'Lubok Antu, Sri Aman, Roban, Debak, Kabong, Lingga, Engkelili, Betong, Spaoh, Pusa, Saratok',
+  SWK07: 'Serian, Simunjan, Samarahan, Sebuyau, Meludam',
+  SWK08: 'Kuching, Bau, Lundu, Sematan',
+  SWK09: 'Zon Khas (Kampung Patarikan)',
+  TRG01: 'Kuala Terengganu, Marang, Kuala Nerus',
+  TRG02: 'Besut, Setiu',
+  TRG03: 'Hulu Terengganu',
+  TRG04: 'Dungun, Kemaman',
+  WLY01: 'Kuala Lumpur, Putrajaya',
+  WLY02: 'Labuan'
+};
+
+// ===== refresh.js =====
+// ---------------------------------------------------------------------------
+// eSolat Muat Semula - after the task has downloaded this year's data again:
+// save it if it is a valid full year for the zone, and say what happened in
+// the result dialog (res_title, res_items). The main task runs afterwards to
+// redraw the notification from the saved file.
+// ---------------------------------------------------------------------------
+
+function refreshResult() {
+  var zone = g('EsZone');
+  var year = esNow().getFullYear();
+  var where = 'Zon ' + zone + (ZONES[zone] ? ' - ' + ZONES[zone] : '');
+  var raw = readJson(ES_TMP);
+  if (zone &amp;&amp; indexYear(raw, zone, year)) {
+    writeFile(dataPath(zone, year), JSON.stringify(raw), false);
+    setGlobal('EsForce', '');
+    return showResult('Muat Semula berjaya', ['Data waktu solat ' + year + ' dimuat turun semula', where]);
   }
-  var latest = m[1];
-  var current = g('EsVersion');
-  if (latest === current) {
-    return 'eSolat sudah versi terkini (' + latest + ').';
+  if (zone &amp;&amp; indexYear(readJson(dataPath(zone, year)), zone, year)) {
+    return showResult('Muat Semula gagal', ['Semak sambungan internet', 'Data sedia ada masih digunakan', where]);
   }
-  return 'eSolat versi ' + latest + (current ? ' (kini ' + current + ')' : '') +
-    ' disimpan di ' + UPDATE_FILE + '. Import dalam Tasker untuk kemas kini.';
+  showResult('Muat Semula gagal', ['Data waktu solat ' + year + ' tidak dapat dimuat turun',
+    'Semak sambungan internet', where]);
 }
 
-putLocal('update_msg', updateMessage());
+refreshResult();
 })();
-</Str><Str sr="arg1" ve="3"/><Int sr="arg2" val="1"/><Int sr="arg3" val="45"/></Action><Action sr="act4" ve="7"><code>550</code><label>Keputusan Kemas Kini</label><Str sr="arg0" ve="3">eSolat</Str><Str sr="arg1" ve="3">%update_msg</Str><Str sr="arg2" ve="3"/><Str sr="arg3" ve="3">Popup</Str><Int sr="arg4" val="30"/><Int sr="arg5" val="1"/></Action></Task>
-<Task sr="task910"><cdate>1796706085099</cdate><edate>1796706085099</edate><id>910</id><nme>eSolat Tetapan</nme><pri>100</pri><Action sr="act0" ve="7"><code>549</code><label>Kosongkan</label><Str sr="arg0" ve="3">%set_items</Str><Int sr="arg1" val="0"/><Int sr="arg2" val="0"/><Int sr="arg3" val="0"/></Action><Action sr="act1" ve="7"><code>549</code><Str sr="arg0" ve="3">%set_done</Str><Int sr="arg1" val="0"/><Int sr="arg2" val="0"/><Int sr="arg3" val="0"/></Action><Action sr="act2" ve="7"><code>549</code><Str sr="arg0" ve="3">%set_show</Str><Int sr="arg1" val="0"/><Int sr="arg2" val="0"/><Int sr="arg3" val="0"/></Action><Action sr="act3" ve="7"><code>549</code><Str sr="arg0" ve="3">%set_refresh</Str><Int sr="arg1" val="0"/><Int sr="arg2" val="0"/><Int sr="arg3" val="0"/></Action><Action sr="act4" ve="7"><code>549</code><Str sr="arg0" ve="3">%set_close</Str><Int sr="arg1" val="0"/><Int sr="arg2" val="0"/><Int sr="arg3" val="0"/></Action><Action sr="act5" ve="7"><code>549</code><Str sr="arg0" ve="3">%set_msg</Str><Int sr="arg1" val="0"/><Int sr="arg2" val="0"/><Int sr="arg3" val="0"/></Action><Action sr="act6" ve="7"><code>549</code><Str sr="arg0" ve="3">%set_kind</Str><Int sr="arg1" val="0"/><Int sr="arg2" val="0"/><Int sr="arg3" val="0"/></Action><Action sr="act7" ve="7"><code>549</code><Str sr="arg0" ve="3">%sub_title</Str><Int sr="arg1" val="0"/><Int sr="arg2" val="0"/><Int sr="arg3" val="0"/></Action><Action sr="act8" ve="7"><code>549</code><Str sr="arg0" ve="3">%sub_items</Str><Int sr="arg1" val="0"/><Int sr="arg2" val="0"/><Int sr="arg3" val="0"/></Action><Action sr="act9" ve="7"><code>549</code><Str sr="arg0" ve="3">%set_more</Str><Int sr="arg1" val="0"/><Int sr="arg2" val="0"/><Int sr="arg3" val="0"/></Action><Action sr="act10" ve="7"><code>129</code><label>Menu tetapan</label><Str sr="arg0" ve="3">(function () {
-var ES_BUILD = '2026-12-08 13:01';
+</Str><Str sr="arg1" ve="3"/><Int sr="arg2" val="1"/><Int sr="arg3" val="45"/></Action><Action sr="act4" ve="7"><code>130</code><Str sr="arg0" ve="3">eSolat</Str><Int sr="arg1"><var>%priority</var></Int><Int sr="arg10" val="1"/><Str sr="arg2" ve="3"/><Str sr="arg3" ve="3"/><Str sr="arg4" ve="3"/><Int sr="arg5" val="0"/><Int sr="arg6" val="0"/><Str sr="arg7" ve="3"/><Int sr="arg8" val="0"/><Int sr="arg9" val="0"/></Action><Action sr="act5" ve="7"><code>354</code><Str sr="arg0" ve="3">%resitems</Str><Str sr="arg1" ve="3">%res_items</Str><Str sr="arg2" ve="3">|</Str></Action><Action sr="act6" ve="7"><code>549</code><Str sr="arg0" ve="3">%ld_selected</Str><Int sr="arg1" val="0"/><Int sr="arg2" val="0"/><Int sr="arg3" val="0"/></Action><Action sr="act7" ve="7"><code>549</code><Str sr="arg0" ve="3">%ld_button</Str><Int sr="arg1" val="0"/><Int sr="arg2" val="0"/><Int sr="arg3" val="0"/></Action><Action sr="act8" ve="7"><code>378</code><label>Dialog keputusan</label><se>false</se><Bundle sr="arg0"><Vals sr="val"/></Bundle><Int sr="arg1" val="0"/><Int sr="arg10" val="0"/><Int sr="arg11" val="0"/><Int sr="arg12" val="0"/><Str sr="arg13" ve="3"/><Str sr="arg2" ve="3">%res_title</Str><Str sr="arg3" ve="3">%resitems</Str><Str sr="arg4" ve="3"/><Str sr="arg5" ve="3"/><Str sr="arg6" ve="3">Tutup</Str><Str sr="arg7" ve="3"/><Str sr="arg8" ve="3"/><Int sr="arg9" val="60"/></Action></Task>
+<Task sr="task910"><cdate>1796706929290</cdate><edate>1796706929290</edate><id>910</id><nme>eSolat Tetapan</nme><pri>100</pri><Action sr="act0" ve="7"><code>549</code><label>Kosongkan</label><Str sr="arg0" ve="3">%set_items</Str><Int sr="arg1" val="0"/><Int sr="arg2" val="0"/><Int sr="arg3" val="0"/></Action><Action sr="act1" ve="7"><code>549</code><Str sr="arg0" ve="3">%set_done</Str><Int sr="arg1" val="0"/><Int sr="arg2" val="0"/><Int sr="arg3" val="0"/></Action><Action sr="act2" ve="7"><code>549</code><Str sr="arg0" ve="3">%set_show</Str><Int sr="arg1" val="0"/><Int sr="arg2" val="0"/><Int sr="arg3" val="0"/></Action><Action sr="act3" ve="7"><code>549</code><Str sr="arg0" ve="3">%set_refresh</Str><Int sr="arg1" val="0"/><Int sr="arg2" val="0"/><Int sr="arg3" val="0"/></Action><Action sr="act4" ve="7"><code>549</code><Str sr="arg0" ve="3">%set_close</Str><Int sr="arg1" val="0"/><Int sr="arg2" val="0"/><Int sr="arg3" val="0"/></Action><Action sr="act5" ve="7"><code>549</code><Str sr="arg0" ve="3">%set_msg</Str><Int sr="arg1" val="0"/><Int sr="arg2" val="0"/><Int sr="arg3" val="0"/></Action><Action sr="act6" ve="7"><code>549</code><Str sr="arg0" ve="3">%set_kind</Str><Int sr="arg1" val="0"/><Int sr="arg2" val="0"/><Int sr="arg3" val="0"/></Action><Action sr="act7" ve="7"><code>549</code><Str sr="arg0" ve="3">%sub_title</Str><Int sr="arg1" val="0"/><Int sr="arg2" val="0"/><Int sr="arg3" val="0"/></Action><Action sr="act8" ve="7"><code>549</code><Str sr="arg0" ve="3">%sub_items</Str><Int sr="arg1" val="0"/><Int sr="arg2" val="0"/><Int sr="arg3" val="0"/></Action><Action sr="act9" ve="7"><code>549</code><Str sr="arg0" ve="3">%set_more</Str><Int sr="arg1" val="0"/><Int sr="arg2" val="0"/><Int sr="arg3" val="0"/></Action><Action sr="act10" ve="7"><code>549</code><Str sr="arg0" ve="3">%res_title</Str><Int sr="arg1" val="0"/><Int sr="arg2" val="0"/><Int sr="arg3" val="0"/></Action><Action sr="act11" ve="7"><code>549</code><Str sr="arg0" ve="3">%res_items</Str><Int sr="arg1" val="0"/><Int sr="arg2" val="0"/><Int sr="arg3" val="0"/></Action><Action sr="act12" ve="7"><code>129</code><label>Menu tetapan</label><Str sr="arg0" ve="3">(function () {
+var ES_BUILD = '2026-12-08 13:15';
 // ===== common.js =====
 // ---------------------------------------------------------------------------
 // eSolat - shared helpers. build.py prepends this file to every JavaScriptlet
@@ -2784,6 +2922,14 @@ function quietWifiNear() {
     if (seen.indexOf(list[i]) &gt;= 0) return list[i];
   }
   return '';
+}
+
+// ---- Result dialog (Kemas Kini, Muat Semula) --------------------------------
+// The task shows res_items as a list under the title res_title; any choice or
+// the button goes back (to the Tetapan menu, or closes from a notification).
+function showResult(title, lines) {
+  putLocal('res_title', title);
+  putLocal('res_items', lines.map(function (t) { return String(t).replace(/[|]/g, '/'); }).join('|'));
 }
 
 // ---- Settings shared by the main task and the Tetapan menu ----------------
@@ -2891,8 +3037,9 @@ var ZONES = {
 // eSolat Tetapan (settings menu), shared by its three steps. Opened by tapping
 // the timetable notification. After each change the task goes back to the
 // main menu, which shows the new value; it ends on Tutup (or the dialog's
-// timeout), or when Muat Semula or Kemas Kini runs its own task (which shows
-// its result in a popup). Zon is two lists in a row: state, then zone.
+// timeout). Zon is two lists in a row: state, then zone. Muat Semula and
+// Kemas Kini (set_kind refresh / update) run in this task and show their
+// result in a list dialog (res_title, res_items) before the menu comes back.
 // It edits the same globals people used to set by hand in Tasker: EsAzan,
 // EsPeringatan and EsSenyapWifi.
 //
@@ -2964,8 +3111,8 @@ var ver = (typeof ES_BUILD !== 'undefined') ? ES_BUILD : '';   // the installed 
 items.push(MENU_UPDATE + ' eSolat' + (ver ? ' (versi ' + ver + ')' : ''));
 putLocal('set_items', items.join('|'));
 })();
-</Str><Str sr="arg1" ve="3"/><Int sr="arg2" val="1"/><Int sr="arg3" val="45"/></Action><Action sr="act11" ve="7"><code>354</code><Str sr="arg0" ve="3">%setitems</Str><Str sr="arg1" ve="3">%set_items</Str><Str sr="arg2" ve="3">|</Str></Action><Action sr="act12" ve="7"><code>549</code><Str sr="arg0" ve="3">%ld_selected</Str><Int sr="arg1" val="0"/><Int sr="arg2" val="0"/><Int sr="arg3" val="0"/></Action><Action sr="act13" ve="7"><code>549</code><Str sr="arg0" ve="3">%ld_button</Str><Int sr="arg1" val="0"/><Int sr="arg2" val="0"/><Int sr="arg3" val="0"/></Action><Action sr="act14" ve="7"><code>378</code><label>Dialog tetapan</label><se>false</se><Bundle sr="arg0"><Vals sr="val"/></Bundle><Int sr="arg1" val="0"/><Int sr="arg10" val="0"/><Int sr="arg11" val="0"/><Int sr="arg12" val="0"/><Str sr="arg13" ve="3"/><Str sr="arg2" ve="3">Tetapan eSolat</Str><Str sr="arg3" ve="3">%setitems</Str><Str sr="arg4" ve="3"/><Str sr="arg5" ve="3"/><Str sr="arg6" ve="3">Tutup</Str><Str sr="arg7" ve="3"/><Str sr="arg8" ve="3"/><Int sr="arg9" val="60"/></Action><Action sr="act15" ve="7"><code>137</code><Int sr="arg0" val="0"/><Str sr="arg1" ve="3"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%ld_selected</lhs><op>13</op><rhs></rhs></Condition></ConditionList></Action><Action sr="act16" ve="7"><code>129</code><label>Pilihan tetapan</label><Str sr="arg0" ve="3">(function () {
-var ES_BUILD = '2026-12-08 13:01';
+</Str><Str sr="arg1" ve="3"/><Int sr="arg2" val="1"/><Int sr="arg3" val="45"/></Action><Action sr="act13" ve="7"><code>354</code><Str sr="arg0" ve="3">%setitems</Str><Str sr="arg1" ve="3">%set_items</Str><Str sr="arg2" ve="3">|</Str></Action><Action sr="act14" ve="7"><code>549</code><Str sr="arg0" ve="3">%ld_selected</Str><Int sr="arg1" val="0"/><Int sr="arg2" val="0"/><Int sr="arg3" val="0"/></Action><Action sr="act15" ve="7"><code>549</code><Str sr="arg0" ve="3">%ld_button</Str><Int sr="arg1" val="0"/><Int sr="arg2" val="0"/><Int sr="arg3" val="0"/></Action><Action sr="act16" ve="7"><code>378</code><label>Dialog tetapan</label><se>false</se><Bundle sr="arg0"><Vals sr="val"/></Bundle><Int sr="arg1" val="0"/><Int sr="arg10" val="0"/><Int sr="arg11" val="0"/><Int sr="arg12" val="0"/><Str sr="arg13" ve="3"/><Str sr="arg2" ve="3">Tetapan eSolat</Str><Str sr="arg3" ve="3">%setitems</Str><Str sr="arg4" ve="3"/><Str sr="arg5" ve="3"/><Str sr="arg6" ve="3">Tutup</Str><Str sr="arg7" ve="3"/><Str sr="arg8" ve="3"/><Int sr="arg9" val="60"/></Action><Action sr="act17" ve="7"><code>137</code><Int sr="arg0" val="0"/><Str sr="arg1" ve="3"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%ld_selected</lhs><op>13</op><rhs></rhs></Condition></ConditionList></Action><Action sr="act18" ve="7"><code>129</code><label>Pilihan tetapan</label><Str sr="arg0" ve="3">(function () {
+var ES_BUILD = '2026-12-08 13:15';
 // ===== common.js =====
 // ---------------------------------------------------------------------------
 // eSolat - shared helpers. build.py prepends this file to every JavaScriptlet
@@ -3150,6 +3297,14 @@ function quietWifiNear() {
   return '';
 }
 
+// ---- Result dialog (Kemas Kini, Muat Semula) --------------------------------
+// The task shows res_items as a list under the title res_title; any choice or
+// the button goes back (to the Tetapan menu, or closes from a notification).
+function showResult(title, lines) {
+  putLocal('res_title', title);
+  putLocal('res_items', lines.map(function (t) { return String(t).replace(/[|]/g, '/'); }).join('|'));
+}
+
 // ---- Settings shared by the main task and the Tetapan menu ----------------
 var REMIND_DEFAULT = 10;   // the global EsPeringatan when it isn't a number
 var REMIND_MIN = 5, REMIND_MAX = 60;
@@ -3255,8 +3410,9 @@ var ZONES = {
 // eSolat Tetapan (settings menu), shared by its three steps. Opened by tapping
 // the timetable notification. After each change the task goes back to the
 // main menu, which shows the new value; it ends on Tutup (or the dialog's
-// timeout), or when Muat Semula or Kemas Kini runs its own task (which shows
-// its result in a popup). Zon is two lists in a row: state, then zone.
+// timeout). Zon is two lists in a row: state, then zone. Muat Semula and
+// Kemas Kini (set_kind refresh / update) run in this task and show their
+// result in a list dialog (res_title, res_items) before the menu comes back.
 // It edits the same globals people used to set by hand in Tasker: EsAzan,
 // EsPeringatan and EsSenyapWifi.
 //
@@ -3341,17 +3497,17 @@ if (sel.indexOf(MENU_AZAN) === 0) {
 } else if (sel.indexOf(MENU_ZONE) === 0) {
   sub('state', 'Pilih negeri', stateItems());
 } else if (sel.indexOf(MENU_REFRESH) === 0) {
-  finish('', false, true);                    // the main task shows the result in a popup
-  performTask('eSolat Muat Semula', 50);
+  finish('', false);
+  putLocal('set_kind', 'refresh');            // the task downloads, then shows the result
 } else if (sel.indexOf(MENU_UPDATE) === 0) {
-  finish('', false, true);                    // Kemas Kini shows the result in a popup
-  performTask('eSolat Kemas Kini', 50);
+  finish('', false);
+  putLocal('set_kind', 'update');
 } else {
   finish('', false);
 }
 })();
-</Str><Str sr="arg1" ve="3"/><Int sr="arg2" val="1"/><Int sr="arg3" val="45"/></Action><Action sr="act17" ve="7"><code>354</code><label>Senarai kedua</label><Str sr="arg0" ve="3">%subitems</Str><Str sr="arg1" ve="3">%sub_items</Str><Str sr="arg2" ve="3">|</Str><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%set_done</lhs><op>3</op><rhs>1</rhs></Condition></ConditionList></Action><Action sr="act18" ve="7"><code>549</code><Str sr="arg0" ve="3">%ld_selected</Str><Int sr="arg1" val="0"/><Int sr="arg2" val="0"/><Int sr="arg3" val="0"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%set_done</lhs><op>3</op><rhs>1</rhs></Condition></ConditionList></Action><Action sr="act19" ve="7"><code>549</code><Str sr="arg0" ve="3">%ld_button</Str><Int sr="arg1" val="0"/><Int sr="arg2" val="0"/><Int sr="arg3" val="0"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%set_done</lhs><op>3</op><rhs>1</rhs></Condition></ConditionList></Action><Action sr="act20" ve="7"><code>378</code><label>Dialog pilihan</label><se>false</se><Bundle sr="arg0"><Vals sr="val"/></Bundle><Int sr="arg1" val="0"/><Int sr="arg10" val="0"/><Int sr="arg11" val="0"/><Int sr="arg12" val="0"/><Str sr="arg13" ve="3"/><Str sr="arg2" ve="3">%sub_title</Str><Str sr="arg3" ve="3">%subitems</Str><Str sr="arg4" ve="3"/><Str sr="arg5" ve="3"/><Str sr="arg6" ve="3">Batal</Str><Str sr="arg7" ve="3"/><Str sr="arg8" ve="3"/><Int sr="arg9" val="60"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%set_done</lhs><op>3</op><rhs>1</rhs></Condition></ConditionList></Action><Action sr="act21" ve="7"><code>135</code><label>Kembali ke menu</label><Int sr="arg0" val="0"/><Int sr="arg1" val="1"/><Str sr="arg2" ve="3"/><ConditionList sr="if"><bool0>And</bool0><Condition sr="c0" ve="3"><lhs>%set_done</lhs><op>3</op><rhs>1</rhs></Condition><Condition sr="c1" ve="3"><lhs>%ld_selected</lhs><op>13</op><rhs></rhs></Condition></ConditionList></Action><Action sr="act22" ve="7"><code>129</code><label>Simpan tetapan</label><Str sr="arg0" ve="3">(function () {
-var ES_BUILD = '2026-12-08 13:01';
+</Str><Str sr="arg1" ve="3"/><Int sr="arg2" val="1"/><Int sr="arg3" val="45"/></Action><Action sr="act19" ve="7"><code>354</code><label>Senarai kedua</label><Str sr="arg0" ve="3">%subitems</Str><Str sr="arg1" ve="3">%sub_items</Str><Str sr="arg2" ve="3">|</Str><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%set_done</lhs><op>3</op><rhs>1</rhs></Condition></ConditionList></Action><Action sr="act20" ve="7"><code>549</code><Str sr="arg0" ve="3">%ld_selected</Str><Int sr="arg1" val="0"/><Int sr="arg2" val="0"/><Int sr="arg3" val="0"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%set_done</lhs><op>3</op><rhs>1</rhs></Condition></ConditionList></Action><Action sr="act21" ve="7"><code>549</code><Str sr="arg0" ve="3">%ld_button</Str><Int sr="arg1" val="0"/><Int sr="arg2" val="0"/><Int sr="arg3" val="0"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%set_done</lhs><op>3</op><rhs>1</rhs></Condition></ConditionList></Action><Action sr="act22" ve="7"><code>378</code><label>Dialog pilihan</label><se>false</se><Bundle sr="arg0"><Vals sr="val"/></Bundle><Int sr="arg1" val="0"/><Int sr="arg10" val="0"/><Int sr="arg11" val="0"/><Int sr="arg12" val="0"/><Str sr="arg13" ve="3"/><Str sr="arg2" ve="3">%sub_title</Str><Str sr="arg3" ve="3">%subitems</Str><Str sr="arg4" ve="3"/><Str sr="arg5" ve="3"/><Str sr="arg6" ve="3">Batal</Str><Str sr="arg7" ve="3"/><Str sr="arg8" ve="3"/><Int sr="arg9" val="60"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%set_done</lhs><op>3</op><rhs>1</rhs></Condition></ConditionList></Action><Action sr="act23" ve="7"><code>135</code><label>Kembali ke menu</label><Int sr="arg0" val="0"/><Int sr="arg1" val="1"/><Str sr="arg2" ve="3"/><ConditionList sr="if"><bool0>And</bool0><Condition sr="c0" ve="3"><lhs>%set_done</lhs><op>3</op><rhs>1</rhs></Condition><Condition sr="c1" ve="3"><lhs>%ld_selected</lhs><op>13</op><rhs></rhs></Condition></ConditionList></Action><Action sr="act24" ve="7"><code>129</code><label>Simpan tetapan</label><Str sr="arg0" ve="3">(function () {
+var ES_BUILD = '2026-12-08 13:15';
 // ===== common.js =====
 // ---------------------------------------------------------------------------
 // eSolat - shared helpers. build.py prepends this file to every JavaScriptlet
@@ -3536,6 +3692,14 @@ function quietWifiNear() {
   return '';
 }
 
+// ---- Result dialog (Kemas Kini, Muat Semula) --------------------------------
+// The task shows res_items as a list under the title res_title; any choice or
+// the button goes back (to the Tetapan menu, or closes from a notification).
+function showResult(title, lines) {
+  putLocal('res_title', title);
+  putLocal('res_items', lines.map(function (t) { return String(t).replace(/[|]/g, '/'); }).join('|'));
+}
+
 // ---- Settings shared by the main task and the Tetapan menu ----------------
 var REMIND_DEFAULT = 10;   // the global EsPeringatan when it isn't a number
 var REMIND_MIN = 5, REMIND_MAX = 60;
@@ -3641,8 +3805,9 @@ var ZONES = {
 // eSolat Tetapan (settings menu), shared by its three steps. Opened by tapping
 // the timetable notification. After each change the task goes back to the
 // main menu, which shows the new value; it ends on Tutup (or the dialog's
-// timeout), or when Muat Semula or Kemas Kini runs its own task (which shows
-// its result in a popup). Zon is two lists in a row: state, then zone.
+// timeout). Zon is two lists in a row: state, then zone. Muat Semula and
+// Kemas Kini (set_kind refresh / update) run in this task and show their
+// result in a list dialog (res_title, res_items) before the menu comes back.
 // It edits the same globals people used to set by hand in Tasker: EsAzan,
 // EsPeringatan and EsSenyapWifi.
 //
@@ -3757,8 +3922,570 @@ if (kind === 'state') {
   finish('', false);
 }
 })();
-</Str><Str sr="arg1" ve="3"/><Int sr="arg2" val="1"/><Int sr="arg3" val="45"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%set_done</lhs><op>3</op><rhs>1</rhs></Condition></ConditionList></Action><Action sr="act23" ve="7"><code>135</code><label>Senarai seterusnya</label><Int sr="arg0" val="0"/><Int sr="arg1" val="18"/><Str sr="arg2" ve="3"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%set_more</lhs><op>2</op><rhs>1</rhs></Condition></ConditionList></Action><Action sr="act24" ve="7"><code>548</code><Str sr="arg0" ve="3">%set_msg</Str><Int sr="arg1" val="1"/><Str sr="arg10" ve="3"/><Int sr="arg11" val="1"/><Int sr="arg12" val="0"/><Str sr="arg13" ve="3"/><Int sr="arg14" val="0"/><Str sr="arg15" ve="3"/><Int sr="arg2" val="0"/><Str sr="arg3" ve="3">eSolat</Str><Str sr="arg4" ve="3"/><Str sr="arg5" ve="3"/><Str sr="arg6" ve="3"/><Str sr="arg7" ve="3"/><Str sr="arg8" ve="3"/><Int sr="arg9" val="1"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%set_show</lhs><op>2</op><rhs>1</rhs></Condition></ConditionList></Action><Action sr="act25" ve="7"><code>130</code><Str sr="arg0" ve="3">eSolat</Str><Int sr="arg1"><var>%priority</var></Int><Int sr="arg10" val="1"/><Str sr="arg2" ve="3"/><Str sr="arg3" ve="3"/><Str sr="arg4" ve="3"/><Int sr="arg5" val="0"/><Int sr="arg6" val="0"/><Str sr="arg7" ve="3"/><Int sr="arg8" val="0"/><Int sr="arg9" val="0"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%set_refresh</lhs><op>2</op><rhs>1</rhs></Condition></ConditionList></Action><Action sr="act26" ve="7"><code>137</code><Int sr="arg0" val="0"/><Str sr="arg1" ve="3"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%set_close</lhs><op>2</op><rhs>1</rhs></Condition></ConditionList></Action><Action sr="act27" ve="7"><code>135</code><label>Menu semula</label><Int sr="arg0" val="0"/><Int sr="arg1" val="1"/><Str sr="arg2" ve="3"/></Action></Task>
-<Task sr="task920"><cdate>1796706085099</cdate><edate>1796706085099</edate><id>920</id><nme>eSolat Amaran</nme><pri>100</pri><Action sr="act0" ve="7"><code>166160670</code><label>Notifikasi amaran</label><se>false</se><Bundle sr="arg0"><Vals sr="val"><ActionIconString1>&lt;null&gt;</ActionIconString1><ActionIconString1-type>java.lang.String</ActionIconString1-type><ActionIconString2>&lt;null&gt;</ActionIconString2><ActionIconString2-type>java.lang.String</ActionIconString2-type><ActionIconString3>&lt;null&gt;</ActionIconString3><ActionIconString3-type>java.lang.String</ActionIconString3-type><ActionIconString4>&lt;null&gt;</ActionIconString4><ActionIconString4-type>java.lang.String</ActionIconString4-type><ActionIconString5>&lt;null&gt;</ActionIconString5><ActionIconString5-type>java.lang.String</ActionIconString5-type><AppendTexts>false</AppendTexts><AppendTexts-type>java.lang.Boolean</AppendTexts-type><BackgroundColor>&lt;null&gt;</BackgroundColor><BackgroundColor-type>java.lang.String</BackgroundColor-type><BadgeType>&lt;null&gt;</BadgeType><BadgeType-type>java.lang.String</BadgeType-type><Button1UnlockScreen>false</Button1UnlockScreen><Button1UnlockScreen-type>java.lang.Boolean</Button1UnlockScreen-type><Button2UnlockScreen>false</Button2UnlockScreen><Button2UnlockScreen-type>java.lang.Boolean</Button2UnlockScreen-type><Button3UnlockScreen>false</Button3UnlockScreen><Button3UnlockScreen-type>java.lang.Boolean</Button3UnlockScreen-type><Button4UnlockScreen>false</Button4UnlockScreen><Button4UnlockScreen-type>java.lang.Boolean</Button4UnlockScreen-type><Button5UnlockScreen>false</Button5UnlockScreen><Button5UnlockScreen-type>java.lang.Boolean</Button5UnlockScreen-type><ChronometerCountDown>false</ChronometerCountDown><ChronometerCountDown-type>java.lang.Boolean</ChronometerCountDown-type><Colorize>false</Colorize><Colorize-type>java.lang.Boolean</Colorize-type><DismissOnTouchVariable>&lt;null&gt;</DismissOnTouchVariable><DismissOnTouchVariable-type>java.lang.String</DismissOnTouchVariable-type><ExtraInfo>&lt;null&gt;</ExtraInfo><ExtraInfo-type>java.lang.String</ExtraInfo-type><GroupAlertBehaviour>&lt;null&gt;</GroupAlertBehaviour><GroupAlertBehaviour-type>java.lang.String</GroupAlertBehaviour-type><GroupKey>eSolat_amaran</GroupKey><GroupKey-type>java.lang.String</GroupKey-type><IconExpanded>&lt;null&gt;</IconExpanded><IconExpanded-type>java.lang.String</IconExpanded-type><IsGroupSummary>false</IsGroupSummary><IsGroupSummary-type>java.lang.Boolean</IsGroupSummary-type><IsGroupVariable>&lt;null&gt;</IsGroupVariable><IsGroupVariable-type>java.lang.String</IsGroupVariable-type><MediaAlbum>&lt;null&gt;</MediaAlbum><MediaAlbum-type>java.lang.String</MediaAlbum-type><MediaArtist>&lt;null&gt;</MediaArtist><MediaArtist-type>java.lang.String</MediaArtist-type><MediaDuration>&lt;null&gt;</MediaDuration><MediaDuration-type>java.lang.String</MediaDuration-type><MediaIcon>&lt;null&gt;</MediaIcon><MediaIcon-type>java.lang.String</MediaIcon-type><MediaLayout>false</MediaLayout><MediaLayout-type>java.lang.Boolean</MediaLayout-type><MediaNextCommand>&lt;null&gt;</MediaNextCommand><MediaNextCommand-type>java.lang.String</MediaNextCommand-type><MediaPauseCommand>&lt;null&gt;</MediaPauseCommand><MediaPauseCommand-type>java.lang.String</MediaPauseCommand-type><MediaPlayCommand>&lt;null&gt;</MediaPlayCommand><MediaPlayCommand-type>java.lang.String</MediaPlayCommand-type><MediaPlaybackState>&lt;null&gt;</MediaPlaybackState><MediaPlaybackState-type>java.lang.String</MediaPlaybackState-type><MediaPosition>&lt;null&gt;</MediaPosition><MediaPosition-type>java.lang.String</MediaPosition-type><MediaPreviousCommand>&lt;null&gt;</MediaPreviousCommand><MediaPreviousCommand-type>java.lang.String</MediaPreviousCommand-type><MediaTrack>&lt;null&gt;</MediaTrack><MediaTrack-type>java.lang.String</MediaTrack-type><MessagingImages>&lt;null&gt;</MessagingImages><MessagingImages-type>java.lang.String</MessagingImages-type><MessagingOwnIcon>&lt;null&gt;</MessagingOwnIcon><MessagingOwnIcon-type>java.lang.String</MessagingOwnIcon-type><MessagingOwnName>&lt;null&gt;</MessagingOwnName><MessagingOwnName-type>java.lang.String</MessagingOwnName-type><MessagingPersonBot>&lt;null&gt;</MessagingPersonBot><MessagingPersonBot-type>java.lang.String</MessagingPersonBot-type><MessagingPersonIcons>&lt;null&gt;</MessagingPersonIcons><MessagingPersonIcons-type>java.lang.String</MessagingPersonIcons-type><MessagingPersonImportant>&lt;null&gt;</MessagingPersonImportant><MessagingPersonImportant-type>java.lang.String</MessagingPersonImportant-type><MessagingPersonNames>&lt;null&gt;</MessagingPersonNames><MessagingPersonNames-type>java.lang.String</MessagingPersonNames-type><MessagingPersonUri>&lt;null&gt;</MessagingPersonUri><MessagingPersonUri-type>java.lang.String</MessagingPersonUri-type><MessagingSeparator>&lt;null&gt;</MessagingSeparator><MessagingSeparator-type>java.lang.String</MessagingSeparator-type><MessagingTexts>&lt;null&gt;</MessagingTexts><MessagingTexts-type>java.lang.String</MessagingTexts-type><NotificationChannelBypassDnd>false</NotificationChannelBypassDnd><NotificationChannelBypassDnd-type>java.lang.Boolean</NotificationChannelBypassDnd-type><NotificationChannelDescription>&lt;null&gt;</NotificationChannelDescription><NotificationChannelDescription-type>java.lang.String</NotificationChannelDescription-type><NotificationChannelId>AzanNotification</NotificationChannelId><NotificationChannelId-type>java.lang.String</NotificationChannelId-type><NotificationChannelImportance>&lt;null&gt;</NotificationChannelImportance><NotificationChannelImportance-type>java.lang.String</NotificationChannelImportance-type><NotificationChannelName>&lt;null&gt;</NotificationChannelName><NotificationChannelName-type>java.lang.String</NotificationChannelName-type><NotificationChannelShowBadge>false</NotificationChannelShowBadge><NotificationChannelShowBadge-type>java.lang.Boolean</NotificationChannelShowBadge-type><PersistentVariable>&lt;null&gt;</PersistentVariable><PersistentVariable-type>java.lang.String</PersistentVariable-type><PhoneOnly>false</PhoneOnly><PhoneOnly-type>java.lang.Boolean</PhoneOnly-type><PriorityVariable>&lt;null&gt;</PriorityVariable><PriorityVariable-type>java.lang.String</PriorityVariable-type><PublicVersion>&lt;null&gt;</PublicVersion><PublicVersion-type>java.lang.String</PublicVersion-type><ReplyAction>&lt;null&gt;</ReplyAction><ReplyAction-type>java.lang.String</ReplyAction-type><ReplyChoices>&lt;null&gt;</ReplyChoices><ReplyChoices-type>java.lang.String</ReplyChoices-type><ReplyLabel>&lt;null&gt;</ReplyLabel><ReplyLabel-type>java.lang.String</ReplyLabel-type><ShareButtonsVariable>&lt;null&gt;</ShareButtonsVariable><ShareButtonsVariable-type>java.lang.String</ShareButtonsVariable-type><SkipPictureCache>false</SkipPictureCache><SkipPictureCache-type>java.lang.Boolean</SkipPictureCache-type><SoundPath>&lt;null&gt;</SoundPath><SoundPath-type>java.lang.String</SoundPath-type><StatusBarIconString>🌙</StatusBarIconString><StatusBarIconString-type>java.lang.String</StatusBarIconString-type><StatusBarTextSize>16</StatusBarTextSize><StatusBarTextSize-type>java.lang.String</StatusBarTextSize-type><TextExpanded>%EsWarnText</TextExpanded><TextExpanded-type>java.lang.String</TextExpanded-type><Time>&lt;null&gt;</Time><Time-type>java.lang.String</Time-type><TimeFormat>&lt;null&gt;</TimeFormat><TimeFormat-type>java.lang.String</TimeFormat-type><Timeout>&lt;null&gt;</Timeout><Timeout-type>java.lang.String</Timeout-type><TitleExpanded>%EsWarnTitle</TitleExpanded><TitleExpanded-type>java.lang.String</TitleExpanded-type><UpdateNotification>false</UpdateNotification><UpdateNotification-type>java.lang.Boolean</UpdateNotification-type><UseChronometer>false</UseChronometer><UseChronometer-type>java.lang.Boolean</UseChronometer-type><UseHTML>true</UseHTML><UseHTML-type>java.lang.Boolean</UseHTML-type><Visibility>&lt;null&gt;</Visibility><Visibility-type>java.lang.String</Visibility-type><com.twofortyfouram.locale.intent.extra.BLURB>Use HTML: true
+</Str><Str sr="arg1" ve="3"/><Int sr="arg2" val="1"/><Int sr="arg3" val="45"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%set_done</lhs><op>3</op><rhs>1</rhs></Condition></ConditionList></Action><Action sr="act25" ve="7"><code>135</code><label>Senarai seterusnya</label><Int sr="arg0" val="0"/><Int sr="arg1" val="20"/><Str sr="arg2" ve="3"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%set_more</lhs><op>2</op><rhs>1</rhs></Condition></ConditionList></Action><Action sr="act26" ve="7"><code>548</code><Str sr="arg0" ve="3">eSolat: memuat turun versi terkini...</Str><Int sr="arg1" val="1"/><Str sr="arg10" ve="3"/><Int sr="arg11" val="1"/><Int sr="arg12" val="0"/><Str sr="arg13" ve="3"/><Int sr="arg14" val="0"/><Str sr="arg15" ve="3"/><Int sr="arg2" val="0"/><Str sr="arg3" ve="3">eSolat</Str><Str sr="arg4" ve="3"/><Str sr="arg5" ve="3"/><Str sr="arg6" ve="3"/><Str sr="arg7" ve="3"/><Str sr="arg8" ve="3"/><Int sr="arg9" val="1"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%set_kind</lhs><op>2</op><rhs>update</rhs></Condition></ConditionList></Action><Action sr="act27" ve="7"><code>406</code><se>false</se><Str sr="arg0" ve="3">Download/eSolat.prj.xml</Str><Int sr="arg1" val="0"/><Int sr="arg2" val="0"/><Int sr="arg3" val="1"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%set_kind</lhs><op>2</op><rhs>update</rhs></Condition></ConditionList></Action><Action sr="act28" ve="7"><code>339</code><label>Muat turun projek</label><se>false</se><Bundle sr="arg0"><Vals sr="val"/></Bundle><Int sr="arg1" val="0"/><Int sr="arg10" val="1"/><Int sr="arg11" val="0"/><Int sr="arg12" val="0"/><Str sr="arg2" ve="3">https://raw.githubusercontent.com/2uk3y/eSolat/main/dist/eSolat.prj.xml</Str><Str sr="arg3" ve="3"/><Str sr="arg4" ve="3"/><Str sr="arg5" ve="3"/><Str sr="arg6" ve="3"/><Str sr="arg7" ve="3">Download/eSolat.prj.xml</Str><Int sr="arg8" val="30"/><Int sr="arg9" val="0"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%set_kind</lhs><op>2</op><rhs>update</rhs></Condition></ConditionList></Action><Action sr="act29" ve="7"><code>129</code><label>Semak versi</label><Str sr="arg0" ve="3">(function () {
+var ES_BUILD = '2026-12-08 13:15';
+// ===== common.js =====
+// ---------------------------------------------------------------------------
+// eSolat - shared helpers. build.py prepends this file to every JavaScriptlet
+// that needs it, and wraps the whole thing in an IIFE so nothing leaks out as a
+// Tasker local variable by accident.
+//
+// RULE: never use the percent character in any .js file. Tasker treats it as a
+// variable marker. build.py refuses to build if one is found.
+// ---------------------------------------------------------------------------
+
+var ES_DIR = 'eSolat';
+var ES_TMP = ES_DIR + '/muat_turun.json';
+var ES_NEXT_TMP = ES_DIR + '/muat_turun_tahun_depan.json';
+var PCT = String.fromCharCode(37);
+
+// API dates look like "01-Jan-2026" with Malay month names, not all of them
+// three letters long (August is "Ogos"), so matching uses the first three.
+var API_MONTHS = {
+  Jan: 1, Feb: 2, Mac: 3, Apr: 4, Mei: 5, Jun: 6,
+  Jul: 7, Ogo: 8, Sep: 9, Okt: 10, Nov: 11, Dis: 12,
+  // English fallbacks, in case the API language ever changes
+  Mar: 3, May: 5, Aug: 8, Oct: 10, Dec: 12
+};
+
+var MONTHS_MS = ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai',
+  'Ogos', 'September', 'Oktober', 'November', 'Disember'];
+var DAYS_MS = ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'];
+var HIJRI_MONTHS = ['Muharram', 'Safar', "Rabi'ulawal", "Rabi'ulakhir", 'Jamadilawal',
+  'Jamadilakhir', 'Rejab', "Sya'ban", 'Ramadan', 'Syawal', 'Zulkaedah', 'Zulhijjah'];
+
+// Read a Tasker variable. Returns '' when unset (Tasker may hand back the raw
+// raw variable name for unset variables, so treat that as empty too).
+function clean(v) {
+  if (v === undefined || v === null) return '';
+  v = String(v);
+  return v.charAt(0) === PCT ? '' : v;
+}
+function g(name) { try { return clean(global(name)); } catch (e) { return ''; } }
+function l(name) { try { return clean(local(name)); } catch (e) { return ''; } }
+
+// Set a Tasker local variable. Use this, never setLocal() directly.
+// Tasker hands a task's existing locals to a JavaScriptlet as JS variables and
+// copies them back when it ends, which puts the OLD value back over setLocal()
+// for a local that already existed. Seen on the phone 2026-12-08: the Tetapan
+// menu, which loops, kept showing old values and the previous second list.
+// So the JS copy is set too.
+var JS_GLOBAL = (function () { return this; })();
+function putLocal(name, value) {
+  value = String(value);
+  setLocal(name, value);
+  try { if (JS_GLOBAL &amp;&amp; name in JS_GLOBAL) JS_GLOBAL[name] = value; } catch (e) { /* no JS copy */ }
+}
+
+function esNow() {
+  // __ES_NOW__ only exists in the Node test harness.
+  return (typeof __ES_NOW__ !== 'undefined') ? new Date(__ES_NOW__) : new Date();
+}
+
+function pad2(n) { return (n &lt; 10 ? '0' : '') + n; }
+function ymd(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+function dataPath(zone, year) { return ES_DIR + '/' + zone + '_' + year + '.json'; }
+
+// "01-Jan-2026" -&gt; "2026-01-01", or null if unrecognised
+function apiDateKey(s) {
+  var p = String(s || '').split('-');
+  if (p.length !== 3) return null;
+  var m = API_MONTHS[p[1].slice(0, 3)];
+  var d = parseInt(p[0], 10);
+  if (!m || !d || !/^\d{4}$/.test(p[2])) return null;
+  return p[2] + '-' + pad2(m) + '-' + pad2(d);
+}
+
+function readJson(path) {
+  try {
+    var t = readFile(path);
+    return t ? JSON.parse(t) : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+// Check a yearly API response and index it by "YYYY-MM-DD".
+// Returns the index, or null if the data is not a full year for this zone.
+function indexYear(data, zone, year) {
+  if (!data || data.status !== 'OK!' || data.zone !== zone) return null;
+  if (!Array.isArray(data.prayerTime)) return null;
+  var days = {};
+  var count = 0;
+  var prefix = String(year) + '-';
+  for (var i = 0; i &lt; data.prayerTime.length; i++) {
+    var e = data.prayerTime[i];
+    var key = e &amp;&amp; apiDateKey(e.date);
+    if (!key || key.indexOf(prefix) !== 0) continue;
+    if (!e.fajr || !e.dhuhr || !e.asr || !e.maghrib || !e.isha) continue;
+    if (!days[key]) count++;
+    days[key] = e;
+  }
+  return count &gt;= 365 ? days : null;
+}
+
+// "13:19:00" -&gt; minutes since midnight
+function minutesOf(t) {
+  var p = String(t).split(':');
+  return parseInt(p[0], 10) * 60 + parseInt(p[1], 10);
+}
+// "13:19:00" -&gt; "1:19"
+function fmtShort(t) {
+  var p = String(t).split(':');
+  var h = parseInt(p[0], 10);
+  var h12 = h === 0 ? 12 : (h &gt; 12 ? h - 12 : h);
+  return h12 + ':' + p[1];
+}
+// "13:19:00" -&gt; "1:19 PM"
+function fmt12(t) {
+  return fmtShort(t) + (parseInt(String(t).split(':')[0], 10) &lt; 12 ? ' AM' : ' PM');
+}
+// "1448-07-21" -&gt; "21 Rejab 1448"
+function fmtHijri(h) {
+  var p = String(h || '').split('-');
+  if (p.length !== 3) return '';
+  return parseInt(p[2], 10) + ' ' + (HIJRI_MONTHS[parseInt(p[1], 10) - 1] || p[1]) + ' ' + p[0];
+}
+// Date -&gt; "Isnin, 7 Disember 2026"
+function fmtMiladi(d) {
+  return DAYS_MS[d.getDay()] + ', ' + d.getDate() + ' ' + MONTHS_MS[d.getMonth()] + ' ' + d.getFullYear();
+}
+// "291&amp;#176; 7&amp;#8242; 23&amp;#8243;" -&gt; "291° 7′ 23″"
+function decodeEntities(s) {
+  return String(s || '').replace(/&amp;#(\d+);/g, function (m, c) { return String.fromCharCode(parseInt(c, 10)); });
+}
+
+// ---- WiFi senyap -------------------------------------------------------------
+// WiFi names in the global EsSenyapWifi, comma-separated.
+function quietList() {
+  return g('EsSenyapWifi').split(',')
+    .map(function (s) { return s.trim(); })
+    .filter(function (s) { return s; });
+}
+
+// The WiFi names the phone can see, from Tasker's WIFII: the connected network
+// when there is one, otherwise the networks from the latest scan (nearby, not
+// connected). A connected name is on its own line in quotes. A scan (checked
+// on the user's phone, 2026-12-08) lists each access point as
+//   PCN_WIFI_STAFF          &lt;- name, no quotes
+//   Mac: 2c:e3:8e:2e:bb:27
+//   Cap: [...]
+//   Sig: 6                  &lt;- signal strength, higher is stronger
+// so a name is a quoted line, or any line just above a "Mac:" line. One name
+// often has several access points; each name is listed once, strongest first.
+// "&lt;unknown ssid&gt;" (Android hiding the name: no location permission) is
+// skipped, and | and , are removed because they separate list items.
+function wifiNames() {
+  var lines = g('WIFII').split('\n'), best = {}, order = [];
+  for (var i = 0; i &lt; lines.length; i++) {
+    var t = lines[i].trim();
+    var quoted = t.length &gt; 2 &amp;&amp; t.charAt(0) === '"' &amp;&amp; t.charAt(t.length - 1) === '"';
+    var aboveMac = i + 1 &lt; lines.length &amp;&amp; /^Mac:/i.test(lines[i + 1].trim());
+    if (!quoted &amp;&amp; !aboveMac) continue;
+    if (quoted) t = t.slice(1, -1);
+    t = t.replace(/[|,]/g, '').trim();
+    if (!t || /^Mac:/i.test(t) || /unknown ssid/i.test(t)) continue;
+    var sig = -1;
+    for (var j = i + 1; j &lt; lines.length &amp;&amp; j &lt; i + 6 &amp;&amp; lines[j].trim(); j++) {
+      var m = /^Sig:\s*(-?\d+)/i.exec(lines[j].trim());
+      if (m) { sig = parseInt(m[1], 10); break; }
+    }
+    if (!(t in best)) { best[t] = sig; order.push(t); } else if (sig &gt; best[t]) best[t] = sig;
+  }
+  // Strongest first; Array.sort may not be stable, so ties keep WIFII order.
+  return order.map(function (n, k) { return { n: n, k: k }; })
+    .sort(function (a, b) { return (best[b.n] - best[a.n]) || (a.k - b.k); })
+    .map(function (e) { return e.n; });
+}
+
+// The first name in EsSenyapWifi that is connected or nearby, or ''.
+// Names must match exactly ("Pejabat" does not match "Pejabat_Tetamu").
+function quietWifiNear() {
+  var seen = wifiNames(), list = quietList();
+  for (var i = 0; i &lt; list.length; i++) {
+    if (seen.indexOf(list[i]) &gt;= 0) return list[i];
+  }
+  return '';
+}
+
+// ---- Result dialog (Kemas Kini, Muat Semula) --------------------------------
+// The task shows res_items as a list under the title res_title; any choice or
+// the button goes back (to the Tetapan menu, or closes from a notification).
+function showResult(title, lines) {
+  putLocal('res_title', title);
+  putLocal('res_items', lines.map(function (t) { return String(t).replace(/[|]/g, '/'); }).join('|'));
+}
+
+// ---- Settings shared by the main task and the Tetapan menu ----------------
+var REMIND_DEFAULT = 10;   // the global EsPeringatan when it isn't a number
+var REMIND_MIN = 5, REMIND_MAX = 60;
+
+// Minutes of warning before each prayer (the global EsPeringatan), or 0 for none.
+function remindMinutes() {
+  var v = g('EsPeringatan').toLowerCase();
+  if (v === 'off' || v === '0') return 0;
+  var n = parseInt(v, 10);
+  if (!(n &gt; 0)) n = REMIND_DEFAULT;
+  return Math.max(REMIND_MIN, Math.min(REMIND_MAX, n));
+}
+
+// ===== update.js =====
+// ---------------------------------------------------------------------------
+// eSolat Kemas Kini - after the task has downloaded the latest project file
+// from GitHub, check it and say what to do next in the result dialog
+// (res_title, res_items). Tasker can't replace its own running project, so
+// the user imports it.
+// ---------------------------------------------------------------------------
+
+var UPDATE_FILE = 'Download/eSolat.prj.xml';
+
+function updateResult() {
+  var text = '';
+  try { text = readFile(UPDATE_FILE) || ''; } catch (e) { text = ''; }
+  var m = /ES_BUILD = '([^']+)'/.exec(text);
+  var current = g('EsVersion');
+  if (text.indexOf('&lt;TaskerData') &lt; 0 || !m) {
+    return showResult('Kemas Kini gagal', ['Fail projek tidak dapat dimuat turun', 'Semak sambungan internet']);
+  }
+  var latest = m[1];
+  if (latest === current) {
+    return showResult('Sudah versi terkini', ['Versi ' + latest]);
+  }
+  showResult('Versi baru dimuat turun', [
+    'Versi baru: ' + latest,
+    'Versi kini: ' + (current || 'tidak diketahui'),
+    'Disimpan di ' + UPDATE_FILE,
+    'Import fail itu dalam Tasker untuk kemas kini'
+  ]);
+}
+
+updateResult();
+})();
+</Str><Str sr="arg1" ve="3"/><Int sr="arg2" val="1"/><Int sr="arg3" val="45"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%set_kind</lhs><op>2</op><rhs>update</rhs></Condition></ConditionList></Action><Action sr="act30" ve="7"><code>548</code><Str sr="arg0" ve="3">eSolat: memuat turun data waktu solat...</Str><Int sr="arg1" val="1"/><Str sr="arg10" ve="3"/><Int sr="arg11" val="1"/><Int sr="arg12" val="0"/><Str sr="arg13" ve="3"/><Int sr="arg14" val="0"/><Str sr="arg15" ve="3"/><Int sr="arg2" val="0"/><Str sr="arg3" ve="3">eSolat</Str><Str sr="arg4" ve="3"/><Str sr="arg5" ve="3"/><Str sr="arg6" ve="3"/><Str sr="arg7" ve="3"/><Str sr="arg8" ve="3"/><Int sr="arg9" val="1"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%set_kind</lhs><op>2</op><rhs>refresh</rhs></Condition></ConditionList></Action><Action sr="act31" ve="7"><code>406</code><se>false</se><Str sr="arg0" ve="3">eSolat/muat_turun.json</Str><Int sr="arg1" val="0"/><Int sr="arg2" val="0"/><Int sr="arg3" val="1"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%set_kind</lhs><op>2</op><rhs>refresh</rhs></Condition></ConditionList></Action><Action sr="act32" ve="7"><code>339</code><label>Muat turun data</label><se>false</se><Bundle sr="arg0"><Vals sr="val"/></Bundle><Int sr="arg1" val="0"/><Int sr="arg10" val="0"/><Int sr="arg11" val="0"/><Int sr="arg12" val="1"/><Str sr="arg2" ve="3">https://www.e-solat.gov.my/index.php</Str><Str sr="arg3" ve="3"/><Str sr="arg4" ve="3">r:esolatApi/takwimsolat
+period:year
+zone:%EsZone</Str><Str sr="arg5" ve="3"/><Str sr="arg6" ve="3"/><Str sr="arg7" ve="3">eSolat/muat_turun.json</Str><Int sr="arg8" val="30"/><Int sr="arg9" val="0"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%set_kind</lhs><op>2</op><rhs>refresh</rhs></Condition></ConditionList></Action><Action sr="act33" ve="7"><code>129</code><label>Simpan data baru</label><Str sr="arg0" ve="3">(function () {
+var ES_BUILD = '2026-12-08 13:15';
+// ===== common.js =====
+// ---------------------------------------------------------------------------
+// eSolat - shared helpers. build.py prepends this file to every JavaScriptlet
+// that needs it, and wraps the whole thing in an IIFE so nothing leaks out as a
+// Tasker local variable by accident.
+//
+// RULE: never use the percent character in any .js file. Tasker treats it as a
+// variable marker. build.py refuses to build if one is found.
+// ---------------------------------------------------------------------------
+
+var ES_DIR = 'eSolat';
+var ES_TMP = ES_DIR + '/muat_turun.json';
+var ES_NEXT_TMP = ES_DIR + '/muat_turun_tahun_depan.json';
+var PCT = String.fromCharCode(37);
+
+// API dates look like "01-Jan-2026" with Malay month names, not all of them
+// three letters long (August is "Ogos"), so matching uses the first three.
+var API_MONTHS = {
+  Jan: 1, Feb: 2, Mac: 3, Apr: 4, Mei: 5, Jun: 6,
+  Jul: 7, Ogo: 8, Sep: 9, Okt: 10, Nov: 11, Dis: 12,
+  // English fallbacks, in case the API language ever changes
+  Mar: 3, May: 5, Aug: 8, Oct: 10, Dec: 12
+};
+
+var MONTHS_MS = ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai',
+  'Ogos', 'September', 'Oktober', 'November', 'Disember'];
+var DAYS_MS = ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'];
+var HIJRI_MONTHS = ['Muharram', 'Safar', "Rabi'ulawal", "Rabi'ulakhir", 'Jamadilawal',
+  'Jamadilakhir', 'Rejab', "Sya'ban", 'Ramadan', 'Syawal', 'Zulkaedah', 'Zulhijjah'];
+
+// Read a Tasker variable. Returns '' when unset (Tasker may hand back the raw
+// raw variable name for unset variables, so treat that as empty too).
+function clean(v) {
+  if (v === undefined || v === null) return '';
+  v = String(v);
+  return v.charAt(0) === PCT ? '' : v;
+}
+function g(name) { try { return clean(global(name)); } catch (e) { return ''; } }
+function l(name) { try { return clean(local(name)); } catch (e) { return ''; } }
+
+// Set a Tasker local variable. Use this, never setLocal() directly.
+// Tasker hands a task's existing locals to a JavaScriptlet as JS variables and
+// copies them back when it ends, which puts the OLD value back over setLocal()
+// for a local that already existed. Seen on the phone 2026-12-08: the Tetapan
+// menu, which loops, kept showing old values and the previous second list.
+// So the JS copy is set too.
+var JS_GLOBAL = (function () { return this; })();
+function putLocal(name, value) {
+  value = String(value);
+  setLocal(name, value);
+  try { if (JS_GLOBAL &amp;&amp; name in JS_GLOBAL) JS_GLOBAL[name] = value; } catch (e) { /* no JS copy */ }
+}
+
+function esNow() {
+  // __ES_NOW__ only exists in the Node test harness.
+  return (typeof __ES_NOW__ !== 'undefined') ? new Date(__ES_NOW__) : new Date();
+}
+
+function pad2(n) { return (n &lt; 10 ? '0' : '') + n; }
+function ymd(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+function dataPath(zone, year) { return ES_DIR + '/' + zone + '_' + year + '.json'; }
+
+// "01-Jan-2026" -&gt; "2026-01-01", or null if unrecognised
+function apiDateKey(s) {
+  var p = String(s || '').split('-');
+  if (p.length !== 3) return null;
+  var m = API_MONTHS[p[1].slice(0, 3)];
+  var d = parseInt(p[0], 10);
+  if (!m || !d || !/^\d{4}$/.test(p[2])) return null;
+  return p[2] + '-' + pad2(m) + '-' + pad2(d);
+}
+
+function readJson(path) {
+  try {
+    var t = readFile(path);
+    return t ? JSON.parse(t) : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+// Check a yearly API response and index it by "YYYY-MM-DD".
+// Returns the index, or null if the data is not a full year for this zone.
+function indexYear(data, zone, year) {
+  if (!data || data.status !== 'OK!' || data.zone !== zone) return null;
+  if (!Array.isArray(data.prayerTime)) return null;
+  var days = {};
+  var count = 0;
+  var prefix = String(year) + '-';
+  for (var i = 0; i &lt; data.prayerTime.length; i++) {
+    var e = data.prayerTime[i];
+    var key = e &amp;&amp; apiDateKey(e.date);
+    if (!key || key.indexOf(prefix) !== 0) continue;
+    if (!e.fajr || !e.dhuhr || !e.asr || !e.maghrib || !e.isha) continue;
+    if (!days[key]) count++;
+    days[key] = e;
+  }
+  return count &gt;= 365 ? days : null;
+}
+
+// "13:19:00" -&gt; minutes since midnight
+function minutesOf(t) {
+  var p = String(t).split(':');
+  return parseInt(p[0], 10) * 60 + parseInt(p[1], 10);
+}
+// "13:19:00" -&gt; "1:19"
+function fmtShort(t) {
+  var p = String(t).split(':');
+  var h = parseInt(p[0], 10);
+  var h12 = h === 0 ? 12 : (h &gt; 12 ? h - 12 : h);
+  return h12 + ':' + p[1];
+}
+// "13:19:00" -&gt; "1:19 PM"
+function fmt12(t) {
+  return fmtShort(t) + (parseInt(String(t).split(':')[0], 10) &lt; 12 ? ' AM' : ' PM');
+}
+// "1448-07-21" -&gt; "21 Rejab 1448"
+function fmtHijri(h) {
+  var p = String(h || '').split('-');
+  if (p.length !== 3) return '';
+  return parseInt(p[2], 10) + ' ' + (HIJRI_MONTHS[parseInt(p[1], 10) - 1] || p[1]) + ' ' + p[0];
+}
+// Date -&gt; "Isnin, 7 Disember 2026"
+function fmtMiladi(d) {
+  return DAYS_MS[d.getDay()] + ', ' + d.getDate() + ' ' + MONTHS_MS[d.getMonth()] + ' ' + d.getFullYear();
+}
+// "291&amp;#176; 7&amp;#8242; 23&amp;#8243;" -&gt; "291° 7′ 23″"
+function decodeEntities(s) {
+  return String(s || '').replace(/&amp;#(\d+);/g, function (m, c) { return String.fromCharCode(parseInt(c, 10)); });
+}
+
+// ---- WiFi senyap -------------------------------------------------------------
+// WiFi names in the global EsSenyapWifi, comma-separated.
+function quietList() {
+  return g('EsSenyapWifi').split(',')
+    .map(function (s) { return s.trim(); })
+    .filter(function (s) { return s; });
+}
+
+// The WiFi names the phone can see, from Tasker's WIFII: the connected network
+// when there is one, otherwise the networks from the latest scan (nearby, not
+// connected). A connected name is on its own line in quotes. A scan (checked
+// on the user's phone, 2026-12-08) lists each access point as
+//   PCN_WIFI_STAFF          &lt;- name, no quotes
+//   Mac: 2c:e3:8e:2e:bb:27
+//   Cap: [...]
+//   Sig: 6                  &lt;- signal strength, higher is stronger
+// so a name is a quoted line, or any line just above a "Mac:" line. One name
+// often has several access points; each name is listed once, strongest first.
+// "&lt;unknown ssid&gt;" (Android hiding the name: no location permission) is
+// skipped, and | and , are removed because they separate list items.
+function wifiNames() {
+  var lines = g('WIFII').split('\n'), best = {}, order = [];
+  for (var i = 0; i &lt; lines.length; i++) {
+    var t = lines[i].trim();
+    var quoted = t.length &gt; 2 &amp;&amp; t.charAt(0) === '"' &amp;&amp; t.charAt(t.length - 1) === '"';
+    var aboveMac = i + 1 &lt; lines.length &amp;&amp; /^Mac:/i.test(lines[i + 1].trim());
+    if (!quoted &amp;&amp; !aboveMac) continue;
+    if (quoted) t = t.slice(1, -1);
+    t = t.replace(/[|,]/g, '').trim();
+    if (!t || /^Mac:/i.test(t) || /unknown ssid/i.test(t)) continue;
+    var sig = -1;
+    for (var j = i + 1; j &lt; lines.length &amp;&amp; j &lt; i + 6 &amp;&amp; lines[j].trim(); j++) {
+      var m = /^Sig:\s*(-?\d+)/i.exec(lines[j].trim());
+      if (m) { sig = parseInt(m[1], 10); break; }
+    }
+    if (!(t in best)) { best[t] = sig; order.push(t); } else if (sig &gt; best[t]) best[t] = sig;
+  }
+  // Strongest first; Array.sort may not be stable, so ties keep WIFII order.
+  return order.map(function (n, k) { return { n: n, k: k }; })
+    .sort(function (a, b) { return (best[b.n] - best[a.n]) || (a.k - b.k); })
+    .map(function (e) { return e.n; });
+}
+
+// The first name in EsSenyapWifi that is connected or nearby, or ''.
+// Names must match exactly ("Pejabat" does not match "Pejabat_Tetamu").
+function quietWifiNear() {
+  var seen = wifiNames(), list = quietList();
+  for (var i = 0; i &lt; list.length; i++) {
+    if (seen.indexOf(list[i]) &gt;= 0) return list[i];
+  }
+  return '';
+}
+
+// ---- Result dialog (Kemas Kini, Muat Semula) --------------------------------
+// The task shows res_items as a list under the title res_title; any choice or
+// the button goes back (to the Tetapan menu, or closes from a notification).
+function showResult(title, lines) {
+  putLocal('res_title', title);
+  putLocal('res_items', lines.map(function (t) { return String(t).replace(/[|]/g, '/'); }).join('|'));
+}
+
+// ---- Settings shared by the main task and the Tetapan menu ----------------
+var REMIND_DEFAULT = 10;   // the global EsPeringatan when it isn't a number
+var REMIND_MIN = 5, REMIND_MAX = 60;
+
+// Minutes of warning before each prayer (the global EsPeringatan), or 0 for none.
+function remindMinutes() {
+  var v = g('EsPeringatan').toLowerCase();
+  if (v === 'off' || v === '0') return 0;
+  var n = parseInt(v, 10);
+  if (!(n &gt; 0)) n = REMIND_DEFAULT;
+  return Math.max(REMIND_MIN, Math.min(REMIND_MAX, n));
+}
+
+// ===== zones.js =====
+// ---------------------------------------------------------------------------
+// eSolat - the JAKIM zone list. This is the ONLY place zones are defined: the
+// zone picker and the main script both use it.
+// Codes were checked against the e-Solat API (period=year) in December 2026.
+// ---------------------------------------------------------------------------
+
+var STATES = [
+  ['JHR', 'Johor'],
+  ['KDH', 'Kedah'],
+  ['KTN', 'Kelantan'],
+  ['MLK', 'Melaka'],
+  ['NGS', 'Negeri Sembilan'],
+  ['PHG', 'Pahang'],
+  ['PLS', 'Perlis'],
+  ['PNG', 'Pulau Pinang'],
+  ['PRK', 'Perak'],
+  ['SBH', 'Sabah'],
+  ['SGR', 'Selangor'],
+  ['SWK', 'Sarawak'],
+  ['TRG', 'Terengganu'],
+  ['WLY', 'Wilayah Persekutuan']
+];
+
+var ZONES = {
+  JHR01: 'Pulau Aur dan Pulau Pemanggil',
+  JHR02: 'Johor Bahru, Kota Tinggi, Mersing, Kulai',
+  JHR03: 'Kluang, Pontian',
+  JHR04: 'Batu Pahat, Muar, Segamat, Gemas Johor, Tangkak',
+  KDH01: 'Kota Setar, Kubang Pasu, Pokok Sena (Daerah Kecil)',
+  KDH02: 'Kuala Muda, Yan, Pendang',
+  KDH03: 'Padang Terap, Sik',
+  KDH04: 'Baling',
+  KDH05: 'Bandar Baharu, Kulim',
+  KDH06: 'Langkawi',
+  KDH07: 'Puncak Gunung Jerai',
+  KTN01: 'Bachok, Kota Bharu, Machang, Pasir Mas, Pasir Puteh, Tanah Merah, Tumpat, Kuala Krai, Mukim Chiku',
+  KTN02: 'Gua Musang (Daerah Galas Dan Bertam), Jeli, Jajahan Kecil Lojing',
+  MLK01: 'Seluruh Negeri Melaka',
+  NGS01: 'Tampin, Jempol',
+  NGS02: 'Jelebu, Kuala Pilah, Rembau',
+  NGS03: 'Port Dickson, Seremban',
+  PHG01: 'Pulau Tioman',
+  PHG02: 'Kuantan, Pekan, Muadzam Shah',
+  PHG03: 'Jerantut, Temerloh, Maran, Bera, Chenor, Jengka',
+  PHG04: 'Bentong, Lipis, Raub',
+  PHG05: 'Genting Sempah, Janda Baik, Bukit Tinggi',
+  PHG06: 'Cameron Highlands, Genting Highlands, Bukit Fraser',
+  PHG07: 'Zon Khas Daerah Rompin (Mukim Rompin, Mukim Endau, Mukim Pontian)',
+  PLS01: 'Kangar, Padang Besar, Arau',
+  PNG01: 'Seluruh Negeri Pulau Pinang',
+  PRK01: 'Tapah, Slim River, Tanjung Malim',
+  PRK02: 'Kuala Kangsar, Sg. Siput, Ipoh, Batu Gajah, Kampar',
+  PRK03: 'Lenggong, Pengkalan Hulu, Grik',
+  PRK04: 'Temengor, Belum',
+  PRK05: 'Kg Gajah, Teluk Intan, Bagan Datuk, Seri Iskandar, Beruas, Parit, Lumut, Sitiawan, Pulau Pangkor',
+  PRK06: 'Selama, Taiping, Bagan Serai, Parit Buntar',
+  PRK07: 'Bukit Larut',
+  SBH01: 'Bahagian Sandakan (Timur), Bukit Garam, Semawang, Temanggong, Tambisan, Bandar Sandakan, Sukau',
+  SBH02: 'Beluran, Telupid, Pinangah, Terusan, Kuamut, Bahagian Sandakan (Barat)',
+  SBH03: 'Lahad Datu, Silabukan, Kunak, Sahabat, Semporna, Tungku, Bahagian Tawau (Timur)',
+  SBH04: 'Bandar Tawau, Balong, Merotai, Kalabakan, Bahagian Tawau (Barat)',
+  SBH05: 'Kudat, Kota Marudu, Pitas, Pulau Banggi, Bahagian Kudat',
+  SBH06: 'Gunung Kinabalu',
+  SBH07: 'Kota Kinabalu, Ranau, Kota Belud, Tuaran, Penampang, Papar, Putatan, Bahagian Pantai Barat',
+  SBH08: 'Pensiangan, Keningau, Tambunan, Nabawan, Bahagian Pendalaman (Atas)',
+  SBH09: 'Beaufort, Kuala Penyu, Sipitang, Tenom, Long Pasia, Membakut, Weston, Bahagian Pendalaman (Bawah)',
+  SGR01: 'Gombak, Petaling, Sepang, Hulu Langat, Hulu Selangor, Shah Alam',
+  SGR02: 'Kuala Selangor, Sabak Bernam',
+  SGR03: 'Klang, Kuala Langat',
+  SWK01: 'Limbang, Lawas, Sundar, Trusan',
+  SWK02: 'Miri, Niah, Bekenu, Sibuti, Marudi',
+  SWK03: 'Pandan, Belaga, Suai, Tatau, Sebauh, Bintulu',
+  SWK04: 'Sibu, Mukah, Dalat, Song, Igan, Oya, Balingian, Kanowit, Kapit',
+  SWK05: 'Sarikei, Matu, Julau, Rajang, Daro, Bintangor, Belawai',
+  SWK06: 'Lubok Antu, Sri Aman, Roban, Debak, Kabong, Lingga, Engkelili, Betong, Spaoh, Pusa, Saratok',
+  SWK07: 'Serian, Simunjan, Samarahan, Sebuyau, Meludam',
+  SWK08: 'Kuching, Bau, Lundu, Sematan',
+  SWK09: 'Zon Khas (Kampung Patarikan)',
+  TRG01: 'Kuala Terengganu, Marang, Kuala Nerus',
+  TRG02: 'Besut, Setiu',
+  TRG03: 'Hulu Terengganu',
+  TRG04: 'Dungun, Kemaman',
+  WLY01: 'Kuala Lumpur, Putrajaya',
+  WLY02: 'Labuan'
+};
+
+// ===== refresh.js =====
+// ---------------------------------------------------------------------------
+// eSolat Muat Semula - after the task has downloaded this year's data again:
+// save it if it is a valid full year for the zone, and say what happened in
+// the result dialog (res_title, res_items). The main task runs afterwards to
+// redraw the notification from the saved file.
+// ---------------------------------------------------------------------------
+
+function refreshResult() {
+  var zone = g('EsZone');
+  var year = esNow().getFullYear();
+  var where = 'Zon ' + zone + (ZONES[zone] ? ' - ' + ZONES[zone] : '');
+  var raw = readJson(ES_TMP);
+  if (zone &amp;&amp; indexYear(raw, zone, year)) {
+    writeFile(dataPath(zone, year), JSON.stringify(raw), false);
+    setGlobal('EsForce', '');
+    return showResult('Muat Semula berjaya', ['Data waktu solat ' + year + ' dimuat turun semula', where]);
+  }
+  if (zone &amp;&amp; indexYear(readJson(dataPath(zone, year)), zone, year)) {
+    return showResult('Muat Semula gagal', ['Semak sambungan internet', 'Data sedia ada masih digunakan', where]);
+  }
+  showResult('Muat Semula gagal', ['Data waktu solat ' + year + ' tidak dapat dimuat turun',
+    'Semak sambungan internet', where]);
+}
+
+refreshResult();
+})();
+</Str><Str sr="arg1" ve="3"/><Int sr="arg2" val="1"/><Int sr="arg3" val="45"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%set_kind</lhs><op>2</op><rhs>refresh</rhs></Condition></ConditionList></Action><Action sr="act34" ve="7"><code>130</code><Str sr="arg0" ve="3">eSolat</Str><Int sr="arg1"><var>%priority</var></Int><Int sr="arg10" val="1"/><Str sr="arg2" ve="3"/><Str sr="arg3" ve="3"/><Str sr="arg4" ve="3"/><Int sr="arg5" val="0"/><Int sr="arg6" val="0"/><Str sr="arg7" ve="3"/><Int sr="arg8" val="0"/><Int sr="arg9" val="0"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%set_kind</lhs><op>2</op><rhs>refresh</rhs></Condition></ConditionList></Action><Action sr="act35" ve="7"><code>354</code><Str sr="arg0" ve="3">%resitems</Str><Str sr="arg1" ve="3">%res_items</Str><Str sr="arg2" ve="3">|</Str><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%res_title</lhs><op>12</op><rhs></rhs></Condition></ConditionList></Action><Action sr="act36" ve="7"><code>549</code><Str sr="arg0" ve="3">%ld_selected</Str><Int sr="arg1" val="0"/><Int sr="arg2" val="0"/><Int sr="arg3" val="0"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%res_title</lhs><op>12</op><rhs></rhs></Condition></ConditionList></Action><Action sr="act37" ve="7"><code>549</code><Str sr="arg0" ve="3">%ld_button</Str><Int sr="arg1" val="0"/><Int sr="arg2" val="0"/><Int sr="arg3" val="0"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%res_title</lhs><op>12</op><rhs></rhs></Condition></ConditionList></Action><Action sr="act38" ve="7"><code>378</code><label>Dialog keputusan</label><se>false</se><Bundle sr="arg0"><Vals sr="val"/></Bundle><Int sr="arg1" val="0"/><Int sr="arg10" val="0"/><Int sr="arg11" val="0"/><Int sr="arg12" val="0"/><Str sr="arg13" ve="3"/><Str sr="arg2" ve="3">%res_title</Str><Str sr="arg3" ve="3">%resitems</Str><Str sr="arg4" ve="3"/><Str sr="arg5" ve="3"/><Str sr="arg6" ve="3">Kembali</Str><Str sr="arg7" ve="3"/><Str sr="arg8" ve="3"/><Int sr="arg9" val="60"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%res_title</lhs><op>12</op><rhs></rhs></Condition></ConditionList></Action><Action sr="act39" ve="7"><code>548</code><Str sr="arg0" ve="3">%set_msg</Str><Int sr="arg1" val="1"/><Str sr="arg10" ve="3"/><Int sr="arg11" val="1"/><Int sr="arg12" val="0"/><Str sr="arg13" ve="3"/><Int sr="arg14" val="0"/><Str sr="arg15" ve="3"/><Int sr="arg2" val="0"/><Str sr="arg3" ve="3">eSolat</Str><Str sr="arg4" ve="3"/><Str sr="arg5" ve="3"/><Str sr="arg6" ve="3"/><Str sr="arg7" ve="3"/><Str sr="arg8" ve="3"/><Int sr="arg9" val="1"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%set_show</lhs><op>2</op><rhs>1</rhs></Condition></ConditionList></Action><Action sr="act40" ve="7"><code>130</code><Str sr="arg0" ve="3">eSolat</Str><Int sr="arg1"><var>%priority</var></Int><Int sr="arg10" val="1"/><Str sr="arg2" ve="3"/><Str sr="arg3" ve="3"/><Str sr="arg4" ve="3"/><Int sr="arg5" val="0"/><Int sr="arg6" val="0"/><Str sr="arg7" ve="3"/><Int sr="arg8" val="0"/><Int sr="arg9" val="0"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%set_refresh</lhs><op>2</op><rhs>1</rhs></Condition></ConditionList></Action><Action sr="act41" ve="7"><code>137</code><Int sr="arg0" val="0"/><Str sr="arg1" ve="3"/><ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%set_close</lhs><op>2</op><rhs>1</rhs></Condition></ConditionList></Action><Action sr="act42" ve="7"><code>135</code><label>Menu semula</label><Int sr="arg0" val="0"/><Int sr="arg1" val="1"/><Str sr="arg2" ve="3"/></Action></Task>
+<Task sr="task920"><cdate>1796706929290</cdate><edate>1796706929290</edate><id>920</id><nme>eSolat Amaran</nme><pri>100</pri><Action sr="act0" ve="7"><code>166160670</code><label>Notifikasi amaran</label><se>false</se><Bundle sr="arg0"><Vals sr="val"><ActionIconString1>&lt;null&gt;</ActionIconString1><ActionIconString1-type>java.lang.String</ActionIconString1-type><ActionIconString2>&lt;null&gt;</ActionIconString2><ActionIconString2-type>java.lang.String</ActionIconString2-type><ActionIconString3>&lt;null&gt;</ActionIconString3><ActionIconString3-type>java.lang.String</ActionIconString3-type><ActionIconString4>&lt;null&gt;</ActionIconString4><ActionIconString4-type>java.lang.String</ActionIconString4-type><ActionIconString5>&lt;null&gt;</ActionIconString5><ActionIconString5-type>java.lang.String</ActionIconString5-type><AppendTexts>false</AppendTexts><AppendTexts-type>java.lang.Boolean</AppendTexts-type><BackgroundColor>&lt;null&gt;</BackgroundColor><BackgroundColor-type>java.lang.String</BackgroundColor-type><BadgeType>&lt;null&gt;</BadgeType><BadgeType-type>java.lang.String</BadgeType-type><Button1UnlockScreen>false</Button1UnlockScreen><Button1UnlockScreen-type>java.lang.Boolean</Button1UnlockScreen-type><Button2UnlockScreen>false</Button2UnlockScreen><Button2UnlockScreen-type>java.lang.Boolean</Button2UnlockScreen-type><Button3UnlockScreen>false</Button3UnlockScreen><Button3UnlockScreen-type>java.lang.Boolean</Button3UnlockScreen-type><Button4UnlockScreen>false</Button4UnlockScreen><Button4UnlockScreen-type>java.lang.Boolean</Button4UnlockScreen-type><Button5UnlockScreen>false</Button5UnlockScreen><Button5UnlockScreen-type>java.lang.Boolean</Button5UnlockScreen-type><ChronometerCountDown>false</ChronometerCountDown><ChronometerCountDown-type>java.lang.Boolean</ChronometerCountDown-type><Colorize>false</Colorize><Colorize-type>java.lang.Boolean</Colorize-type><DismissOnTouchVariable>&lt;null&gt;</DismissOnTouchVariable><DismissOnTouchVariable-type>java.lang.String</DismissOnTouchVariable-type><ExtraInfo>&lt;null&gt;</ExtraInfo><ExtraInfo-type>java.lang.String</ExtraInfo-type><GroupAlertBehaviour>&lt;null&gt;</GroupAlertBehaviour><GroupAlertBehaviour-type>java.lang.String</GroupAlertBehaviour-type><GroupKey>eSolat_amaran</GroupKey><GroupKey-type>java.lang.String</GroupKey-type><IconExpanded>&lt;null&gt;</IconExpanded><IconExpanded-type>java.lang.String</IconExpanded-type><IsGroupSummary>false</IsGroupSummary><IsGroupSummary-type>java.lang.Boolean</IsGroupSummary-type><IsGroupVariable>&lt;null&gt;</IsGroupVariable><IsGroupVariable-type>java.lang.String</IsGroupVariable-type><MediaAlbum>&lt;null&gt;</MediaAlbum><MediaAlbum-type>java.lang.String</MediaAlbum-type><MediaArtist>&lt;null&gt;</MediaArtist><MediaArtist-type>java.lang.String</MediaArtist-type><MediaDuration>&lt;null&gt;</MediaDuration><MediaDuration-type>java.lang.String</MediaDuration-type><MediaIcon>&lt;null&gt;</MediaIcon><MediaIcon-type>java.lang.String</MediaIcon-type><MediaLayout>false</MediaLayout><MediaLayout-type>java.lang.Boolean</MediaLayout-type><MediaNextCommand>&lt;null&gt;</MediaNextCommand><MediaNextCommand-type>java.lang.String</MediaNextCommand-type><MediaPauseCommand>&lt;null&gt;</MediaPauseCommand><MediaPauseCommand-type>java.lang.String</MediaPauseCommand-type><MediaPlayCommand>&lt;null&gt;</MediaPlayCommand><MediaPlayCommand-type>java.lang.String</MediaPlayCommand-type><MediaPlaybackState>&lt;null&gt;</MediaPlaybackState><MediaPlaybackState-type>java.lang.String</MediaPlaybackState-type><MediaPosition>&lt;null&gt;</MediaPosition><MediaPosition-type>java.lang.String</MediaPosition-type><MediaPreviousCommand>&lt;null&gt;</MediaPreviousCommand><MediaPreviousCommand-type>java.lang.String</MediaPreviousCommand-type><MediaTrack>&lt;null&gt;</MediaTrack><MediaTrack-type>java.lang.String</MediaTrack-type><MessagingImages>&lt;null&gt;</MessagingImages><MessagingImages-type>java.lang.String</MessagingImages-type><MessagingOwnIcon>&lt;null&gt;</MessagingOwnIcon><MessagingOwnIcon-type>java.lang.String</MessagingOwnIcon-type><MessagingOwnName>&lt;null&gt;</MessagingOwnName><MessagingOwnName-type>java.lang.String</MessagingOwnName-type><MessagingPersonBot>&lt;null&gt;</MessagingPersonBot><MessagingPersonBot-type>java.lang.String</MessagingPersonBot-type><MessagingPersonIcons>&lt;null&gt;</MessagingPersonIcons><MessagingPersonIcons-type>java.lang.String</MessagingPersonIcons-type><MessagingPersonImportant>&lt;null&gt;</MessagingPersonImportant><MessagingPersonImportant-type>java.lang.String</MessagingPersonImportant-type><MessagingPersonNames>&lt;null&gt;</MessagingPersonNames><MessagingPersonNames-type>java.lang.String</MessagingPersonNames-type><MessagingPersonUri>&lt;null&gt;</MessagingPersonUri><MessagingPersonUri-type>java.lang.String</MessagingPersonUri-type><MessagingSeparator>&lt;null&gt;</MessagingSeparator><MessagingSeparator-type>java.lang.String</MessagingSeparator-type><MessagingTexts>&lt;null&gt;</MessagingTexts><MessagingTexts-type>java.lang.String</MessagingTexts-type><NotificationChannelBypassDnd>false</NotificationChannelBypassDnd><NotificationChannelBypassDnd-type>java.lang.Boolean</NotificationChannelBypassDnd-type><NotificationChannelDescription>&lt;null&gt;</NotificationChannelDescription><NotificationChannelDescription-type>java.lang.String</NotificationChannelDescription-type><NotificationChannelId>AzanNotification</NotificationChannelId><NotificationChannelId-type>java.lang.String</NotificationChannelId-type><NotificationChannelImportance>&lt;null&gt;</NotificationChannelImportance><NotificationChannelImportance-type>java.lang.String</NotificationChannelImportance-type><NotificationChannelName>&lt;null&gt;</NotificationChannelName><NotificationChannelName-type>java.lang.String</NotificationChannelName-type><NotificationChannelShowBadge>false</NotificationChannelShowBadge><NotificationChannelShowBadge-type>java.lang.Boolean</NotificationChannelShowBadge-type><PersistentVariable>&lt;null&gt;</PersistentVariable><PersistentVariable-type>java.lang.String</PersistentVariable-type><PhoneOnly>false</PhoneOnly><PhoneOnly-type>java.lang.Boolean</PhoneOnly-type><PriorityVariable>&lt;null&gt;</PriorityVariable><PriorityVariable-type>java.lang.String</PriorityVariable-type><PublicVersion>&lt;null&gt;</PublicVersion><PublicVersion-type>java.lang.String</PublicVersion-type><ReplyAction>&lt;null&gt;</ReplyAction><ReplyAction-type>java.lang.String</ReplyAction-type><ReplyChoices>&lt;null&gt;</ReplyChoices><ReplyChoices-type>java.lang.String</ReplyChoices-type><ReplyLabel>&lt;null&gt;</ReplyLabel><ReplyLabel-type>java.lang.String</ReplyLabel-type><ShareButtonsVariable>&lt;null&gt;</ShareButtonsVariable><ShareButtonsVariable-type>java.lang.String</ShareButtonsVariable-type><SkipPictureCache>false</SkipPictureCache><SkipPictureCache-type>java.lang.Boolean</SkipPictureCache-type><SoundPath>&lt;null&gt;</SoundPath><SoundPath-type>java.lang.String</SoundPath-type><StatusBarIconString>🌙</StatusBarIconString><StatusBarIconString-type>java.lang.String</StatusBarIconString-type><StatusBarTextSize>16</StatusBarTextSize><StatusBarTextSize-type>java.lang.String</StatusBarTextSize-type><TextExpanded>%EsWarnText</TextExpanded><TextExpanded-type>java.lang.String</TextExpanded-type><Time>&lt;null&gt;</Time><Time-type>java.lang.String</Time-type><TimeFormat>&lt;null&gt;</TimeFormat><TimeFormat-type>java.lang.String</TimeFormat-type><Timeout>&lt;null&gt;</Timeout><Timeout-type>java.lang.String</Timeout-type><TitleExpanded>%EsWarnTitle</TitleExpanded><TitleExpanded-type>java.lang.String</TitleExpanded-type><UpdateNotification>false</UpdateNotification><UpdateNotification-type>java.lang.Boolean</UpdateNotification-type><UseChronometer>false</UseChronometer><UseChronometer-type>java.lang.Boolean</UseChronometer-type><UseHTML>true</UseHTML><UseHTML-type>java.lang.Boolean</UseHTML-type><Visibility>&lt;null&gt;</Visibility><Visibility-type>java.lang.String</Visibility-type><com.twofortyfouram.locale.intent.extra.BLURB>Use HTML: true
 Title: %EsWarnTitle
 Text: %EsZoneName
 Id: eSolatAmaran</com.twofortyfouram.locale.intent.extra.BLURB><com.twofortyfouram.locale.intent.extra.BLURB-type>java.lang.String</com.twofortyfouram.locale.intent.extra.BLURB-type><config_action_1_icon>&lt;null&gt;</config_action_1_icon><config_action_1_icon-type>java.lang.String</config_action_1_icon-type><config_action_2_icon>&lt;null&gt;</config_action_2_icon><config_action_2_icon-type>java.lang.String</config_action_2_icon-type><config_action_3_icon>&lt;null&gt;</config_action_3_icon><config_action_3_icon-type>java.lang.String</config_action_3_icon-type><config_action_4_icon>&lt;null&gt;</config_action_4_icon><config_action_4_icon-type>java.lang.String</config_action_4_icon-type><config_action_5_icon>&lt;null&gt;</config_action_5_icon><config_action_5_icon-type>java.lang.String</config_action_5_icon-type><config_notification_action>&lt;null&gt;</config_notification_action><config_notification_action-type>java.lang.String</config_notification_action-type><config_notification_action_button1>&lt;null&gt;</config_notification_action_button1><config_notification_action_button1-type>java.lang.String</config_notification_action_button1-type><config_notification_action_button2>&lt;null&gt;</config_notification_action_button2><config_notification_action_button2-type>java.lang.String</config_notification_action_button2-type><config_notification_action_button3>&lt;null&gt;</config_notification_action_button3><config_notification_action_button3-type>java.lang.String</config_notification_action_button3-type><config_notification_action_button4>&lt;null&gt;</config_notification_action_button4><config_notification_action_button4-type>java.lang.String</config_notification_action_button4-type><config_notification_action_button5>&lt;null&gt;</config_notification_action_button5><config_notification_action_button5-type>java.lang.String</config_notification_action_button5-type><config_notification_action_label1>&lt;null&gt;</config_notification_action_label1><config_notification_action_label1-type>java.lang.String</config_notification_action_label1-type><config_notification_action_label2>&lt;null&gt;</config_notification_action_label2><config_notification_action_label2-type>java.lang.String</config_notification_action_label2-type><config_notification_action_label3>&lt;null&gt;</config_notification_action_label3><config_notification_action_label3-type>java.lang.String</config_notification_action_label3-type><config_notification_action_on_dismiss>&lt;null&gt;</config_notification_action_on_dismiss><config_notification_action_on_dismiss-type>java.lang.String</config_notification_action_on_dismiss-type><config_notification_action_share>false</config_notification_action_share><config_notification_action_share-type>java.lang.Boolean</config_notification_action_share-type><config_notification_command>&lt;null&gt;</config_notification_command><config_notification_command-type>java.lang.String</config_notification_command-type><config_notification_content_info>&lt;null&gt;</config_notification_content_info><config_notification_content_info-type>java.lang.String</config_notification_content_info-type><config_notification_dismiss_on_touch>false</config_notification_dismiss_on_touch><config_notification_dismiss_on_touch-type>java.lang.Boolean</config_notification_dismiss_on_touch-type><config_notification_icon>https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f54c.png</config_notification_icon><config_notification_icon-type>java.lang.String</config_notification_icon-type><config_notification_indeterminate_progress>false</config_notification_indeterminate_progress><config_notification_indeterminate_progress-type>java.lang.Boolean</config_notification_indeterminate_progress-type><config_notification_led_color>&lt;null&gt;</config_notification_led_color><config_notification_led_color-type>java.lang.String</config_notification_led_color-type><config_notification_led_off>&lt;null&gt;</config_notification_led_off><config_notification_led_off-type>java.lang.String</config_notification_led_off-type><config_notification_led_on>&lt;null&gt;</config_notification_led_on><config_notification_led_on-type>java.lang.String</config_notification_led_on-type><config_notification_max_progress>&lt;null&gt;</config_notification_max_progress><config_notification_max_progress-type>java.lang.String</config_notification_max_progress-type><config_notification_number>&lt;null&gt;</config_notification_number><config_notification_number-type>java.lang.String</config_notification_number-type><config_notification_persistent>false</config_notification_persistent><config_notification_persistent-type>java.lang.Boolean</config_notification_persistent-type><config_notification_picture>&lt;null&gt;</config_notification_picture><config_notification_picture-type>java.lang.String</config_notification_picture-type><config_notification_priority>&lt;null&gt;</config_notification_priority><config_notification_priority-type>java.lang.String</config_notification_priority-type><config_notification_progress>&lt;null&gt;</config_notification_progress><config_notification_progress-type>java.lang.String</config_notification_progress-type><config_notification_subtext>&lt;null&gt;</config_notification_subtext><config_notification_subtext-type>java.lang.String</config_notification_subtext-type><config_notification_text>%EsZoneName</config_notification_text><config_notification_text-type>java.lang.String</config_notification_text-type><config_notification_ticker>&lt;null&gt;</config_notification_ticker><config_notification_ticker-type>java.lang.String</config_notification_ticker-type><config_notification_title>%EsWarnTitle</config_notification_title><config_notification_title-type>java.lang.String</config_notification_title-type><config_notification_url>&lt;null&gt;</config_notification_url><config_notification_url-type>java.lang.String</config_notification_url-type><config_notification_vibration>&lt;null&gt;</config_notification_vibration><config_notification_vibration-type>java.lang.String</config_notification_vibration-type><net.dinglisch.android.tasker.RELEVANT_VARIABLES>&lt;StringArray sr=""&gt;&lt;_array_net.dinglisch.android.tasker.RELEVANT_VARIABLES0&gt;%err

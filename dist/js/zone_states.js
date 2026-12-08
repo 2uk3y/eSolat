@@ -1,5 +1,5 @@
 (function () {
-var ES_BUILD = '2026-12-08 13:01';
+var ES_BUILD = '2026-12-08 13:15';
 // ===== common.js =====
 // ---------------------------------------------------------------------------
 // eSolat - shared helpers. build.py prepends this file to every JavaScriptlet
@@ -182,6 +182,14 @@ function quietWifiNear() {
     if (seen.indexOf(list[i]) >= 0) return list[i];
   }
   return '';
+}
+
+// ---- Result dialog (Kemas Kini, Muat Semula) --------------------------------
+// The task shows res_items as a list under the title res_title; any choice or
+// the button goes back (to the Tetapan menu, or closes from a notification).
+function showResult(title, lines) {
+  putLocal('res_title', title);
+  putLocal('res_items', lines.map(function (t) { return String(t).replace(/[|]/g, '/'); }).join('|'));
 }
 
 // ---- Settings shared by the main task and the Tetapan menu ----------------

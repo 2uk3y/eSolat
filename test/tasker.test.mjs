@@ -281,16 +281,6 @@ test('run: 1 Jan, download failed -> error notification and retry in 30 min', ()
   assert.deepEqual(taskNames(s), ['eSolat Jadual']);
 });
 
-test('run: muat_msg says how a Muat Semula went', () => {
-  const ok = tasker({ now: '2026-12-07T09:00:00', globals: BASE, locals: { need_dl: '1' },
-    files: { ...HAVE_2026, 'eSolat/muat_turun.json': HAVE_2026['eSolat/SGR01_2026.json'] } }).run('run');
-  assert.equal(ok.locals.muat_msg, 'Data waktu solat 2026 bagi zon SGR01 telah dimuat turun semula.');
-  const kept = tasker({ now: '2026-12-07T09:00:00', globals: BASE, locals: { need_dl: '1' }, files: HAVE_2026 }).run('run');
-  assert.match(kept.locals.muat_msg, /^Muat turun gagal\. .*Data sedia ada masih digunakan\.$/);
-  const none = tasker({ now: '2027-01-01T00:01:00', globals: BASE, locals: { need_dl: '1' }, files: HAVE_2026 }).run('run');
-  assert.match(none.locals.muat_msg, /tidak dapat dimuat turun/);
-});
-
 test('build: Tetapan goes on to the next list when set_more is 1', () => {
   const xml = fs.readFileSync(path.join(ROOT, 'dist/eSolat.prj.xml'), 'utf8');
   const i = xml.indexOf('<nme>eSolat Tetapan</nme><pri>');
@@ -302,16 +292,19 @@ test('build: Tetapan goes on to the next list when set_more is 1', () => {
   assert.ok(!xml.includes('tetapan</Str>'), 'the zone picker is not used by Tetapan');
 });
 
-test('build: zone picker Batal goes back to states; Muat Semula and Kemas Kini use popups', () => {
+test('build: zone picker Batal goes back to states; results in a list dialog, no popups', () => {
   const xml = fs.readFileSync(path.join(ROOT, 'dist/eSolat.prj.xml'), 'utf8');
   const task = (name) => { const i = xml.indexOf(`<nme>${name}</nme><pri>`); return xml.slice(i, xml.indexOf('</Task>', i)); };
-  const zone = task('eSolat Pilih Zon');
-  assert.match(zone, /<label>Kembali ke negeri<\/label><Int sr="arg0" val="0"\/><Int sr="arg1" val="1"\/>/);
-  assert.match(task('eSolat Muat Semula'), /<Str sr="arg2" ve="3">muat<\/Str>/);
-  assert.match(task('eSolat'), /<code>550<\/code><label>Keputusan Muat Semula<\/label><Str sr="arg0" ve="3">eSolat<\/Str><Str sr="arg1" ve="3">%muat_msg<\/Str>/);
-  const upd = task('eSolat Kemas Kini');
-  assert.match(upd, /<code>550<\/code><label>Keputusan Kemas Kini<\/label><Str sr="arg0" ve="3">eSolat<\/Str><Str sr="arg1" ve="3">%update_msg<\/Str>/);
-  assert.doesNotMatch(upd, /<code>548<\/code>/, 'no toast');
+  assert.match(task('eSolat Pilih Zon'), /<label>Kembali ke negeri<\/label><Int sr="arg0" val="0"\/><Int sr="arg1" val="1"\/>/);
+  assert.doesNotMatch(xml, /<code>550<\/code>/, 'no Popup actions');
+  assert.ok(!xml.includes('<nme>eSolat Kemas Kini</nme>'), 'Kemas Kini runs inside Tetapan');
+  const tetapan = task('eSolat Tetapan');
+  assert.match(tetapan, /<label>Dialog keputusan<\/label>.*<Str sr="arg2" ve="3">%res_title<\/Str><Str sr="arg3" ve="3">%resitems<\/Str>.*<Str sr="arg6" ve="3">Kembali<\/Str>/s);
+  assert.match(tetapan, /<lhs>%set_kind<\/lhs><op>2<\/op><rhs>update<\/rhs>/);
+  assert.match(tetapan, /<lhs>%set_kind<\/lhs><op>2<\/op><rhs>refresh<\/rhs>/);
+  const refresh = task('eSolat Muat Semula');
+  assert.match(refresh, /<label>Simpan data baru<\/label>/);
+  assert.match(refresh, /<label>Dialog keputusan<\/label>.*<Str sr="arg6" ve="3">Tutup<\/Str>/s);
 });
 
 test('run: valid download is saved under zone_year and used', () => {
@@ -517,27 +510,29 @@ const PRJ = (build) => `<TaskerData sr="" dvi="1" tv="6.7.9"><Task>(function () 
 test('update: newer build is saved and the user is told to import it', () => {
   const s = tasker({ now: '2026-12-07T08:00:00', globals: { EsVersion: '2026-12-07 10:00' },
     files: { 'Download/eSolat.prj.xml': PRJ('2026-12-08 09:30') } }).run('update');
-  assert.equal(s.locals.update_msg, 'eSolat versi 2026-12-08 09:30 (kini 2026-12-07 10:00) disimpan di ' +
-    'Download/eSolat.prj.xml. Import dalam Tasker untuk kemas kini.');
+  assert.equal(s.locals.res_title, 'Versi baru dimuat turun');
+  assert.deepEqual(s.locals.res_items.split('|'), ['Versi baru: 2026-12-08 09:30', 'Versi kini: 2026-12-07 10:00',
+    'Disimpan di Download/eSolat.prj.xml', 'Import fail itu dalam Tasker untuk kemas kini']);
 });
 
 test('update: same build -> already up to date', () => {
   const s = tasker({ now: '2026-12-07T08:00:00', globals: { EsVersion: '2026-12-07 10:00' },
     files: { 'Download/eSolat.prj.xml': PRJ('2026-12-07 10:00') } }).run('update');
-  assert.equal(s.locals.update_msg, 'eSolat sudah versi terkini (2026-12-07 10:00).');
+  assert.equal(s.locals.res_title, 'Sudah versi terkini');
+  assert.equal(s.locals.res_items, 'Versi 2026-12-07 10:00');
 });
 
 test('update: missing or bad download -> error', () => {
   for (const files of [{}, { 'Download/eSolat.prj.xml': '404: Not Found' }]) {
     const s = tasker({ now: '2026-12-07T08:00:00', files }).run('update');
-    assert.match(s.locals.update_msg, /gagal/);
+    assert.equal(s.locals.res_title, 'Kemas Kini gagal');
   }
 });
 
 test('update: the real built project file carries its build stamp', () => {
   const xml = fs.readFileSync(path.join(ROOT, 'dist/eSolat.prj.xml'), 'utf8');
   const s = tasker({ now: '2026-12-07T08:00:00', files: { 'Download/eSolat.prj.xml': xml } }).run('update');
-  assert.match(s.locals.update_msg, /^eSolat versi \d{4}-\d\d-\d\d \d\d:\d\d disimpan/);
+  assert.match(s.locals.res_items, /^Versi baru: \d{4}-\d\d-\d\d \d\d:\d\d\|/);
 });
 
 // ------------------------------------------------- marker, countdown, warning
@@ -763,13 +758,29 @@ test('settings: Zon ticks the current zone and the state list sets set_more', ()
   assert.equal(same.s.locals.set_refresh, '0', 'same zone: nothing to reload');
 });
 
-test('settings: Muat Semula and Kemas Kini run their tasks and close the menu', () => {
-  for (const [pick, task] of [['Muat Semula', 'eSolat Muat Semula'], ['Kemas Kini', 'eSolat Kemas Kini']]) {
+test('settings: Muat Semula and Kemas Kini run inside Tetapan and come back to the menu', () => {
+  for (const [pick, kind] of [['Muat Semula', 'refresh'], ['Kemas Kini', 'update']]) {
     const { s, sub } = settings({}, [pick]);
     assert.equal(sub, null, pick);
-    assert.deepEqual(taskNames(s), [task], pick);
-    assert.equal(s.locals.set_close, '1', pick);
+    assert.deepEqual(s.tasks, [], pick);
+    assert.equal(s.locals.set_kind, kind, pick);
+    assert.equal(s.locals.set_close, '0', pick);
   }
+});
+
+test('refresh: saves a valid download and reports it; a failed one keeps the saved data', () => {
+  const ok = tasker({ now: '2026-12-07T09:00:00', globals: { ...BASE, EsForce: '1' },
+    files: { 'eSolat/muat_turun.json': FIXTURE } }).run('refresh');
+  assert.equal(ok.locals.res_title, 'Muat Semula berjaya');
+  assert.equal(ok.locals.res_items.split('|')[1],
+    'Zon SGR01 - Gombak, Petaling, Sepang, Hulu Langat, Hulu Selangor, Shah Alam');
+  assert.equal(ok.files['eSolat/SGR01_2026.json'] !== undefined, true, 'saved');
+  assert.ok(!ok.globals.EsForce);
+  const kept = tasker({ now: '2026-12-07T09:00:00', globals: BASE, files: HAVE_2026 }).run('refresh');
+  assert.equal(kept.locals.res_title, 'Muat Semula gagal');
+  assert.match(kept.locals.res_items, /Data sedia ada masih digunakan/);
+  const none = tasker({ now: '2027-01-01T09:00:00', globals: BASE, files: HAVE_2026 }).run('refresh');
+  assert.match(none.locals.res_items, /^Data waktu solat 2027 tidak dapat dimuat turun\|/);
 });
 
 test('run: EsRalat is 1 after a failed load and cleared once the timetable is back', () => {

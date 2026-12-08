@@ -16,6 +16,7 @@ src/js/housekeep.js  main task, step 3: save next year's data, delete old files
 src/js/zone_*.js     zone picker steps
 src/js/settings*.js  Tetapan menu (Tetapan button, or tap the timetable notification)
 src/js/update.js     Kemas Kini: check the downloaded project file
+src/js/refresh.js    Muat Semula: save the fresh download, report the result
 audio/*.mp3          azan audio (the phone downloads it from GitHub)
 src/an_templates.json AutoNotification plugin settings (from the original project)
 build.py             generates dist/eSolat.prj.xml with all JS embedded
@@ -116,7 +117,8 @@ set azan Hidup or Mati, pick the reminder minutes, add a WiFi the phone can see
 Zon is two short lists, state then zone, with the current one ticked. After
 each change (or Batal) the menu comes back with the new value. **Muat Semula** re-downloads this year's data, and
 **Kemas Kini** fetches the latest project (the menu shows the installed
-build); both show their result in a popup. It edits these Tasker
+build); both run inside the menu and show their result in a list, with
+**Kembali** back to the menu. It edits these Tasker
 global variables, which can still be set by hand:
 
 | Variable | Meaning |

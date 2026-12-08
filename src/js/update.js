@@ -1,25 +1,30 @@
 // ---------------------------------------------------------------------------
 // eSolat Kemas Kini - after the task has downloaded the latest project file
-// from GitHub, check it and say what to do next (in the local update_msg).
-// Tasker can't replace its own running project, so the user imports it.
+// from GitHub, check it and say what to do next in the result dialog
+// (res_title, res_items). Tasker can't replace its own running project, so
+// the user imports it.
 // ---------------------------------------------------------------------------
 
 var UPDATE_FILE = 'Download/eSolat.prj.xml';
 
-function updateMessage() {
+function updateResult() {
   var text = '';
   try { text = readFile(UPDATE_FILE) || ''; } catch (e) { text = ''; }
   var m = /ES_BUILD = '([^']+)'/.exec(text);
+  var current = g('EsVersion');
   if (text.indexOf('<TaskerData') < 0 || !m) {
-    return 'Kemas kini gagal dimuat turun. Semak sambungan internet.';
+    return showResult('Kemas Kini gagal', ['Fail projek tidak dapat dimuat turun', 'Semak sambungan internet']);
   }
   var latest = m[1];
-  var current = g('EsVersion');
   if (latest === current) {
-    return 'eSolat sudah versi terkini (' + latest + ').';
+    return showResult('Sudah versi terkini', ['Versi ' + latest]);
   }
-  return 'eSolat versi ' + latest + (current ? ' (kini ' + current + ')' : '') +
-    ' disimpan di ' + UPDATE_FILE + '. Import dalam Tasker untuk kemas kini.';
+  showResult('Versi baru dimuat turun', [
+    'Versi baru: ' + latest,
+    'Versi kini: ' + (current || 'tidak diketahui'),
+    'Disimpan di ' + UPDATE_FILE,
+    'Import fail itu dalam Tasker untuk kemas kini'
+  ]);
 }
 
-putLocal('update_msg', updateMessage());
+updateResult();

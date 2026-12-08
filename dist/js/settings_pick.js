@@ -1,5 +1,5 @@
 (function () {
-var ES_BUILD = '2026-12-08 13:01';
+var ES_BUILD = '2026-12-08 13:15';
 // ===== common.js =====
 // ---------------------------------------------------------------------------
 // eSolat - shared helpers. build.py prepends this file to every JavaScriptlet
@@ -184,6 +184,14 @@ function quietWifiNear() {
   return '';
 }
 
+// ---- Result dialog (Kemas Kini, Muat Semula) --------------------------------
+// The task shows res_items as a list under the title res_title; any choice or
+// the button goes back (to the Tetapan menu, or closes from a notification).
+function showResult(title, lines) {
+  putLocal('res_title', title);
+  putLocal('res_items', lines.map(function (t) { return String(t).replace(/[|]/g, '/'); }).join('|'));
+}
+
 // ---- Settings shared by the main task and the Tetapan menu ----------------
 var REMIND_DEFAULT = 10;   // the global EsPeringatan when it isn't a number
 var REMIND_MIN = 5, REMIND_MAX = 60;
@@ -289,8 +297,9 @@ var ZONES = {
 // eSolat Tetapan (settings menu), shared by its three steps. Opened by tapping
 // the timetable notification. After each change the task goes back to the
 // main menu, which shows the new value; it ends on Tutup (or the dialog's
-// timeout), or when Muat Semula or Kemas Kini runs its own task (which shows
-// its result in a popup). Zon is two lists in a row: state, then zone.
+// timeout). Zon is two lists in a row: state, then zone. Muat Semula and
+// Kemas Kini (set_kind refresh / update) run in this task and show their
+// result in a list dialog (res_title, res_items) before the menu comes back.
 // It edits the same globals people used to set by hand in Tasker: EsAzan,
 // EsPeringatan and EsSenyapWifi.
 //
@@ -375,11 +384,11 @@ if (sel.indexOf(MENU_AZAN) === 0) {
 } else if (sel.indexOf(MENU_ZONE) === 0) {
   sub('state', 'Pilih negeri', stateItems());
 } else if (sel.indexOf(MENU_REFRESH) === 0) {
-  finish('', false, true);                    // the main task shows the result in a popup
-  performTask('eSolat Muat Semula', 50);
+  finish('', false);
+  putLocal('set_kind', 'refresh');            // the task downloads, then shows the result
 } else if (sel.indexOf(MENU_UPDATE) === 0) {
-  finish('', false, true);                    // Kemas Kini shows the result in a popup
-  performTask('eSolat Kemas Kini', 50);
+  finish('', false);
+  putLocal('set_kind', 'update');
 } else {
   finish('', false);
 }

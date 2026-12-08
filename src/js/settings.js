@@ -2,8 +2,9 @@
 // eSolat Tetapan (settings menu), shared by its three steps. Opened by tapping
 // the timetable notification. After each change the task goes back to the
 // main menu, which shows the new value; it ends on Tutup (or the dialog's
-// timeout), or when Muat Semula or Kemas Kini runs its own task (which shows
-// its result in a popup). Zon is two lists in a row: state, then zone.
+// timeout). Zon is two lists in a row: state, then zone. Muat Semula and
+// Kemas Kini (set_kind refresh / update) run in this task and show their
+// result in a list dialog (res_title, res_items) before the menu comes back.
 // It edits the same globals people used to set by hand in Tasker: EsAzan,
 // EsPeringatan and EsSenyapWifi.
 //

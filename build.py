@@ -66,7 +66,6 @@ T_ALERT = 'eSolat Notifikasi Azan'
 T_PLAY = 'eSolat Main Azan'
 T_STOP = 'eSolat Henti Azan'
 T_REFRESH = 'eSolat Muat Semula'
-T_UPDATE = 'eSolat Kemas Kini'
 T_REMIND = 'eSolat Peringatan'
 T_SETTINGS = 'eSolat Tetapan'
 T_WARN = 'eSolat Amaran'
@@ -106,6 +105,7 @@ JS_SCRIPTS = {
     'settings_pick': js_bundle('common', 'zones', 'settings', 'settings_pick'),
     'settings_apply': js_bundle('common', 'zones', 'settings', 'settings_apply'),
     'update': js_bundle('common', 'update'),
+    'refresh': js_bundle('common', 'zones', 'refresh'),
 }
 
 
@@ -180,13 +180,6 @@ def flash(text, **kw):
     return A(548, [Str('arg0', text), Int('arg1', 1), Str('arg10'), Int('arg11', 1), Int('arg12', 0), Str('arg13'),
                    Int('arg14', 0), Str('arg15'), Int('arg2', 0), Str('arg3', 'eSolat'), Str('arg4'), Str('arg5'),
                    Str('arg6'), Str('arg7'), Str('arg8'), Int('arg9', 1)], **kw)
-
-
-def popup(text, title='eSolat', timeout=30, **kw):
-    # Popup: arg0 title, arg1 text, arg2 background image, arg3 layout, arg4 timeout (s),
-    # arg5 show over keyguard. Tap outside it to close.
-    return A(550, [Str('arg0', title), Str('arg1', text), Str('arg2'), Str('arg3', 'Popup'), Int('arg4', timeout),
-                   Int('arg5', 1)], **kw)
 
 
 def var_set(name, value, **kw):
@@ -346,12 +339,49 @@ DL_FLAG = [('%need_dl', MATCH, '1')]
 ZONE_FLAG = [('%need_zone', MATCH, '1')]
 NEXT_FLAG = [('%need_next', MATCH, '1')]
 SUB_FLAG = [('%set_done', NOT_MATCH, '1')]
-# The main task run by Muat Semula (par1 = muat) says what happened in popups.
-MUAT = [('%par1', MATCH, 'muat')]
-NOT_MUAT = [('%par1', NOT_MATCH, 'muat')]
+
+
+def esolat_download(**kw):
+    # This year's times for %EsZone (period=year) into eSolat/muat_turun.json.
+    return http_get(ESOLAT_URL, 'eSolat/muat_turun.json',
+                    query='r:esolatApi/takwimsolat\nperiod:year\nzone:%EsZone',
+                    trust_any_cert=True, label='Muat turun data', **kw)
+
+
+def refresh_steps(cond=None):
+    # Muat Semula: download again, save if valid (refresh.js), redraw.
+    return [
+        flash('eSolat: memuat turun data waktu solat...', cond=cond),
+        delete_file('eSolat/muat_turun.json', cond=cond),
+        esolat_download(cond=cond),
+        javascriptlet('refresh', 'Simpan data baru', cond=cond),
+        perform_task(T_MAIN, cond=cond),
+    ]
+
+
+def update_steps(cond=None):
+    # Kemas Kini: download the latest project file and compare (update.js).
+    return [
+        flash('eSolat: memuat turun versi terkini...', cond=cond),
+        delete_file(UPDATE_FILE, cond=cond),
+        http_get(PROJECT_URL, UPDATE_FILE, follow_redirects=True, label='Muat turun projek', cond=cond),
+        javascriptlet('update', 'Semak versi', cond=cond),
+    ]
+
+
+def result_dialog(button, cond=None):
+    # The result (res_title, res_items from showResult) in a list dialog.
+    return [
+        array_set('%resitems', '%res_items', cond=cond),
+        var_clear('%ld_selected', cond=cond),
+        var_clear('%ld_button', cond=cond),
+        list_dialog('%res_title', '%resitems', button, label='Dialog keputusan', cond=cond),
+    ]
+
 
 SETTINGS_LOCALS = ['%set_items', '%set_done', '%set_show', '%set_refresh', '%set_close', '%set_msg',
-                   '%set_kind', '%sub_title', '%sub_items', '%set_more']
+                   '%set_kind', '%sub_title', '%sub_items', '%set_more',
+                   '%res_title', '%res_items']
 # Action number of 'Senarai kedua' in the Tetapan task: after the clears and
 # the 7 main-menu actions (checked by the tests).
 SECOND_LIST = len(SETTINGS_LOCALS) + 8
@@ -381,16 +411,12 @@ TASKS = [
         javascriptlet('prepare', 'Sediakan'),
         perform_task(T_ZONE, cond=ZONE_FLAG),
         stop(cond=ZONE_FLAG),
-        flash('eSolat: memuat turun data waktu solat...', cond=DL_FLAG + NOT_MUAT),
-        popup('Memuat turun data waktu solat...', timeout=3, label='Mesej muat turun', cond=DL_FLAG + MUAT),
+        flash('eSolat: memuat turun data waktu solat...', cond=DL_FLAG),
         delete_file('eSolat/muat_turun.json', cond=DL_FLAG),
-        http_get(ESOLAT_URL, 'eSolat/muat_turun.json',
-                 query='r:esolatApi/takwimsolat\nperiod:year\nzone:%EsZone',
-                 trust_any_cert=True, label='Muat turun data', cond=DL_FLAG),
+        esolat_download(cond=DL_FLAG),
         *azan_download('eSolat/azan.mp3', AZAN_URL, 'EsAzanFile', 'Muat turun azan'),
         *azan_download('eSolat/azanFajr.mp3', AZAN_FAJR_URL, 'EsFajrFile', 'Muat turun azan Subuh'),
         javascriptlet('run', 'Kira waktu solat'),
-        popup('%muat_msg', label='Keputusan Muat Semula', cond=MUAT),
         # After the notification is up: December fetch of next year's data.
         delete_file(NEXT_TMP, cond=NEXT_FLAG),
         http_request(ESOLAT_URL, NEXT_TMP, method=HTTP_POST,
@@ -491,15 +517,9 @@ TASKS = [
         music_stop(),
     ]),
     (907, T_REFRESH, [
-        var_set('%EsForce', '1'),
-        perform_task(T_MAIN, par1='muat'),
-    ]),
-    (908, T_UPDATE, [
-        popup('Memuat turun versi terkini...', timeout=3, label='Mesej muat turun'),
-        delete_file(UPDATE_FILE),
-        http_get(PROJECT_URL, UPDATE_FILE, follow_redirects=True, label='Muat turun projek'),
-        javascriptlet('update', 'Semak versi'),
-        popup('%update_msg', label='Keputusan Kemas Kini'),
+        # The Muat Semula button, shown on the notification after a failed load.
+        *refresh_steps(),
+        *result_dialog('Tutup'),
     ]),
     (910, T_SETTINGS, [
         # Start of each loop (the Goto actions below come back here): clear what
@@ -521,6 +541,11 @@ TASKS = [
         goto(1, label='Kembali ke menu', cond=SUB_FLAG + [('%ld_selected', NOT_SET, '')]),
         javascriptlet('settings_apply', 'Simpan tetapan', cond=SUB_FLAG),
         goto(SECOND_LIST, label='Senarai seterusnya', cond=[('%set_more', MATCH, '1')]),
+        # Kemas Kini and Muat Semula run here, then show their result; any
+        # choice or Kembali goes back to the menu (the Goto at the end).
+        *update_steps(cond=[('%set_kind', MATCH, 'update')]),
+        *refresh_steps(cond=[('%set_kind', MATCH, 'refresh')]),
+        *result_dialog('Kembali', cond=[('%res_title', IS_SET, '')]),
         flash('%set_msg', cond=[('%set_show', MATCH, '1')]),
         perform_task(T_MAIN, cond=[('%set_refresh', MATCH, '1')]),
         stop(cond=[('%set_close', MATCH, '1')]),

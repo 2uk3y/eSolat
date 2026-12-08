@@ -181,6 +181,14 @@ function quietWifiNear() {
   return '';
 }
 
+// ---- Result dialog (Kemas Kini, Muat Semula) --------------------------------
+// The task shows res_items as a list under the title res_title; any choice or
+// the button goes back (to the Tetapan menu, or closes from a notification).
+function showResult(title, lines) {
+  putLocal('res_title', title);
+  putLocal('res_items', lines.map(function (t) { return String(t).replace(/[|]/g, '/'); }).join('|'));
+}
+
 // ---- Settings shared by the main task and the Tetapan menu ----------------
 var REMIND_DEFAULT = 10;   // the global EsPeringatan when it isn't a number
 var REMIND_MIN = 5, REMIND_MAX = 60;

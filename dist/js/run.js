@@ -1,5 +1,5 @@
 (function () {
-var ES_BUILD = '2026-12-08 13:01';
+var ES_BUILD = '2026-12-08 13:15';
 // ===== common.js =====
 // ---------------------------------------------------------------------------
 // eSolat - shared helpers. build.py prepends this file to every JavaScriptlet
@@ -184,6 +184,14 @@ function quietWifiNear() {
   return '';
 }
 
+// ---- Result dialog (Kemas Kini, Muat Semula) --------------------------------
+// The task shows res_items as a list under the title res_title; any choice or
+// the button goes back (to the Tetapan menu, or closes from a notification).
+function showResult(title, lines) {
+  putLocal('res_title', title);
+  putLocal('res_items', lines.map(function (t) { return String(t).replace(/[|]/g, '/'); }).join('|'));
+}
+
 // ---- Settings shared by the main task and the Tetapan menu ----------------
 var REMIND_DEFAULT = 10;   // the global EsPeringatan when it isn't a number
 var REMIND_MIN = 5, REMIND_MAX = 60;
@@ -309,7 +317,6 @@ var RETRY_MIN = 30;         // retry after this long when there is no data
 
 function showError(now, msg) {
   setGlobal('EsRalat', '1');                           // shows the Muat Semula button
-  putLocal('muat_msg', msg);                           // Muat Semula popup
   setGlobal('EsTitle', 'eSolat: tiada data');
   setGlobal('EsText', msg);
   setGlobal('EsJadualHtml', msg + '<br>' + BLANK + '<br>Tekan Muat Semula untuk cuba lagi.');
@@ -518,22 +525,17 @@ function main() {
   var days = null;
 
   // 1. Use the fresh download if it is a valid full year for this zone.
-  //    muat_msg: what happened, for the Muat Semula popup.
-  var dl = l('need_dl') === '1';
-  if (dl) {
+  if (l('need_dl') === '1') {
     raw = readJson(ES_TMP);
     days = indexYear(raw, zone, year);
     if (days) {
       writeFile(path, JSON.stringify(raw), false);
       setGlobal('EsForce', '');
-      putLocal('muat_msg', 'Data waktu solat ' + year + ' bagi zon ' + zone + ' telah dimuat turun semula.');
     }
   }
   if (!days) {
     raw = readJson(path);
     days = indexYear(raw, zone, year);
-    putLocal('muat_msg', dl ? 'Muat turun gagal. Semak sambungan internet. Data sedia ada masih digunakan.'
-      : 'Data waktu solat ' + year + ' bagi zon ' + zone + ' sudah ada.');
   }
   if (!days) {
     showError(now, 'Data waktu solat ' + year + ' bagi zon ' + zone + ' tidak dapat dimuat turun. Semak sambungan internet.');

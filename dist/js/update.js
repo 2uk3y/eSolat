@@ -1,5 +1,5 @@
 (function () {
-var ES_BUILD = '2026-12-08 13:01';
+var ES_BUILD = '2026-12-08 13:15';
 // ===== common.js =====
 // ---------------------------------------------------------------------------
 // eSolat - shared helpers. build.py prepends this file to every JavaScriptlet
@@ -184,6 +184,14 @@ function quietWifiNear() {
   return '';
 }
 
+// ---- Result dialog (Kemas Kini, Muat Semula) --------------------------------
+// The task shows res_items as a list under the title res_title; any choice or
+// the button goes back (to the Tetapan menu, or closes from a notification).
+function showResult(title, lines) {
+  putLocal('res_title', title);
+  putLocal('res_items', lines.map(function (t) { return String(t).replace(/[|]/g, '/'); }).join('|'));
+}
+
 // ---- Settings shared by the main task and the Tetapan menu ----------------
 var REMIND_DEFAULT = 10;   // the global EsPeringatan when it isn't a number
 var REMIND_MIN = 5, REMIND_MAX = 60;
@@ -200,27 +208,32 @@ function remindMinutes() {
 // ===== update.js =====
 // ---------------------------------------------------------------------------
 // eSolat Kemas Kini - after the task has downloaded the latest project file
-// from GitHub, check it and say what to do next (in the local update_msg).
-// Tasker can't replace its own running project, so the user imports it.
+// from GitHub, check it and say what to do next in the result dialog
+// (res_title, res_items). Tasker can't replace its own running project, so
+// the user imports it.
 // ---------------------------------------------------------------------------
 
 var UPDATE_FILE = 'Download/eSolat.prj.xml';
 
-function updateMessage() {
+function updateResult() {
   var text = '';
   try { text = readFile(UPDATE_FILE) || ''; } catch (e) { text = ''; }
   var m = /ES_BUILD = '([^']+)'/.exec(text);
+  var current = g('EsVersion');
   if (text.indexOf('<TaskerData') < 0 || !m) {
-    return 'Kemas kini gagal dimuat turun. Semak sambungan internet.';
+    return showResult('Kemas Kini gagal', ['Fail projek tidak dapat dimuat turun', 'Semak sambungan internet']);
   }
   var latest = m[1];
-  var current = g('EsVersion');
   if (latest === current) {
-    return 'eSolat sudah versi terkini (' + latest + ').';
+    return showResult('Sudah versi terkini', ['Versi ' + latest]);
   }
-  return 'eSolat versi ' + latest + (current ? ' (kini ' + current + ')' : '') +
-    ' disimpan di ' + UPDATE_FILE + '. Import dalam Tasker untuk kemas kini.';
+  showResult('Versi baru dimuat turun', [
+    'Versi baru: ' + latest,
+    'Versi kini: ' + (current || 'tidak diketahui'),
+    'Disimpan di ' + UPDATE_FILE,
+    'Import fail itu dalam Tasker untuk kemas kini'
+  ]);
 }
 
-putLocal('update_msg', updateMessage());
+updateResult();
 })();

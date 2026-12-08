@@ -25,11 +25,11 @@ if (sel.indexOf(MENU_AZAN) === 0) {
 } else if (sel.indexOf(MENU_ZONE) === 0) {
   sub('state', 'Pilih negeri', stateItems());
 } else if (sel.indexOf(MENU_REFRESH) === 0) {
-  finish('', false, true);                    // the main task shows the result in a popup
-  performTask('eSolat Muat Semula', 50);
+  finish('', false);
+  putLocal('set_kind', 'refresh');            // the task downloads, then shows the result
 } else if (sel.indexOf(MENU_UPDATE) === 0) {
-  finish('', false, true);                    // Kemas Kini shows the result in a popup
-  performTask('eSolat Kemas Kini', 50);
+  finish('', false);
+  putLocal('set_kind', 'update');
 } else {
   finish('', false);
 }
