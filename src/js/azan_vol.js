@@ -19,6 +19,6 @@ if (file) {
   if (lvl > 0) {
     if (g('EsVolAsal') === '') setGlobal('EsVolAsal', g('VOLM'));
     setGlobal('EsVolMs', String(esNow().getTime()));
-    try { mediaVol(lvl, false, false); } catch (e) { /* not on this phone */ }
+    putLocal('vol_set', String(lvl));   // the task's Media Volume action sets it
   }
 }

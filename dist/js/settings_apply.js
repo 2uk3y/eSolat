@@ -1,5 +1,5 @@
 (function () {
-var ES_BUILD = '2026-12-08 20:33';
+var ES_BUILD = '2026-12-09 07:14';
 var AZAN_LIST = [["Alafasy Hejaz 2010", "alafasy-hejaz-2010.mp3", "alafasy-hejaz-2010_subuh.mp3"], ["Alafasy Lami 2005", "alafasy-lami-2005.mp3", "alafasy-lami-2005_subuh.mp3"]];
 // ===== common.js =====
 // ---------------------------------------------------------------------------
@@ -272,12 +272,14 @@ function azanVolLabel(v) {
   for (var i = 0; i < AZAN_VOLS.length; i++) if (AZAN_VOLS[i][0] === v) return AZAN_VOLS[i][1];
   return AZAN_VOLS[0][1];
 }
-// Put back the media volume the azan changed (EsVolAsal), if it did.
+// Put back the media volume the azan changed (EsVolAsal), if it did. The
+// volume itself is set by the task's Media Volume action after the script,
+// from the local vol_set: Tasker's JS mediaVol() fails on the phone with
+// "add wait task".
 function restoreVolume() {
-  var v = g('EsVolAsal');
-  if (v === '') return;
-  try { mediaVol(parseInt(v, 10), false, false); } catch (e) { /* not on this phone */ }
+  var v = parseInt(g('EsVolAsal'), 10);
   setGlobal('EsVolAsal', '');
+  if (v >= 0) putLocal('vol_set', String(v));
 }
 
 // ===== zones.js =====

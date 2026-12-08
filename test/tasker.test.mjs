@@ -28,7 +28,6 @@ function tasker({ now, globals = {}, locals = {}, files = {} }) {
     // Like Tasker: full paths, newline-separated.
     listFiles: (dir) => Object.keys(state.files).filter((p) => p.startsWith(dir + '/'))
       .map((p) => '/storage/emulated/0/' + p).join('\n'),
-    mediaVol: (level) => { state.vol = level; },
   };
   // Like Tasker: the task's existing locals go into the script as JS
   // variables, and come back out when it ends (over any setLocal).
@@ -947,7 +946,7 @@ test('prepare: the azan sounds are set to file names from the list; empty or unk
 test('Main Azan run by hand (no %par1): plays the chosen azan, or nothing', () => {
   const hand = tasker({ now: '2026-12-07T13:07:00', globals: { ...BASE, EsAzanVol: '11', VOLM: '6' } }).run('azan_vol');
   assert.equal(hand.locals.play, 'eSolat/azan/alafasy-hejaz-2010.mp3');
-  assert.equal(hand.vol, 11);
+  assert.equal(hand.locals.vol_set, '11');
   const raw = tasker({ now: '2026-12-07T13:07:00', globals: BASE, locals: { par1: '%par1' } }).run('azan_vol');
   assert.equal(raw.locals.play, 'eSolat/azan/alafasy-hejaz-2010.mp3', 'unexpanded %par1');
   const sent = tasker({ now: '2026-12-07T06:00:00', globals: { ...BASE, EsAzanPlay: 'eSolat/azan/alafasy-hejaz-2010_subuh.mp3' } }).run('azan_vol');
@@ -955,26 +954,26 @@ test('Main Azan run by hand (no %par1): plays the chosen azan, or nothing', () =
   assert.equal(sent.globals.EsAzanPlay, '', 'used once');
   const notYet = tasker({ now: '2026-12-07T13:07:00', globals: { EsAzanVol: '11', VOLM: '6' } }).run('azan_vol');
   assert.equal(notYet.locals.play, undefined, 'not downloaded: nothing plays');
-  assert.equal(notYet.vol, undefined, 'and the volume is left alone');
+  assert.equal(notYet.locals.vol_set, undefined, 'and the volume is left alone');
 });
 
 test('azan volume: set before playing, put back by Henti Azan or the next run', () => {
   const P1 = { par1: 'eSolat/azan/alafasy-hejaz-2010.mp3' };
   const s = tasker({ now: '2026-12-07T13:07:00', globals: { EsAzanVol: '11', VOLM: '6' }, locals: P1 }).run('azan_vol');
   assert.equal(s.locals.play, P1.par1);
-  assert.equal(s.vol, 11);
+  assert.equal(s.locals.vol_set, '11');
   assert.equal(s.globals.EsVolAsal, '6');
   s.run('azan_vol');                                    // a second azan keeps the phone's own level
   assert.equal(s.globals.EsVolAsal, '6');
   s.run('azan_restore');
-  assert.equal(s.vol, 6);
+  assert.equal(s.locals.vol_set, '6');
   assert.equal(s.globals.EsVolAsal, '');
   const none = tasker({ now: '2026-12-07T13:07:00', globals: { VOLM: '6' }, locals: P1 }).run('azan_vol');
-  assert.equal(none.vol, undefined, 'Ikut telefon: volume untouched');
+  assert.equal(none.locals.vol_set, undefined, 'Ikut telefon: volume untouched');
   // Not stopped by hand: the main task puts it back once 15 minutes have passed.
   const ms = String(new Date(2026, 11, 7, 13, 7).getTime());
-  assert.equal(runAt('2026-12-07T13:15:00', { EsVolAsal: '6', EsVolMs: ms }).vol, undefined);
-  assert.equal(runAt('2026-12-07T13:30:00', { EsVolAsal: '6', EsVolMs: ms }).vol, 6);
+  assert.equal(runAt('2026-12-07T13:15:00', { EsVolAsal: '6', EsVolMs: ms }).locals.vol_set, undefined);
+  assert.equal(runAt('2026-12-07T13:30:00', { EsVolAsal: '6', EsVolMs: ms }).locals.vol_set, '6');
 });
 
 const settingsF = (globals, steps, files = {}) => {

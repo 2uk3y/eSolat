@@ -253,6 +253,12 @@ def music_play(path, **kw):
     return A(445, [Str('arg0', path), Int('arg1', 0), Int('arg2', 0), Int('arg3', 3), Int('arg4', 1)], cont=True, **kw)
 
 
+def media_vol(level, **kw):
+    # Media Volume: arg0 level, arg1 display, arg2 sound. Used instead of the JS
+    # mediaVol(), which fails on the phone with "add wait task".
+    return A(307, [Int('arg0', level), Int('arg1', 0), Int('arg2', 0)], cont=True, **kw)
+
+
 def music_stop(**kw):
     return A(449, [Int('arg0', 0)], cont=True, **kw)
 
@@ -452,6 +458,7 @@ TASKS = [
         *chosen_azan_download('%EsBunyiAzan', '%dl_azan', 'Muat turun bunyi azan'),
         *chosen_azan_download('%EsBunyiSubuh', '%dl_subuh', 'Muat turun bunyi azan Subuh'),
         javascriptlet('run', 'Kira waktu solat'),
+        media_vol('%vol_set', label='Kelantangan', cond=[('%vol_set', IS_SET, '')]),
         # After the notification is up: December fetch of next year's data.
         delete_file(NEXT_TMP, cond=NEXT_FLAG),
         http_request(ESOLAT_URL, NEXT_TMP, method=HTTP_POST,
@@ -549,11 +556,13 @@ TASKS = [
         # The file into %play (%par1 from run.js, or the chosen azan when the task
         # is run by hand), and the volume chosen in Tetapan; Henti Azan puts it back.
         javascriptlet('azan_vol', 'Kelantangan azan', timeout=10),
+        media_vol('%vol_set', label='Kelantangan', cond=[('%vol_set', IS_SET, '')]),
         music_play('%play', label='Main azan', cond=[('%play', IS_SET, '')]),
     ]),
     (906, T_STOP, [
         music_stop(),
         javascriptlet('azan_restore', 'Kelantangan asal', timeout=10),
+        media_vol('%vol_set', label='Kelantangan', cond=[('%vol_set', IS_SET, '')]),
     ]),
     (907, T_REFRESH, [
         # The Muat Semula button, shown on the notification after a failed load.
