@@ -274,6 +274,14 @@ def run_shell(command, out, timeout=5, **kw):
                    Str('arg5'), Int('arg6', 0)], cont=True, **kw)
 
 
+def volume_back():
+    # Put the saved volume back (%vol_set from restoreVolume). Media Volume 0
+    # straight from the azan level did nothing on the user's phone (2026-12-09),
+    # while 3 worked: so for 0 go to 1 first. At worst it stays at 1, not loud.
+    return [media_vol(1, label='Kelantangan 1 dulu', cond=[('%vol_set', MATCH, '0')]),
+            media_vol('%vol_set', label='Kelantangan', cond=[('%vol_set', IS_SET, '')])]
+
+
 def music_stop(**kw):
     return A(449, [Int('arg0', 0)], cont=True, **kw)
 
@@ -473,7 +481,7 @@ TASKS = [
         *chosen_azan_download('%EsBunyiAzan', '%dl_azan', 'Muat turun bunyi azan'),
         *chosen_azan_download('%EsBunyiSubuh', '%dl_subuh', 'Muat turun bunyi azan Subuh'),
         javascriptlet('run', 'Kira waktu solat'),
-        media_vol('%vol_set', label='Kelantangan', cond=[('%vol_set', IS_SET, '')]),
+        *volume_back(),
         # After the notification is up: December fetch of next year's data.
         delete_file(NEXT_TMP, cond=NEXT_FLAG),
         http_request(ESOLAT_URL, NEXT_TMP, method=HTTP_POST,
@@ -583,7 +591,7 @@ TASKS = [
     (906, T_STOP, [
         music_stop(),
         javascriptlet('azan_restore', 'Kelantangan asal', timeout=10),
-        media_vol('%vol_set', label='Kelantangan', cond=[('%vol_set', IS_SET, '')]),
+        *volume_back(),
     ]),
     (907, T_REFRESH, [
         # The Muat Semula button, shown on the notification after a failed load.
