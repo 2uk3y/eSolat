@@ -1,7 +1,10 @@
 // ---------------------------------------------------------------------------
 // eSolat Tetapan (settings menu), shared by its three steps. Opened by tapping
-// the timetable notification. It edits the same globals people used to set by
-// hand in Tasker: EsAzan, EsPeringatan and EsSenyapWifi.
+// the timetable notification. After each change the task goes back to the
+// main menu, which shows the new value; it ends on Tutup (or the dialog's
+// timeout), or when another dialog takes over (Zon opens the zone picker).
+// It edits the same globals people used to set by hand in Tasker: EsAzan,
+// EsPeringatan and EsSenyapWifi.
 //
 // Locals handed back to the Tasker task:
 //   set_items   main menu, items split by "|"
@@ -9,6 +12,7 @@
 //   sub_title / sub_items / set_kind   the second list, when there is one
 //   set_show    1 = flash set_msg
 //   set_refresh 1 = run the main task (the reminder time changes when it wakes)
+//   set_close   1 = end the task instead of showing the main menu again
 // ---------------------------------------------------------------------------
 
 var MENU_AZAN = 'Azan: ', MENU_REMIND = 'Peringatan: ', MENU_WIFI = 'WiFi senyap: ', MENU_ZONE = 'Zon: ';
@@ -20,8 +24,9 @@ function azanOn() { return g('EsAzan').toLowerCase() !== 'off'; }
 
 function remindLabel(n) { return n ? n + ' minit sebelum' : 'Mati'; }
 
-function finish(msg, refresh) {
+function finish(msg, refresh, close) {
   setLocal('set_done', '1');
+  setLocal('set_close', close ? '1' : '0');
   setLocal('set_msg', msg || '-');
   setLocal('set_show', msg ? '1' : '0');
   setLocal('set_refresh', refresh ? '1' : '0');

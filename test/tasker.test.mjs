@@ -648,6 +648,20 @@ test('settings: Zon opens the zone picker', () => {
   const { s, sub } = settings({}, ['Zon']);
   assert.equal(sub, null);
   assert.deepEqual(taskNames(s), ['eSolat Pilih Zon']);
+  assert.equal(s.locals.set_close, '1', 'Tetapan closes: the zone picker shows its own dialogs');
+  assert.equal(settings({}, ['Azan']).s.locals.set_close, '0', 'other choices go back to the menu');
+});
+
+test('build: Tetapan goes back to its first action (the main menu) after a change', () => {
+  const xml = fs.readFileSync(path.join(ROOT, 'dist/eSolat.prj.xml'), 'utf8');
+  const start = xml.indexOf('<nme>eSolat Tetapan</nme><pri>');     // the task, not the profile
+  const task = xml.slice(start, xml.indexOf('</Task>', start));
+  const acts = task.split('<Action ').slice(1);
+  assert.match(acts[0], /<label>Menu tetapan<\/label>/);
+  const last = acts[acts.length - 1];
+  assert.match(last, /<code>135<\/code><label>Menu semula<\/label><Int sr="arg0" val="0"\/><Int sr="arg1" val="1"\/>/);
+  assert.ok(!last.includes('<ConditionList'), 'the final Goto always runs');
+  assert.match(task, /<label>Kembali ke menu<\/label>/);
 });
 
 test('build: timetable notification has the countdown and tap-for-settings', () => {

@@ -3,6 +3,7 @@ var sel = l('ld_selected');
 setLocal('set_done', '0');
 setLocal('set_show', '0');
 setLocal('set_refresh', '0');
+setLocal('set_close', '0');
 
 function sub(kind, title, items) {
   setLocal('set_kind', kind);
@@ -28,7 +29,7 @@ if (sel.indexOf(MENU_AZAN) === 0) {
   if (items.length) sub('wifi', 'WiFi tanpa azan (bila berdekatan)', items);
   else finish('Tiada WiFi dikesan. Hidupkan WiFi dan lokasi berhampiran WiFi itu, kemudian buka Tetapan semula', false);
 } else if (sel.indexOf(MENU_ZONE) === 0) {
-  finish('', false);
+  finish('', false, true);                    // the zone picker's own dialogs take over
   performTask('eSolat Pilih Zon', 50);
 } else {
   finish('', false);

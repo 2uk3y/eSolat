@@ -169,6 +169,11 @@ def perform_task(task, par1='', **kw):
                    Str('arg4'), Int('arg5', 0), Int('arg6', 0), Str('arg7'), Int('arg8', 0), Int('arg9', 0)], **kw)
 
 
+def goto(action_number, **kw):
+    # Goto: arg0 type 0 = action number (1 = the task's first action)
+    return A(135, [Int('arg0', 0), Int('arg1', action_number), Str('arg2')], **kw)
+
+
 def stop(**kw):
     return A(137, [Int('arg0', 0), Str('arg1')], **kw)
 
@@ -482,10 +487,14 @@ TASKS = [
         var_clear('%ld_selected', cond=SUB_FLAG),
         var_clear('%ld_button', cond=SUB_FLAG),
         list_dialog('%sub_title', '%subitems', 'Batal', label='Dialog pilihan', cond=SUB_FLAG),
-        stop(cond=SUB_FLAG + [('%ld_selected', NOT_SET, '')]),
+        # Batal (or timeout) in the second list: back to the main menu.
+        goto(1, label='Kembali ke menu', cond=SUB_FLAG + [('%ld_selected', NOT_SET, '')]),
         javascriptlet('settings_apply', 'Simpan tetapan', cond=SUB_FLAG),
         flash('%set_msg', cond=[('%set_show', MATCH, '1')]),
         perform_task(T_MAIN, cond=[('%set_refresh', MATCH, '1')]),
+        stop(cond=[('%set_close', MATCH, '1')]),
+        # Show the main menu again with the new value; Tutup ends the task.
+        goto(1, label='Menu semula'),
     ]),
     (920, T_WARN, [
         an_notify('amaran', {
