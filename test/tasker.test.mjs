@@ -15,8 +15,7 @@ const script = (name) => fs.readFileSync(path.join(ROOT, 'dist/js', name + '.js'
 
 // A minimal fake of Tasker's JavaScript API.
 function tasker({ now, globals = {}, locals = {}, files = {} }) {
-  // bunyi_ada / subuh_ada: the main task found the azan files (its Test File).
-  const state = { globals: { ...globals }, locals: { bunyi_ada: 'true', subuh_ada: 'true', ...locals }, files: { ...files }, tasks: [] };
+  const state = { globals: { ...globals }, locals: { ...locals }, files: { ...files }, tasks: [] };
   const ctx = {
     __ES_NOW__: now,
     global: (n) => (n in state.globals ? state.globals[n] : undefined),
@@ -44,7 +43,9 @@ function tasker({ now, globals = {}, locals = {}, files = {} }) {
 }
 
 const HAVE_2026 = { 'eSolat/SGR01_2026.json': FIXTURE };
-const BASE = { EsZone: 'SGR01', EsZoneName: 'x', EsAzan: 'on', SILENT: 'off' };
+// The default azan sounds, already downloaded.
+const BASE = { EsZone: 'SGR01', EsZoneName: 'x', EsAzan: 'on', SILENT: 'off',
+  EsBunyiAzanOk: 'alafasy-hejaz-2010.mp3', EsBunyiSubuhOk: 'alafasy-hejaz-2010_subuh.mp3' };
 const taskNames = (s) => s.tasks.map((t) => t[0]);
 
 // Turn the 2026 fixture into a synthetic 366-day 2028 file.
@@ -918,15 +919,15 @@ test('run: the timetable tags a fast day ("Puasa sunat"), and after Isyak, tomor
 const HEJAZ = 'alafasy-hejaz-2010.mp3', HEJAZ_SUBUH = 'alafasy-hejaz-2010_subuh.mp3';
 const LAMI = 'alafasy-lami-2005.mp3', LAMI_SUBUH = 'alafasy-lami-2005_subuh.mp3';
 
-test('run: plays the chosen azan if the main task found it on the phone; says so if not', () => {
-  const g = { ...BASE, EsBunyiAzan: LAMI, EsBunyiSubuh: LAMI_SUBUH };
-  const run = (key, locals) => tasker({ now: at('07-Dis-2026', key), globals: g, locals, files: HAVE_2026 }).run('run');
-  const play = (key, locals) => (run(key, locals).tasks.find((t) => t[0] === 'eSolat Main Azan') || [])[1];
+test('run: plays the chosen azan once it is downloaded; says so if not', () => {
+  const g = { ...BASE, EsBunyiAzan: LAMI, EsBunyiSubuh: LAMI_SUBUH, EsBunyiAzanOk: LAMI, EsBunyiSubuhOk: LAMI_SUBUH };
+  const run = (key, more) => tasker({ now: at('07-Dis-2026', key), globals: { ...g, ...more }, files: HAVE_2026 }).run('run');
+  const play = (key, more) => (run(key, more).tasks.find((t) => t[0] === 'eSolat Main Azan') || [])[1];
   assert.equal(play('dhuhr'), 'eSolat/azan/' + LAMI);
   assert.equal(play('fajr'), 'eSolat/azan/' + LAMI_SUBUH);
-  // Not downloaded yet: the notification, no azan, and why.
-  assert.equal(play('dhuhr', { bunyi_ada: 'false' }), undefined);
-  assert.match(run('fajr', { subuh_ada: 'false' }).globals.EsAlertText, /Azan tidak dimainkan: fail azan belum dimuat turun/);
+  // Not downloaded yet (another file, or none, recorded): the notification, no azan, and why.
+  assert.equal(play('dhuhr', { EsBunyiAzanOk: HEJAZ }), undefined);
+  assert.match(run('fajr', { EsBunyiSubuhOk: '' }).globals.EsAlertText, /Azan tidak dimainkan: fail azan belum dimuat turun/);
 });
 
 test('prepare: the azan sounds are set to file names from the list; empty or unknown -> the first', () => {
@@ -935,6 +936,11 @@ test('prepare: the azan sounds are set to file names from the list; empty or unk
   assert.equal(s.globals.EsBunyiAzan, LAMI);
   assert.equal(s.globals.EsBunyiSubuh, HEJAZ_SUBUH);
   assert.equal(tasker({ now: '2026-12-07T08:00:00', globals: BASE }).run('prepare').globals.EsBunyiAzan, HEJAZ);
+  // dl_azan / dl_subuh: download the ones not recorded as downloaded
+  assert.equal(s.locals.dl_azan, '1');
+  assert.equal(s.locals.dl_subuh, '0');
+  const none = tasker({ now: '2026-12-07T08:00:00', globals: { EsZone: 'SGR01' } }).run('prepare').locals;
+  assert.deepEqual([none.dl_azan, none.dl_subuh], ['1', '1'], 'new install');
 });
 
 test('azan volume: set before playing, put back by Henti Azan or the next run', () => {
@@ -978,6 +984,8 @@ test('settings: Bunyi azan -> Azan -> a sound from audio/azan, then the task dow
   assert.equal(s.globals.EsBunyiAzan, LAMI);
   assert.equal(s.locals.set_kind, 'sound_dl');
   assert.equal(s.locals.dl_file, LAMI);
+  assert.equal(s.locals.dl_need, '1');
+  assert.equal(s.locals.dl_key, 'EsBunyiAzanOk');
   assert.equal(s.locals.set_msg, 'Bunyi azan: Alafasy Lami 2005');
   const menu = settingsF({ EsBunyiAzan: LAMI }, ['Azan']).menu;
   assert.equal(menu[1], 'Bunyi azan: Alafasy Lami 2005 / Subuh: Alafasy Hejaz 2010');
@@ -985,16 +993,20 @@ test('settings: Bunyi azan -> Azan -> a sound from audio/azan, then the task dow
   assert.deepEqual(sub.subs[1], ['Alafasy Hejaz 2010', 'Alafasy Lami 2005 ✓']);
   assert.equal(sub.s.globals.EsBunyiSubuh, HEJAZ_SUBUH);
   assert.equal(sub.s.locals.dl_file, HEJAZ_SUBUH);
+  assert.equal(sub.s.locals.dl_need, '0', 'already downloaded');
 });
 
-test('sound_dl: download result in a list dialog; nothing to say if the file was already there', () => {
-  const run = (locals) => tasker({ now: '2026-12-07T09:00:00',
-    locals: { dl_file: HEJAZ, dl_name: 'Alafasy Hejaz 2010', set_show: '1', ...locals } }).run('sound_dl').locals;
-  const ok = run({ dl_ada: 'false', dl_ok: '1' });
-  assert.equal(ok.res_title, 'Bunyi azan dimuat turun');
-  assert.equal(ok.set_show, '0');
-  assert.equal(run({ dl_ada: 'false', dl_ok: '' }).res_title, 'Muat turun gagal');
-  const here = run({ dl_ada: 'true' });
+test('sound_dl: records a good download, result in a list dialog; nothing to say if already here', () => {
+  const run = (locals) => tasker({ now: '2026-12-07T09:00:00', locals: { dl_file: LAMI, dl_name: 'Alafasy Lami 2005',
+    dl_key: 'EsBunyiAzanOk', set_show: '1', ...locals } }).run('sound_dl');
+  const ok = run({ dl_need: '1', dl_ok: '1' });
+  assert.equal(ok.locals.res_title, 'Bunyi azan dimuat turun');
+  assert.equal(ok.locals.set_show, '0');
+  assert.equal(ok.globals.EsBunyiAzanOk, LAMI);
+  const bad = run({ dl_need: '1', dl_ok: '' });
+  assert.equal(bad.locals.res_title, 'Muat turun gagal');
+  assert.equal(bad.globals.EsBunyiAzanOk, undefined);
+  const here = run({ dl_need: '0' }).locals;
   assert.equal(here.res_title, undefined);
   assert.equal(here.set_show, '1', 'the usual "Bunyi azan: ..." message');
 });
@@ -1030,7 +1042,8 @@ test('build: no Quick Settings tile; azan volume around Main Azan; Info notifica
   const main = task('eSolat');
   assert.match(main, /audio\/azan\/%EsBunyiAzan/);
   assert.match(main, /audio\/azan\/%EsBunyiSubuh/);
-  assert.ok(main.indexOf('%subuh_ada') < main.indexOf('Kira waktu solat'));
+  assert.ok(main.indexOf('%EsBunyiSubuhOk') < main.indexOf('Kira waktu solat'));
+  assert.doesNotMatch(main, /<code>342<\/code>/, 'no Test File (a failed test clears its variable)');
   const set = task('eSolat Tetapan');
   assert.ok(set.indexOf('Muat turun bunyi azan') < set.indexOf('Keputusan muat turun'));
   assert.ok(set.indexOf('Keputusan muat turun') < set.indexOf('Dialog keputusan'));

@@ -52,6 +52,8 @@ if (kind === 'state') {
     putLocal('set_kind', 'sound_dl');              // the task downloads it if it isn't here yet
     putLocal('dl_file', pick[1]);
     putLocal('dl_name', sel);
+    putLocal('dl_key', soundOkKey(fajr));
+    putLocal('dl_need', soundHere(fajr) ? '0' : '1');
   } else {
     finish('', false);
   }

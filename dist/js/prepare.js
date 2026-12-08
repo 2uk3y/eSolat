@@ -1,5 +1,5 @@
 (function () {
-var ES_BUILD = '2026-12-08 15:43';
+var ES_BUILD = '2026-12-08 15:53';
 var AZAN_LIST = [["Alafasy Hejaz 2010", "alafasy-hejaz-2010.mp3", "alafasy-hejaz-2010_subuh.mp3"], ["Alafasy Lami 2005", "alafasy-lami-2005.mp3", "alafasy-lami-2005_subuh.mp3"]];
 // ===== common.js =====
 // ---------------------------------------------------------------------------
@@ -228,9 +228,10 @@ function puasaLabel(mode) {
 // The sounds are the project's audio/azan folder on GitHub; the build puts the
 // list in AZAN_LIST as [name, file, Subuh file] ('' when a sound has no such
 // version). EsBunyiAzan / EsBunyiSubuh hold the file name; the first sound in
-// the list is the default. The phone keeps the file in eSolat/azan,
-// downloading it when it is missing (the main task, and Tetapan right after
-// the choice).
+// the list is the default. The phone keeps the file in eSolat/azan. Once a
+// download of it has worked (HTTP 200, no error), its name goes in
+// EsBunyiAzanOk / EsBunyiSubuhOk; until then it is downloaded again (by the
+// main task, and by Tetapan right after the choice).
 var AZAN_DIR = ES_DIR + '/azan';
 function azanList() { return typeof AZAN_LIST === 'undefined' ? [] : AZAN_LIST; }
 // The sounds that have a version for this kind of prayer: [[name, file], ...].
@@ -245,12 +246,14 @@ function chosenSound(fajr) {
   if (list.some(function (c) { return c[1] === f; })) return f;
   return list.length ? list[0][1] : '';
 }
-// The file to play, if the main task found it on the phone (locals bunyi_ada /
-// subuh_ada from its Test File); '' if it isn't there (not downloaded yet).
-function azanSound(fajr) {
+function soundOkKey(fajr) { return fajr ? 'EsBunyiSubuhOk' : 'EsBunyiAzanOk'; }
+// Is the chosen sound downloaded? (Its name is in EsBunyiAzanOk / EsBunyiSubuhOk.)
+function soundHere(fajr) {
   var f = chosenSound(fajr);
-  return f && l(fajr ? 'subuh_ada' : 'bunyi_ada') === 'true' ? AZAN_DIR + '/' + f : '';
+  return !!f && g(soundOkKey(fajr)) === f;
 }
+// The file to play; '' if it isn't downloaded yet.
+function azanSound(fajr) { return soundHere(fajr) ? AZAN_DIR + '/' + chosenSound(fajr) : ''; }
 // The chosen sound's name, e.g. "Alafasy Hejaz 2010".
 function soundName(fajr) {
   var f = chosenSound(fajr);
@@ -374,13 +377,16 @@ var ZONES = {
 //   need_next = 1  -> it is December and next year's data isn't here yet, so
 //                      try to fetch it (after the notification is updated);
 //                      next_body is the POST body for that request
-// It also sets the azan sounds: the actions after it download
-// eSolat/azan/<EsBunyiAzan> (and Subuh) when missing, so these must be file
-// names from the list; empty or anything else becomes the default (the first).
+// It also sets the azan sounds: EsBunyiAzan / EsBunyiSubuh must be file names
+// from the list (empty or anything else becomes the default, the first).
+//   dl_azan / dl_subuh = 1 -> that sound isn't downloaded yet, so the actions
+//                            after this download eSolat/azan/<file>
 // ---------------------------------------------------------------------------
 
 if (g('EsBunyiAzan') !== chosenSound(false)) setGlobal('EsBunyiAzan', chosenSound(false));
 if (g('EsBunyiSubuh') !== chosenSound(true)) setGlobal('EsBunyiSubuh', chosenSound(true));
+putLocal('dl_azan', chosenSound(false) && !soundHere(false) ? '1' : '0');
+putLocal('dl_subuh', chosenSound(true) && !soundHere(true) ? '1' : '0');
 
 var zone = g('EsZone');
 

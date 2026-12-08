@@ -56,8 +56,9 @@ variable. The build fails if it finds one.
    for), set `%need_dl`.
 2. If needed, download the full year from the e-Solat API to
    `eSolat/muat_turun.json`. Download the chosen azan sounds
-   (`eSolat/azan/<file>`, from `audio/azan` on GitHub) if they are missing; a
-   failed download is deleted and tried again next run. Until the file is
+   (`eSolat/azan/<file>`, from `audio/azan` on GitHub) until a download has
+   worked (recorded in `%EsBunyiAzanOk` / `%EsBunyiSubuhOk`); a failed
+   download is deleted and tried again next run. Until the file is
    there, the azan notification says `(Azan tidak dimainkan: fail azan belum
    dimuat turun)`.
 3. `run.js`: keep the download only if it is a full, valid year for this zone
@@ -149,6 +150,7 @@ global variables, which can still be set by hand:
 | `%EsSenyapWifi` | comma-separated WiFi names, e.g. `PCN_WIFI_STAFF,Masjid`: azan is muted when one is connected **or nearby** (exact name). When the phone is connected to some other WiFi, Android only reports that one, so a nearby name is not seen then |
 | `%EsPeringatan` | minutes of reminder before each prayer, 5–60 (default `10`), or `off` |
 | `%EsBunyiAzan`, `%EsBunyiSubuh` | azan sound to play, a file name from `audio/azan`, e.g. `alafasy-lami-2005.mp3`; empty (or a name not in the list) = the first in the list |
+| `%EsBunyiAzanOk`, `%EsBunyiSubuhOk` | set by the project: the sound file last downloaded OK. While it differs from `%EsBunyiAzan` / `%EsBunyiSubuh`, that sound is downloaded again (clear it to force a new download) |
 | `%EsAzanVol` | azan media volume, `5` / `8` / `11` / `15` (Android's 0–15 scale); empty = leave the phone's volume |
 | `%EsDhuha` | `off` = no Dhuha notification |
 | `%EsPuasa` | `all` (default), `isnin` (Monday and Thursday only), `khas` (the special days only) or `off` |

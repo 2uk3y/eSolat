@@ -7,13 +7,16 @@
 //   need_next = 1  -> it is December and next year's data isn't here yet, so
 //                      try to fetch it (after the notification is updated);
 //                      next_body is the POST body for that request
-// It also sets the azan sounds: the actions after it download
-// eSolat/azan/<EsBunyiAzan> (and Subuh) when missing, so these must be file
-// names from the list; empty or anything else becomes the default (the first).
+// It also sets the azan sounds: EsBunyiAzan / EsBunyiSubuh must be file names
+// from the list (empty or anything else becomes the default, the first).
+//   dl_azan / dl_subuh = 1 -> that sound isn't downloaded yet, so the actions
+//                            after this download eSolat/azan/<file>
 // ---------------------------------------------------------------------------
 
 if (g('EsBunyiAzan') !== chosenSound(false)) setGlobal('EsBunyiAzan', chosenSound(false));
 if (g('EsBunyiSubuh') !== chosenSound(true)) setGlobal('EsBunyiSubuh', chosenSound(true));
+putLocal('dl_azan', chosenSound(false) && !soundHere(false) ? '1' : '0');
+putLocal('dl_subuh', chosenSound(true) && !soundHere(true) ? '1' : '0');
 
 var zone = g('EsZone');
 

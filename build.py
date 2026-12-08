@@ -240,10 +240,6 @@ def http_get(url, save_to, **kw):
     return http_request(url, save_to, method=HTTP_GET, **kw)
 
 
-def test_file_exists(path, var, **kw):
-    return A(342, [Int('arg0', 5), Str('arg1', path), Str('arg2', var), Int('arg3', 0), Int('arg4', 1)], cont=True, **kw)
-
-
 def create_dir(path, **kw):
     # Create Directory (with parents); fine if it is already there.
     return A(409, [Str('arg0', path), Int('arg1', 1), Int('arg2', 0)], cont=True, **kw)
@@ -401,38 +397,38 @@ def result_dialog(button, cond=None):
 
 SETTINGS_LOCALS = ['%set_items', '%set_done', '%set_show', '%set_refresh', '%set_close', '%set_msg',
                    '%set_kind', '%sub_title', '%sub_items', '%set_more',
-                   '%res_title', '%res_items', '%dl_file', '%dl_name', '%dl_ada', '%dl_ok']
+                   '%res_title', '%res_items', '%dl_file', '%dl_name', '%dl_key', '%dl_need', '%dl_ok']
 # Action number of 'Senarai kedua' in the Tetapan task: after the clears and
 # the 7 main-menu actions (checked by the tests).
 SECOND_LIST = len(SETTINGS_LOCALS) + 8
 
 
-def chosen_azan_download(glob, exists, label):
+def chosen_azan_download(glob, need, label):
     """The azan sound (global EsBunyiAzan / EsBunyiSubuh, a file name from
-    audio/azan, set by prepare.js): download it into eSolat/azan if it isn't there,
-    delete a failed download, and leave whether it is there in the local
-    `exists` (true/false) for run.js."""
-    path, chosen = AZAN_PHONE_DIR + glob, [(glob, IS_SET, '')]
-    get = chosen + [(exists, MATCH, 'false')]
+    audio/azan, set by prepare.js): when prepare.js says it isn't downloaded
+    yet (local `need` = 1), download it into eSolat/azan. A good download
+    (HTTP 200, no error) records the name in <global>Ok; a failed one is
+    deleted and tried again next run. (No Test File: a test that fails clears
+    its variable rather than setting it to false.)"""
+    path, get, ok = AZAN_PHONE_DIR + glob, [(need, MATCH, '1')], need + '_ok'
     return [
-        test_file_exists(path, exists, cond=chosen),
         create_dir(AZAN_PHONE_DIR.rstrip('/'), cond=get),
         var_clear('%err', cond=get),
         var_clear('%http_response_code', cond=get),
+        var_clear(ok, cond=get),
         http_get(AZAN_DIR_URL + glob, path, follow_redirects=True, timeout=300, label=label, cond=get),
-        delete_file(path, cond=get + [('%http_response_code', NOT_MATCH, '200')]),
-        delete_file(path, cond=get + [('%err', IS_SET, '')]),
-        test_file_exists(path, exists, cond=get),
+        var_set(ok, '1', cond=get + [('%http_response_code', MATCH, '200'), ('%err', NOT_SET, '')]),
+        var_set(glob + 'Ok', glob, cond=get + [(ok, MATCH, '1')]),
+        delete_file(path, cond=get + [(ok, NOT_MATCH, '1')]),
     ]
 
 
 def sound_dl_steps(cond):
-    # Tetapan > Bunyi azan: fetch the sound just chosen if it isn't here yet
-    # (sound_dl.js reports the result).
+    # Tetapan > Bunyi azan: fetch the sound just chosen if it isn't downloaded
+    # yet (dl_need, from settings_apply.js); sound_dl.js records and reports it.
     path = AZAN_PHONE_DIR + '%dl_file'
-    get = cond + [('%dl_ada', MATCH, 'false')]
+    get = cond + [('%dl_need', MATCH, '1')]
     return [
-        test_file_exists(path, '%dl_ada', cond=cond),
         flash('eSolat: memuat turun bunyi azan...', cond=get),
         create_dir(AZAN_PHONE_DIR.rstrip('/'), cond=get),
         var_clear('%err', cond=get),
@@ -440,7 +436,7 @@ def sound_dl_steps(cond):
         http_get(AZAN_DIR_URL + '%dl_file', path, follow_redirects=True, timeout=300,
                  label='Muat turun bunyi azan', cond=get),
         var_set('%dl_ok', '1', cond=get + [('%http_response_code', MATCH, '200'), ('%err', NOT_SET, '')]),
-        delete_file(path, cond=get + [('%dl_ok', NOT_SET, '')]),
+        delete_file(path, cond=get + [('%dl_ok', NOT_MATCH, '1')]),
         javascriptlet('sound_dl', 'Keputusan muat turun', cond=cond),
     ]
 
@@ -453,8 +449,8 @@ TASKS = [
         flash('eSolat: memuat turun data waktu solat...', cond=DL_FLAG),
         delete_file('eSolat/muat_turun.json', cond=DL_FLAG),
         esolat_download(cond=DL_FLAG),
-        *chosen_azan_download('%EsBunyiAzan', '%bunyi_ada', 'Muat turun bunyi azan'),
-        *chosen_azan_download('%EsBunyiSubuh', '%subuh_ada', 'Muat turun bunyi azan Subuh'),
+        *chosen_azan_download('%EsBunyiAzan', '%dl_azan', 'Muat turun bunyi azan'),
+        *chosen_azan_download('%EsBunyiSubuh', '%dl_subuh', 'Muat turun bunyi azan Subuh'),
         javascriptlet('run', 'Kira waktu solat'),
         # After the notification is up: December fetch of next year's data.
         delete_file(NEXT_TMP, cond=NEXT_FLAG),
