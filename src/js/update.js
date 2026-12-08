@@ -22,4 +22,4 @@ function updateMessage() {
     ' disimpan di ' + UPDATE_FILE + '. Import dalam Tasker untuk kemas kini.';
 }
 
-setLocal('update_msg', updateMessage());
+putLocal('update_msg', updateMessage());

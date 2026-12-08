@@ -7,4 +7,4 @@ if (state) {
     .filter(function (code) { return code.indexOf(state[0]) === 0; })
     .map(function (code) { return code + ' - ' + ZONES[code]; });
 }
-setLocal('zone_items', items.join('|'));
+putLocal('zone_items', items.join('|'));

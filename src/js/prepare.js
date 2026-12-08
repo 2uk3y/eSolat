@@ -25,9 +25,9 @@ if (zone && !ZONES[zone]) {
 }
 
 if (!zone) {
-  setLocal('need_zone', '1');
-  setLocal('need_dl', '0');
-  setLocal('need_next', '0');
+  putLocal('need_zone', '1');
+  putLocal('need_dl', '0');
+  putLocal('need_next', '0');
 } else {
   if (g('EsZoneName') !== ZONES[zone]) setGlobal('EsZoneName', ZONES[zone]);
   if (!g('EsAzan')) setGlobal('EsAzan', 'on');
@@ -37,14 +37,14 @@ if (!zone) {
   var have = indexYear(readJson(dataPath(zone, year)), zone, year);
   var force = g('EsForce') === '1';
 
-  setLocal('need_zone', '0');
-  setLocal('need_dl', (!have || force) ? '1' : '0');
+  putLocal('need_zone', '0');
+  putLocal('need_dl', (!have || force) ? '1' : '0');
 
   // JAKIM publishes next year's times some time in December. Fetching them
   // early means 1 January needs no internet. Until they're out the API
   // answers NO_RECORD (a few hundred bytes), so trying on every run is cheap.
   var ny = year + 1;
   var haveNext = esNow().getMonth() !== 11 || indexYear(readJson(dataPath(zone, ny)), zone, ny);
-  setLocal('need_next', haveNext ? '0' : '1');
-  setLocal('next_body', 'datestart=' + ny + '-01-01&dateend=' + ny + '-12-31');
+  putLocal('need_next', haveNext ? '0' : '1');
+  putLocal('next_body', 'datestart=' + ny + '-01-01&dateend=' + ny + '-12-31');
 }

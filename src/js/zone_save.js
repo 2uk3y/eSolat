@@ -4,7 +4,7 @@ if (ZONES[code]) {
   setGlobal('EsZone', code);
   setGlobal('EsZoneName', ZONES[code]);
   setGlobal('EsLastAlert', '');
-  setLocal('zone_ok', '1');
+  putLocal('zone_ok', '1');
 } else {
-  setLocal('zone_ok', '0');
+  putLocal('zone_ok', '0');
 }

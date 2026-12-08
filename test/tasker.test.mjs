@@ -26,7 +26,15 @@ function tasker({ now, globals = {}, locals = {}, files = {} }) {
     writeFile: (p, t) => { state.files[p] = t; },
     performTask: (name, prio, par1) => { state.tasks.push(par1 ? [name, par1] : [name]); },
   };
-  state.run = (name) => { vm.runInNewContext(script(name), ctx); return state; };
+  // Like Tasker: the task's existing locals go into the script as JS
+  // variables, and come back out when it ends (over any setLocal).
+  state.run = (name) => {
+    const names = Object.keys(state.locals);
+    for (const n of names) ctx[n] = state.locals[n];
+    vm.runInNewContext(script(name), ctx);
+    for (const n of names) { state.locals[n] = String(ctx[n]); delete ctx[n]; }
+    return state;
+  };
   return state;
 }
 
@@ -644,6 +652,49 @@ test('settings: WiFi with nothing to add or remove just explains', () => {
   }
 });
 
+// The Tetapan task loops: menu -> pick -> (second list -> apply) -> menu.
+// Without clearing between passes (the Tasker task does clear, this checks
+// the scripts are right even if it didn't).
+function settingsLoop(globals, picks) {
+  const s = tasker({ now: '2026-12-07T09:00:00', globals: { ...BASE, ...globals } });
+  const menus = [], subs = [];
+  for (const [first, second] of picks) {
+    s.run('settings_menu');
+    const menu = s.locals.set_items.split('|');
+    menus.push(menu);
+    s.locals.ld_selected = menu.find((m) => m.startsWith(first));
+    s.run('settings_pick');
+    if (s.locals.set_done === '1') { subs.push(null); continue; }
+    const sub = s.locals.sub_items.split('|');
+    subs.push(sub);
+    if (second === 'Batal') { delete s.locals.ld_selected; continue; }
+    s.locals.ld_selected = sub.find((m) => m.startsWith(second));
+    s.run('settings_apply');
+  }
+  s.run('settings_menu');
+  menus.push(s.locals.set_items.split('|'));
+  return { s, menus, subs };
+}
+
+test('settings: the menu shows the new value straight after a change', () => {
+  const { s, menus } = settingsLoop({}, [['Azan'], ['Azan'], ['Peringatan', '20']]);
+  assert.deepEqual(menus.map((m) => m[0]), ['Azan: Hidup', 'Azan: Mati (notifikasi sahaja)', 'Azan: Hidup', 'Azan: Hidup']);
+  assert.equal(menus[3][1], 'Peringatan: 20 minit sebelum');
+  assert.equal(s.locals.set_refresh, '1', 'a new reminder time refreshes the main task');
+});
+
+test('settings: after Batal, the next second list is the one picked (not the last one)', () => {
+  const g = { WIFII: WIFI_SCAN, EsPeringatan: '10' };
+  const a = settingsLoop(g, [['WiFi', 'Batal'], ['Peringatan', 'Batal']]);
+  assert.match(a.subs[0][0], /^Tambah: /);
+  assert.equal(a.subs[1][0], 'Mati');
+  assert.equal(a.s.locals.set_kind, 'remind');
+  const b = settingsLoop(g, [['Peringatan', 'Batal'], ['WiFi', 'Tambah: OFFICE_STAFF']]);
+  assert.match(b.subs[1][0], /^Tambah: /);
+  assert.equal(b.s.globals.EsSenyapWifi, 'OFFICE_STAFF');
+  assert.equal(b.s.globals.EsPeringatan, '10', 'Peringatan untouched');
+});
+
 test('settings: Zon opens the zone picker', () => {
   const { s, sub } = settings({}, ['Zon']);
   assert.equal(sub, null);
@@ -657,7 +708,7 @@ test('build: Tetapan goes back to its first action (the main menu) after a chang
   const start = xml.indexOf('<nme>eSolat Tetapan</nme><pri>');     // the task, not the profile
   const task = xml.slice(start, xml.indexOf('</Task>', start));
   const acts = task.split('<Action ').slice(1);
-  assert.match(acts[0], /<label>Menu tetapan<\/label>/);
+  assert.match(acts[0], /<code>549<\/code><label>Kosongkan<\/label><Str sr="arg0" ve="3">%set_items<\/Str>/);
   const last = acts[acts.length - 1];
   assert.match(last, /<code>135<\/code><label>Menu semula<\/label><Int sr="arg0" val="0"\/><Int sr="arg1" val="1"\/>/);
   assert.ok(!last.includes('<ConditionList'), 'the final Goto always runs');

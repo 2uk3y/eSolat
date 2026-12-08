@@ -1,5 +1,5 @@
 (function () {
-var ES_BUILD = '2026-12-08 11:34';
+var ES_BUILD = '2026-12-08 11:53';
 // ===== common.js =====
 // ---------------------------------------------------------------------------
 // eSolat - shared helpers. build.py prepends this file to every JavaScriptlet
@@ -39,6 +39,19 @@ function clean(v) {
 }
 function g(name) { try { return clean(global(name)); } catch (e) { return ''; } }
 function l(name) { try { return clean(local(name)); } catch (e) { return ''; } }
+
+// Set a Tasker local variable. Use this, never setLocal() directly.
+// Tasker hands a task's existing locals to a JavaScriptlet as JS variables and
+// copies them back when it ends, which puts the OLD value back over setLocal()
+// for a local that already existed. Seen on the phone 2026-12-08: the Tetapan
+// menu, which loops, kept showing old values and the previous second list.
+// So the JS copy is set too.
+var JS_GLOBAL = (function () { return this; })();
+function putLocal(name, value) {
+  value = String(value);
+  setLocal(name, value);
+  try { if (JS_GLOBAL && name in JS_GLOBAL) JS_GLOBAL[name] = value; } catch (e) { /* no JS copy */ }
+}
 
 function esNow() {
   // __ES_NOW__ only exists in the Node test harness.
@@ -299,25 +312,25 @@ function azanOn() { return g('EsAzan').toLowerCase() !== 'off'; }
 function remindLabel(n) { return n ? n + ' minit sebelum' : 'Mati'; }
 
 function finish(msg, refresh, close) {
-  setLocal('set_done', '1');
-  setLocal('set_close', close ? '1' : '0');
-  setLocal('set_msg', msg || '-');
-  setLocal('set_show', msg ? '1' : '0');
-  setLocal('set_refresh', refresh ? '1' : '0');
+  putLocal('set_done', '1');
+  putLocal('set_close', close ? '1' : '0');
+  putLocal('set_msg', msg || '-');
+  putLocal('set_show', msg ? '1' : '0');
+  putLocal('set_refresh', refresh ? '1' : '0');
 }
 
 // ===== settings_pick.js =====
 // eSolat Tetapan, step 2: act on the main menu choice, or set up a second list.
 var sel = l('ld_selected');
-setLocal('set_done', '0');
-setLocal('set_show', '0');
-setLocal('set_refresh', '0');
-setLocal('set_close', '0');
+putLocal('set_done', '0');
+putLocal('set_show', '0');
+putLocal('set_refresh', '0');
+putLocal('set_close', '0');
 
 function sub(kind, title, items) {
-  setLocal('set_kind', kind);
-  setLocal('sub_title', title);
-  setLocal('sub_items', items.join('|'));
+  putLocal('set_kind', kind);
+  putLocal('sub_title', title);
+  putLocal('sub_items', items.join('|'));
 }
 
 if (sel.indexOf(MENU_AZAN) === 0) {

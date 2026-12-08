@@ -25,9 +25,9 @@ function azanOn() { return g('EsAzan').toLowerCase() !== 'off'; }
 function remindLabel(n) { return n ? n + ' minit sebelum' : 'Mati'; }
 
 function finish(msg, refresh, close) {
-  setLocal('set_done', '1');
-  setLocal('set_close', close ? '1' : '0');
-  setLocal('set_msg', msg || '-');
-  setLocal('set_show', msg ? '1' : '0');
-  setLocal('set_refresh', refresh ? '1' : '0');
+  putLocal('set_done', '1');
+  putLocal('set_close', close ? '1' : '0');
+  putLocal('set_msg', msg || '-');
+  putLocal('set_show', msg ? '1' : '0');
+  putLocal('set_refresh', refresh ? '1' : '0');
 }

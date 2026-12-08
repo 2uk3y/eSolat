@@ -302,6 +302,8 @@ DL_FLAG = [('%need_dl', MATCH, '1')]
 ZONE_FLAG = [('%need_zone', MATCH, '1')]
 NEXT_FLAG = [('%need_next', MATCH, '1')]
 SUB_FLAG = [('%set_done', NOT_MATCH, '1')]
+SETTINGS_LOCALS = ['%set_items', '%set_done', '%set_show', '%set_refresh', '%set_close', '%set_msg',
+                   '%set_kind', '%sub_title', '%sub_items']
 
 
 def azan_download(path, url, marker, label):
@@ -476,6 +478,9 @@ TASKS = [
         flash('%update_msg'),
     ]),
     (910, T_SETTINGS, [
+        # Start of each loop (the Goto actions below come back here): clear what
+        # the last pass set, so nothing from it carries over.
+        *[var_clear(v, label='Kosongkan' if i == 0 else None) for i, v in enumerate(SETTINGS_LOCALS)],
         javascriptlet('settings_menu', 'Menu tetapan'),
         array_set('%setitems', '%set_items'),
         var_clear('%ld_selected'),

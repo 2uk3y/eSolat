@@ -1,14 +1,14 @@
 // eSolat Tetapan, step 2: act on the main menu choice, or set up a second list.
 var sel = l('ld_selected');
-setLocal('set_done', '0');
-setLocal('set_show', '0');
-setLocal('set_refresh', '0');
-setLocal('set_close', '0');
+putLocal('set_done', '0');
+putLocal('set_show', '0');
+putLocal('set_refresh', '0');
+putLocal('set_close', '0');
 
 function sub(kind, title, items) {
-  setLocal('set_kind', kind);
-  setLocal('sub_title', title);
-  setLocal('sub_items', items.join('|'));
+  putLocal('set_kind', kind);
+  putLocal('sub_title', title);
+  putLocal('sub_items', items.join('|'));
 }
 
 if (sel.indexOf(MENU_AZAN) === 0) {

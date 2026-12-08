@@ -1,5 +1,5 @@
 (function () {
-var ES_BUILD = '2026-12-08 11:34';
+var ES_BUILD = '2026-12-08 11:53';
 // ===== common.js =====
 // ---------------------------------------------------------------------------
 // eSolat - shared helpers. build.py prepends this file to every JavaScriptlet
@@ -39,6 +39,19 @@ function clean(v) {
 }
 function g(name) { try { return clean(global(name)); } catch (e) { return ''; } }
 function l(name) { try { return clean(local(name)); } catch (e) { return ''; } }
+
+// Set a Tasker local variable. Use this, never setLocal() directly.
+// Tasker hands a task's existing locals to a JavaScriptlet as JS variables and
+// copies them back when it ends, which puts the OLD value back over setLocal()
+// for a local that already existed. Seen on the phone 2026-12-08: the Tetapan
+// menu, which loops, kept showing old values and the previous second list.
+// So the JS copy is set too.
+var JS_GLOBAL = (function () { return this; })();
+function putLocal(name, value) {
+  value = String(value);
+  setLocal(name, value);
+  try { if (JS_GLOBAL && name in JS_GLOBAL) JS_GLOBAL[name] = value; } catch (e) { /* no JS copy */ }
+}
 
 function esNow() {
   // __ES_NOW__ only exists in the Node test harness.
@@ -273,5 +286,5 @@ var ZONES = {
 
 // ===== zone_states.js =====
 // eSolat zone picker, step 1: state names for the first list dialog -> state_items
-setLocal('state_items', STATES.map(function (s) { return s[1]; }).join('|'));
+putLocal('state_items', STATES.map(function (s) { return s[1]; }).join('|'));
 })();

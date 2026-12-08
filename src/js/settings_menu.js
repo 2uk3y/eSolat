@@ -7,4 +7,4 @@ var items = [
   MENU_WIFI + (wifi.length ? wifi.join(', ') : 'tiada')
 ];
 if (zone && ZONES[zone]) items.push(MENU_ZONE + zone + ' - ' + ZONES[zone]);
-setLocal('set_items', items.join('|'));
+putLocal('set_items', items.join('|'));

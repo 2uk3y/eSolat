@@ -1,5 +1,5 @@
 (function () {
-var ES_BUILD = '2026-12-08 11:34';
+var ES_BUILD = '2026-12-08 11:53';
 // ===== common.js =====
 // ---------------------------------------------------------------------------
 // eSolat - shared helpers. build.py prepends this file to every JavaScriptlet
@@ -39,6 +39,19 @@ function clean(v) {
 }
 function g(name) { try { return clean(global(name)); } catch (e) { return ''; } }
 function l(name) { try { return clean(local(name)); } catch (e) { return ''; } }
+
+// Set a Tasker local variable. Use this, never setLocal() directly.
+// Tasker hands a task's existing locals to a JavaScriptlet as JS variables and
+// copies them back when it ends, which puts the OLD value back over setLocal()
+// for a local that already existed. Seen on the phone 2026-12-08: the Tetapan
+// menu, which loops, kept showing old values and the previous second list.
+// So the JS copy is set too.
+var JS_GLOBAL = (function () { return this; })();
+function putLocal(name, value) {
+  value = String(value);
+  setLocal(name, value);
+  try { if (JS_GLOBAL && name in JS_GLOBAL) JS_GLOBAL[name] = value; } catch (e) { /* no JS copy */ }
+}
 
 function esNow() {
   // __ES_NOW__ only exists in the Node test harness.
@@ -299,9 +312,9 @@ if (zone && !ZONES[zone]) {
 }
 
 if (!zone) {
-  setLocal('need_zone', '1');
-  setLocal('need_dl', '0');
-  setLocal('need_next', '0');
+  putLocal('need_zone', '1');
+  putLocal('need_dl', '0');
+  putLocal('need_next', '0');
 } else {
   if (g('EsZoneName') !== ZONES[zone]) setGlobal('EsZoneName', ZONES[zone]);
   if (!g('EsAzan')) setGlobal('EsAzan', 'on');
@@ -311,15 +324,15 @@ if (!zone) {
   var have = indexYear(readJson(dataPath(zone, year)), zone, year);
   var force = g('EsForce') === '1';
 
-  setLocal('need_zone', '0');
-  setLocal('need_dl', (!have || force) ? '1' : '0');
+  putLocal('need_zone', '0');
+  putLocal('need_dl', (!have || force) ? '1' : '0');
 
   // JAKIM publishes next year's times some time in December. Fetching them
   // early means 1 January needs no internet. Until they're out the API
   // answers NO_RECORD (a few hundred bytes), so trying on every run is cheap.
   var ny = year + 1;
   var haveNext = esNow().getMonth() !== 11 || indexYear(readJson(dataPath(zone, ny)), zone, ny);
-  setLocal('need_next', haveNext ? '0' : '1');
-  setLocal('next_body', 'datestart=' + ny + '-01-01&dateend=' + ny + '-12-31');
+  putLocal('need_next', haveNext ? '0' : '1');
+  putLocal('next_body', 'datestart=' + ny + '-01-01&dateend=' + ny + '-12-31');
 }
 })();
