@@ -3,7 +3,15 @@ var kind = l('set_kind');
 var sel = l('ld_selected');
 if (sel.slice(-TICK.length) === TICK) sel = sel.slice(0, -TICK.length);
 
-if (kind === 'remind') {
+if (kind === 'azan') {
+  var on = sel === AZAN_ON;
+  if (on !== azanOn()) {
+    setGlobal('EsAzan', on ? 'on' : 'off');
+    finish(on ? 'Azan dihidupkan' : 'Azan dimatikan: notifikasi sahaja', false);
+  } else {
+    finish('', false);
+  }
+} else if (kind === 'remind') {
   var n = parseInt(sel, 10);
   setGlobal('EsPeringatan', n > 0 ? String(n) : 'off');
   finish('Peringatan: ' + remindLabel(remindMinutes()), true);

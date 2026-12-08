@@ -281,6 +281,29 @@ test('run: 1 Jan, download failed -> error notification and retry in 30 min', ()
   assert.deepEqual(taskNames(s), ['eSolat Jadual']);
 });
 
+test('run: muat_msg says how a Muat Semula went', () => {
+  const ok = tasker({ now: '2026-12-07T09:00:00', globals: BASE, locals: { need_dl: '1' },
+    files: { ...HAVE_2026, 'eSolat/muat_turun.json': HAVE_2026['eSolat/SGR01_2026.json'] } }).run('run');
+  assert.equal(ok.locals.muat_msg, 'Data waktu solat 2026 bagi zon SGR01 telah dimuat turun semula.');
+  const kept = tasker({ now: '2026-12-07T09:00:00', globals: BASE, locals: { need_dl: '1' }, files: HAVE_2026 }).run('run');
+  assert.match(kept.locals.muat_msg, /^Muat turun gagal\. .*Data sedia ada masih digunakan\.$/);
+  const none = tasker({ now: '2027-01-01T00:01:00', globals: BASE, locals: { need_dl: '1' }, files: HAVE_2026 }).run('run');
+  assert.match(none.locals.muat_msg, /tidak dapat dimuat turun/);
+});
+
+test('build: zone picker goes back to Tetapan; Muat Semula and Kemas Kini use popups', () => {
+  const xml = fs.readFileSync(path.join(ROOT, 'dist/eSolat.prj.xml'), 'utf8');
+  const task = (name) => { const i = xml.indexOf(`<nme>${name}</nme><pri>`); return xml.slice(i, xml.indexOf('</Task>', i)); };
+  const zone = task('eSolat Pilih Zon');
+  assert.equal((zone.match(/<Str sr="arg0" ve="3">eSolat Tetapan<\/Str>/g) || []).length, 3, 'Batal, bad zone, saved');
+  assert.match(zone, /<label>Kembali ke negeri<\/label><Int sr="arg0" val="0"\/><Int sr="arg1" val="1"\/>/);
+  assert.match(task('eSolat Muat Semula'), /<Str sr="arg2" ve="3">muat<\/Str>/);
+  assert.match(task('eSolat'), /<code>550<\/code><label>Keputusan Muat Semula<\/label><Str sr="arg0" ve="3">eSolat<\/Str><Str sr="arg1" ve="3">%muat_msg<\/Str>/);
+  const upd = task('eSolat Kemas Kini');
+  assert.match(upd, /<code>550<\/code><label>Keputusan Kemas Kini<\/label><Str sr="arg0" ve="3">eSolat<\/Str><Str sr="arg1" ve="3">%update_msg<\/Str>/);
+  assert.doesNotMatch(upd, /<code>548<\/code>/, 'no toast');
+});
+
 test('run: valid download is saved under zone_year and used', () => {
   const s = tasker({ now: '2026-12-07T09:00:00', globals: { ...BASE, EsForce: '1' }, locals: { need_dl: '1' },
     files: { 'eSolat/muat_turun.json': FIXTURE } }).run('run');
@@ -603,12 +626,17 @@ test('settings: menu shows the current values', () => {
   assert.deepEqual(off.slice(0, 3), ['Azan: Mati (notifikasi sahaja)', 'Peringatan: Mati', 'WiFi senyap: tiada']);
 });
 
-test('settings: Azan toggles straight away, no second list', () => {
-  const { s, sub } = settings({}, ['Azan']);
-  assert.equal(sub, null);
+test('settings: Azan offers Hidup and Mati, ticking the current one', () => {
+  const { s, sub } = settings({}, ['Azan', 'Mati']);
+  assert.deepEqual(sub, ['Hidup ✓', 'Mati (notifikasi sahaja)']);
   assert.equal(s.globals.EsAzan, 'off');
   assert.equal(s.locals.set_show, '1');
-  assert.equal(settings({ EsAzan: 'off' }, ['Azan']).s.globals.EsAzan, 'on');
+  const on = settings({ EsAzan: 'off' }, ['Azan', 'Hidup']);
+  assert.deepEqual(on.sub, ['Hidup', 'Mati (notifikasi sahaja) ✓']);
+  assert.equal(on.s.globals.EsAzan, 'on');
+  const same = settings({}, ['Azan', 'Hidup']);
+  assert.equal(same.s.globals.EsAzan, 'on');
+  assert.equal(same.s.locals.set_show, '0', 'no message when nothing changed');
 });
 
 test('settings: Peringatan list ticks the current value, saves the new one and refreshes', () => {
@@ -678,7 +706,7 @@ function settingsLoop(globals, picks) {
 }
 
 test('settings: the menu shows the new value straight after a change', () => {
-  const { s, menus } = settingsLoop({}, [['Azan'], ['Azan'], ['Peringatan', '20']]);
+  const { s, menus } = settingsLoop({}, [['Azan', 'Mati'], ['Azan', 'Hidup'], ['Peringatan', '20']]);
   assert.deepEqual(menus.map((m) => m[0]), ['Azan: Hidup', 'Azan: Mati (notifikasi sahaja)', 'Azan: Hidup', 'Azan: Hidup']);
   assert.equal(menus[3][1], 'Peringatan: 20 minit sebelum');
   assert.equal(s.locals.set_refresh, '1', 'a new reminder time refreshes the main task');
@@ -696,12 +724,12 @@ test('settings: after Batal, the next second list is the one picked (not the las
   assert.equal(b.s.globals.EsPeringatan, '10', 'Peringatan untouched');
 });
 
-test('settings: Zon opens the zone picker', () => {
+test('settings: Zon opens the zone picker, telling it to come back to Tetapan', () => {
   const { s, sub } = settings({}, ['Zon']);
   assert.equal(sub, null);
-  assert.deepEqual(taskNames(s), ['eSolat Pilih Zon']);
+  assert.deepEqual(s.tasks, [['eSolat Pilih Zon', 'tetapan']]);
   assert.equal(s.locals.set_close, '1', 'Tetapan closes: the zone picker shows its own dialogs');
-  assert.equal(settings({}, ['Azan']).s.locals.set_close, '0', 'other choices go back to the menu');
+  assert.equal(settings({}, ['Azan', 'Mati']).s.locals.set_close, '0', 'other choices go back to the menu');
 });
 
 test('settings: Muat Semula and Kemas Kini run their tasks and close the menu', () => {

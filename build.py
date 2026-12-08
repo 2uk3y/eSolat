@@ -182,6 +182,13 @@ def flash(text, **kw):
                    Str('arg6'), Str('arg7'), Str('arg8'), Int('arg9', 1)], **kw)
 
 
+def popup(text, title='eSolat', timeout=30, **kw):
+    # Popup: arg0 title, arg1 text, arg2 background image, arg3 layout, arg4 timeout (s),
+    # arg5 show over keyguard. Tap outside it to close.
+    return A(550, [Str('arg0', title), Str('arg1', text), Str('arg2'), Str('arg3', 'Popup'), Int('arg4', timeout),
+                   Int('arg5', 1)], **kw)
+
+
 def var_set(name, value, **kw):
     return A(547, [Str('arg0', name), Str('arg1', value), Int('arg2', 0), Int('arg3', 0), Int('arg4', 0),
                    Int('arg5', 3), Int('arg6', 0)], **kw)
@@ -339,6 +346,12 @@ DL_FLAG = [('%need_dl', MATCH, '1')]
 ZONE_FLAG = [('%need_zone', MATCH, '1')]
 NEXT_FLAG = [('%need_next', MATCH, '1')]
 SUB_FLAG = [('%set_done', NOT_MATCH, '1')]
+# The main task run by Muat Semula (par1 = muat) says what happened in popups.
+MUAT = [('%par1', MATCH, 'muat')]
+NOT_MUAT = [('%par1', NOT_MATCH, 'muat')]
+# The zone picker opened from Tetapan (par1 = tetapan) goes back to the menu.
+FROM_SETTINGS = [('%par1', MATCH, 'tetapan')]
+NOT_FROM_SETTINGS = [('%par1', NOT_MATCH, 'tetapan')]
 SETTINGS_LOCALS = ['%set_items', '%set_done', '%set_show', '%set_refresh', '%set_close', '%set_msg',
                    '%set_kind', '%sub_title', '%sub_items']
 
@@ -367,7 +380,8 @@ TASKS = [
         javascriptlet('prepare', 'Sediakan'),
         perform_task(T_ZONE, cond=ZONE_FLAG),
         stop(cond=ZONE_FLAG),
-        flash('eSolat: memuat turun data waktu solat...', cond=DL_FLAG),
+        flash('eSolat: memuat turun data waktu solat...', cond=DL_FLAG + NOT_MUAT),
+        popup('Memuat turun data waktu solat...', timeout=3, label='Mesej muat turun', cond=DL_FLAG + MUAT),
         delete_file('eSolat/muat_turun.json', cond=DL_FLAG),
         http_get(ESOLAT_URL, 'eSolat/muat_turun.json',
                  query='r:esolatApi/takwimsolat\nperiod:year\nzone:%EsZone',
@@ -375,6 +389,7 @@ TASKS = [
         *azan_download('eSolat/azan.mp3', AZAN_URL, 'EsAzanFile', 'Muat turun azan'),
         *azan_download('eSolat/azanFajr.mp3', AZAN_FAJR_URL, 'EsFajrFile', 'Muat turun azan Subuh'),
         javascriptlet('run', 'Kira waktu solat'),
+        popup('%muat_msg', label='Keputusan Muat Semula', cond=MUAT),
         # After the notification is up: December fetch of next year's data.
         delete_file(NEXT_TMP, cond=NEXT_FLAG),
         http_request(ESOLAT_URL, NEXT_TMP, method=HTTP_POST,
@@ -389,19 +404,23 @@ TASKS = [
         var_clear('%ld_selected'),
         var_clear('%ld_button'),
         list_dialog('Pilih Negeri', '%states', 'Batal', label='Dialog negeri'),
-        flash('Pemilihan zon dibatalkan', cond=[('%ld_selected', NOT_SET, '')]),
+        # Batal: back to the Tetapan menu if it opened the picker.
+        perform_task(T_SETTINGS, cond=[('%ld_selected', NOT_SET, '')] + FROM_SETTINGS),
+        flash('Pemilihan zon dibatalkan', cond=[('%ld_selected', NOT_SET, '')] + NOT_FROM_SETTINGS),
         stop(cond=[('%ld_selected', NOT_SET, '')]),
         javascriptlet('zone_list', 'Senarai zon'),
         array_set('%zones', '%zone_items'),
         var_clear('%ld_selected'),
         var_clear('%ld_button'),
         list_dialog('Pilih Zon', '%zones', 'Batal', label='Dialog zon'),
-        flash('Pemilihan zon dibatalkan', cond=[('%ld_selected', NOT_SET, '')]),
-        stop(cond=[('%ld_selected', NOT_SET, '')]),
+        # Batal: back to the list of states (action 1).
+        goto(1, label='Kembali ke negeri', cond=[('%ld_selected', NOT_SET, '')]),
         javascriptlet('zone_save', 'Simpan zon'),
+        perform_task(T_SETTINGS, cond=[('%zone_ok', NOT_MATCH, '1')] + FROM_SETTINGS),
         stop(cond=[('%zone_ok', NOT_MATCH, '1')]),
         flash('Zon solat: %EsZone'),
         perform_task(T_MAIN),
+        perform_task(T_SETTINGS, label='Kembali ke Tetapan', cond=FROM_SETTINGS),
     ]),
     (903, T_TABLE, [
         # Buttons: Tetapan always; Muat Semula too while run.js shows an error
@@ -476,14 +495,14 @@ TASKS = [
     ]),
     (907, T_REFRESH, [
         var_set('%EsForce', '1'),
-        perform_task(T_MAIN),
+        perform_task(T_MAIN, par1='muat'),
     ]),
     (908, T_UPDATE, [
-        flash('eSolat: memuat turun versi terkini...'),
+        popup('Memuat turun versi terkini...', timeout=3, label='Mesej muat turun'),
         delete_file(UPDATE_FILE),
         http_get(PROJECT_URL, UPDATE_FILE, follow_redirects=True, label='Muat turun projek'),
         javascriptlet('update', 'Semak versi'),
-        flash('%update_msg'),
+        popup('%update_msg', label='Keputusan Kemas Kini'),
     ]),
     (910, T_SETTINGS, [
         # Start of each loop (the Goto actions below come back here): clear what

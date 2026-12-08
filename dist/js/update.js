@@ -1,5 +1,5 @@
 (function () {
-var ES_BUILD = '2026-12-08 12:25';
+var ES_BUILD = '2026-12-08 12:42';
 // ===== common.js =====
 // ---------------------------------------------------------------------------
 // eSolat - shared helpers. build.py prepends this file to every JavaScriptlet
@@ -211,7 +211,7 @@ function updateMessage() {
   try { text = readFile(UPDATE_FILE) || ''; } catch (e) { text = ''; }
   var m = /ES_BUILD = '([^']+)'/.exec(text);
   if (text.indexOf('<TaskerData') < 0 || !m) {
-    return 'eSolat: kemas kini gagal dimuat turun. Semak sambungan internet.';
+    return 'Kemas kini gagal dimuat turun. Semak sambungan internet.';
   }
   var latest = m[1];
   var current = g('EsVersion');

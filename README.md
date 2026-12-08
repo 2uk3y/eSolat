@@ -111,10 +111,12 @@ comes.
 ## Settings
 
 Tap **Tetapan** on the timetable notification (or the notification itself):
-turn azan on or off, pick the reminder minutes, add a WiFi the phone can see
+set azan Hidup or Mati, pick the reminder minutes, add a WiFi the phone can see
 (connected or nearby) to (or remove one from) the silent list, or change zone.
-**Muat Semula** re-downloads this year's data, and **Kemas Kini** fetches the
-latest project (the menu shows the installed build). It edits these Tasker
+After each change (or Batal) the menu comes back with the new value; the zone
+picker returns to it too. **Muat Semula** re-downloads this year's data, and
+**Kemas Kini** fetches the latest project (the menu shows the installed
+build); both show their result in a popup. It edits these Tasker
 global variables, which can still be set by hand:
 
 | Variable | Meaning |

@@ -2,7 +2,7 @@
 var wifi = quietList();
 var zone = g('EsZone');
 var items = [
-  MENU_AZAN + (azanOn() ? 'Hidup' : 'Mati (notifikasi sahaja)'),
+  MENU_AZAN + (azanOn() ? AZAN_ON : AZAN_OFF),
   MENU_REMIND + remindLabel(remindMinutes()),
   MENU_WIFI + (wifi.length ? wifi.join(', ') : 'tiada')
 ];

@@ -13,8 +13,7 @@ function sub(kind, title, items) {
 
 if (sel.indexOf(MENU_AZAN) === 0) {
   var on = azanOn();
-  setGlobal('EsAzan', on ? 'off' : 'on');
-  finish(on ? 'Azan dimatikan: notifikasi sahaja' : 'Azan dihidupkan', false);
+  sub('azan', 'Azan apabila masuk waktu', [AZAN_ON + (on ? TICK : ''), AZAN_OFF + (on ? '' : TICK)]);
 } else if (sel.indexOf(MENU_REMIND) === 0) {
   var cur = remindMinutes();
   sub('remind', 'Peringatan sebelum waktu solat', REMIND_CHOICES.map(function (n) {
@@ -29,13 +28,13 @@ if (sel.indexOf(MENU_AZAN) === 0) {
   if (items.length) sub('wifi', 'WiFi tanpa azan (bila berdekatan)', items);
   else finish('Tiada WiFi dikesan. Hidupkan WiFi dan lokasi berhampiran WiFi itu, kemudian buka Tetapan semula', false);
 } else if (sel.indexOf(MENU_ZONE) === 0) {
-  finish('', false, true);                    // the zone picker's own dialogs take over
-  performTask('eSolat Pilih Zon', 50);
+  finish('', false, true);                    // the zone picker's dialogs take over,
+  performTask('eSolat Pilih Zon', 50, 'tetapan'); // then it opens this menu again
 } else if (sel.indexOf(MENU_REFRESH) === 0) {
-  finish('', false, true);                    // the main task flashes its download message
+  finish('', false, true);                    // the main task shows the result in a popup
   performTask('eSolat Muat Semula', 50);
 } else if (sel.indexOf(MENU_UPDATE) === 0) {
-  finish('', false, true);                    // Kemas Kini flashes its own messages
+  finish('', false, true);                    // Kemas Kini shows the result in a popup
   performTask('eSolat Kemas Kini', 50);
 } else {
   finish('', false);
