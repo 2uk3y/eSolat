@@ -17,7 +17,8 @@ if (file) {
   putLocal('play', file);
   var lvl = parseInt(azanVol(), 10);
   if (lvl > 0) {
-    if (g('EsVolAsal') === '') setGlobal('EsVolAsal', g('VOLM'));
+    var asal = l('vol_asal') || g('VOLM');   // read by the task's Variable Set action
+    if (g('EsVolAsal') === '' && /^\d+$/.test(asal)) setGlobal('EsVolAsal', asal);
     setGlobal('EsVolMs', String(esNow().getTime()));
     putLocal('vol_set', String(lvl));   // the task's Media Volume action sets it
   }

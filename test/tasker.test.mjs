@@ -968,6 +968,11 @@ test('azan volume: set before playing, put back by Henti Azan or the next run', 
   s.run('azan_restore');
   assert.equal(s.locals.vol_set, '6');
   assert.equal(s.globals.EsVolAsal, '');
+  // On the phone JS may not see VOLM: the task's own %vol_asal is used.
+  const loc = tasker({ now: '2026-12-07T13:07:00', globals: { EsAzanVol: '11' }, locals: { ...P1, vol_asal: '7' } }).run('azan_vol');
+  assert.equal(loc.globals.EsVolAsal, '7');
+  loc.run('azan_restore');
+  assert.equal(loc.locals.vol_set, '7');
   const none = tasker({ now: '2026-12-07T13:07:00', globals: { VOLM: '6' }, locals: P1 }).run('azan_vol');
   assert.equal(none.locals.vol_set, undefined, 'Ikut telefon: volume untouched');
   // Not stopped by hand: the main task puts it back once 15 minutes have passed.

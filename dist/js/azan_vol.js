@@ -1,5 +1,5 @@
 (function () {
-var ES_BUILD = '2026-12-09 07:14';
+var ES_BUILD = '2026-12-09 07:28';
 var AZAN_LIST = [["Alafasy Hejaz 2010", "alafasy-hejaz-2010.mp3", "alafasy-hejaz-2010_subuh.mp3"], ["Alafasy Lami 2005", "alafasy-lami-2005.mp3", "alafasy-lami-2005_subuh.mp3"]];
 // ===== common.js =====
 // ---------------------------------------------------------------------------
@@ -302,7 +302,8 @@ if (file) {
   putLocal('play', file);
   var lvl = parseInt(azanVol(), 10);
   if (lvl > 0) {
-    if (g('EsVolAsal') === '') setGlobal('EsVolAsal', g('VOLM'));
+    var asal = l('vol_asal') || g('VOLM');   // read by the task's Variable Set action
+    if (g('EsVolAsal') === '' && /^\d+$/.test(asal)) setGlobal('EsVolAsal', asal);
     setGlobal('EsVolMs', String(esNow().getTime()));
     putLocal('vol_set', String(lvl));   // the task's Media Volume action sets it
   }

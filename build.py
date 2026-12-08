@@ -555,6 +555,10 @@ TASKS = [
         var_clear('%play'),
         # The file into %play (%par1 from run.js, or the chosen azan when the task
         # is run by hand), and the volume chosen in Tetapan; Henti Azan puts it back.
+        # The phone's own media volume, read by the task: JS global('VOLM') may
+        # not see Tasker's built-in variable, and then Henti Azan had nothing
+        # to put back.
+        var_set('%vol_asal', '%VOLM', label='Kelantangan telefon'),
         javascriptlet('azan_vol', 'Kelantangan azan', timeout=10),
         media_vol('%vol_set', label='Kelantangan', cond=[('%vol_set', IS_SET, '')]),
         music_play('%play', label='Main azan', cond=[('%play', IS_SET, '')]),
