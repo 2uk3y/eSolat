@@ -73,11 +73,9 @@ T_WARN = 'eSolat Amaran'
 
 CMD_STOP = 'esolatStopAzan'
 CMD_REFRESH = 'esolatRefresh'
-CMD_ZONE = 'esolatZone'
-CMD_UPDATE = 'esolatUpdate'
 CMD_SETTINGS = 'esolatSettings'
 
-# The latest project file, for the Kemas Kini button.
+# The latest project file, for Kemas Kini (in the Tetapan menu).
 PROJECT_URL = 'https://raw.githubusercontent.com/2uk3y/eSolat/main/dist/eSolat.prj.xml'
 UPDATE_FILE = 'Download/eSolat.prj.xml'
 NEXT_TMP = 'eSolat/muat_turun_tahun_depan.json'
@@ -277,6 +275,45 @@ def an_notify(name, o, blurb, **kw):
     return an_action(166160670, 'an_notify', name, o, blurb, 20, **kw)
 
 
+def table_notify(with_refresh, **kw):
+    """The timetable notification. Unused button slots are cleared, so the
+    error version's Muat Semula button goes away once the data is back."""
+    buttons = [(CMD_SETTINGS, 'Tetapan', 'true')]
+    if with_refresh:
+        buttons.append((CMD_REFRESH, 'Muat Semula', 'false'))
+    o = {
+        'notificaitionid': 'PrayerTimeTable',
+        'config_notification_title': '%EsTitle',
+        'config_notification_text': '%EsText',
+        'TitleExpanded': 'WAKTU SOLAT',
+        'TextExpanded': '%EsJadualHtml',
+        'config_notification_icon': ICON_URL,
+        'UseHTML': 'true',
+        'config_notification_persistent': 'true',
+        'config_notification_priority': '-2',
+        # Tap the notification: settings menu.
+        'config_notification_action': CMD_SETTINGS,
+        # Live countdown to the next prayer (%EsNextMs, set by run.js).
+        'UseChronometer': 'true',
+        'ChronometerCountDown': 'true',
+        'Time': '%EsNextMs',
+        'GroupKey': 'eSolat_table',
+        'NotificationChannelId': 'eSolat_time',
+    }
+    blurb = ('Use HTML: true\nTitle: %EsTitle\nText: %EsText\nTitle Expanded: WAKTU SOLAT\nId: PrayerTimeTable\n'
+             f'Persistent: true\nAction: {CMD_SETTINGS}\nTime: %EsNextMs (countdown)')
+    for i in range(1, 4):
+        cmd, label, unlock = buttons[i - 1] if i <= len(buttons) else (NULL, NULL, 'false')
+        o[f'config_notification_action_button{i}'] = cmd
+        o[f'config_notification_action_label{i}'] = label
+        o[f'config_action_{i}_icon'] = 'ic_launcher' if cmd != NULL else NULL
+        o[f'Button{i}UnlockScreen'] = unlock
+        if cmd != NULL:
+            blurb += f'\nButton {i}: {cmd} ({label})'
+    label = 'Notifikasi jadual (ralat)' if with_refresh else 'Notifikasi jadual'
+    return an_notify('jadual', o, blurb, label=label, **kw)
+
+
 def an_tile(name, tile_label, subtitle, **kw):
     params = json.loads(dict((k, v) for k, v, t in TPL['an_tile'])['parameters'])
     params.update(label=tile_label, subtitle=subtitle)
@@ -367,39 +404,10 @@ TASKS = [
         perform_task(T_MAIN),
     ]),
     (903, T_TABLE, [
-        an_notify('jadual', {
-            'notificaitionid': 'PrayerTimeTable',
-            'config_notification_title': '%EsTitle',
-            'config_notification_text': '%EsText',
-            'TitleExpanded': 'WAKTU SOLAT',
-            'TextExpanded': '%EsJadualHtml',
-            'config_notification_icon': ICON_URL,
-            'UseHTML': 'true',
-            'config_notification_persistent': 'true',
-            'config_notification_priority': '-2',
-            # Tap the notification: settings menu.
-            'config_notification_action': CMD_SETTINGS,
-            # Live countdown to the next prayer (%EsNextMs, set by run.js).
-            'UseChronometer': 'true',
-            'ChronometerCountDown': 'true',
-            'Time': '%EsNextMs',
-            'config_notification_action_button1': CMD_REFRESH,
-            'config_notification_action_label1': 'Muat Semula',
-            'config_action_1_icon': 'ic_launcher',
-            'Button1UnlockScreen': 'false',
-            'config_notification_action_button2': CMD_ZONE,
-            'config_notification_action_label2': 'Tukar Zon',
-            'config_action_2_icon': 'ic_launcher',
-            'Button2UnlockScreen': 'true',
-            'config_notification_action_button3': CMD_UPDATE,
-            'config_notification_action_label3': 'Kemas Kini',
-            'config_action_3_icon': 'ic_launcher',
-            'Button3UnlockScreen': 'false',
-            'GroupKey': 'eSolat_table',
-            'NotificationChannelId': 'eSolat_time',
-        }, 'Use HTML: true\nTitle: %EsTitle\nText: %EsText\nTitle Expanded: WAKTU SOLAT\nId: PrayerTimeTable\nPersistent: true\n'
-           f'Action: {CMD_SETTINGS}\nTime: %EsNextMs (countdown)\nButton 1: {CMD_REFRESH} (Muat Semula)\nButton 2: {CMD_ZONE} (Tukar Zon)\n'
-           f'Button 3: {CMD_UPDATE} (Kemas Kini)', label='Notifikasi jadual'),
+        # Buttons: Tetapan always; Muat Semula too while run.js shows an error
+        # (the global EsRalat is 1). The other actions are in the Tetapan menu.
+        table_notify(with_refresh=True, cond=[('%EsRalat', MATCH, '1')]),
+        table_notify(with_refresh=False, cond=[('%EsRalat', NOT_MATCH, '1')]),
         an_tile('tile', '%EsNextName', '%EsNextDisplay', label='Jubin tetapan pantas'),
     ]),
     (904, T_ALERT, [
@@ -539,8 +547,6 @@ PROFILES = [
      '<Time sr="con0"><fromvar>%EsNextTime</fromvar><tovar>%EsNextTime</tovar></Time>'),
     (914, 'eSolat Henti Azan', T_STOP, an_command_event('cmd-stop', CMD_STOP)),
     (915, 'eSolat Muat Semula', T_REFRESH, an_command_event('cmd-refresh', CMD_REFRESH)),
-    (916, 'eSolat Tukar Zon', T_ZONE, an_command_event('cmd-zone', CMD_ZONE)),
-    (917, 'eSolat Kemas Kini', T_UPDATE, an_command_event('cmd-update', CMD_UPDATE)),
     (918, 'eSolat Tetapan', T_SETTINGS, an_command_event('cmd-settings', CMD_SETTINGS)),
 ]
 
@@ -550,12 +556,12 @@ DESCRIPTION = """<p>
 <p>
     Fungsi:
     <ul>
-        <li>Notifikasi jadual waktu solat, dengan butang <b>Muat Semula</b>, <b>Tukar Zon</b> dan <b>Kemas Kini</b></li>
+        <li>Notifikasi jadual waktu solat, dengan butang <b>Tetapan</b> (dan <b>Muat Semula</b> jika data gagal dimuat turun)</li>
         <li>Notifikasi dan azan apabila masuk waktu (azan Subuh berasingan; Jumaat tanpa azan; tiada azan dalam mod senyap atau Jangan Ganggu)</li>
         <li>Peringatan beberapa minit sebelum masuk waktu, dan notifikasi Imsak dalam bulan Ramadan</li>
         <li>Leret atau tekan <b>Henti Azan</b> pada notifikasi azan untuk menghentikan azan</li>
         <li>Kiraan detik ke waktu solat seterusnya pada notifikasi, dan tanda ▸ pada jadual (selepas Isyak, jadual esok)</li>
-        <li>Tekan notifikasi jadual untuk <b>Tetapan</b>: azan, peringatan, WiFi senyap dan zon</li>
+        <li><b>Tetapan</b> (butang, atau tekan notifikasi jadual): azan, peringatan, WiFi senyap, zon, Muat Semula dan Kemas Kini</li>
         <li>Amaran dari 28 Disember jika data tahun depan belum diterbitkan</li>
         <li>Jubin tetapan pantas (Quick Settings) menunjukkan waktu solat seterusnya</li>
     </ul>

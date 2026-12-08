@@ -1,5 +1,5 @@
 (function () {
-var ES_BUILD = '2026-12-08 11:53';
+var ES_BUILD = '2026-12-08 12:25';
 // ===== common.js =====
 // ---------------------------------------------------------------------------
 // eSolat - shared helpers. build.py prepends this file to every JavaScriptlet
@@ -308,6 +308,7 @@ var ALERT_WINDOW_MIN = 2;   // still alert if Tasker runs us up to 2 min late
 var RETRY_MIN = 30;         // retry after this long when there is no data
 
 function showError(now, msg) {
+  setGlobal('EsRalat', '1');                           // shows the Muat Semula button
   setGlobal('EsTitle', 'eSolat: tiada data');
   setGlobal('EsText', msg);
   setGlobal('EsJadualHtml', msg + '<br>' + BLANK + '<br>Tekan Muat Semula untuk cuba lagi.');
@@ -648,6 +649,7 @@ function main() {
   setGlobal('EsTitle', 'Menuju ' + next.name + ' - ' + fmt12(next.time) + (next.tomorrow ? ' (esok)' : ''));
   setGlobal('EsText', ZONES[zone]);
   setGlobal('EsJadualHtml', html);
+  setGlobal('EsRalat', '');                            // hides the Muat Semula button
   performTask('eSolat Jadual', 50);
 }
 

@@ -14,7 +14,7 @@ src/js/prepare.js    main task, step 1: zone set? data needs downloading?
 src/js/run.js        main task, step 2: save download, alerts, next prayer, timetable
 src/js/housekeep.js  main task, step 3: save next year's data, delete old files
 src/js/zone_*.js     zone picker steps
-src/js/settings*.js  Tetapan menu (tap the timetable notification)
+src/js/settings*.js  Tetapan menu (Tetapan button, or tap the timetable notification)
 src/js/update.js     Kemas Kini: check the downloaded project file
 audio/*.mp3          azan audio (the phone downloads it from GitHub)
 src/an_templates.json AutoNotification plugin settings (from the original project)
@@ -43,10 +43,8 @@ variable. The build fails if it finds one.
 | eSolat Tengah Malam | 00:01 daily | eSolat |
 | eSolat Waktu Solat | at `%EsNextTime` (next reminder, Imsak or prayer) | eSolat |
 | eSolat Henti Azan | AN command `esolatStopAzan` (swipe or button on the azan notification) | eSolat Henti Azan |
-| eSolat Muat Semula | AN command `esolatRefresh` (timetable button) | eSolat Muat Semula |
-| eSolat Tukar Zon | AN command `esolatZone` (timetable button) | eSolat Pilih Zon |
-| eSolat Kemas Kini | AN command `esolatUpdate` (timetable button) | eSolat Kemas Kini |
-| eSolat Tetapan | AN command `esolatSettings` (tap the timetable notification) | eSolat Tetapan |
+| eSolat Muat Semula | AN command `esolatRefresh` (timetable button, shown only after a failed download) | eSolat Muat Semula |
+| eSolat Tetapan | AN command `esolatSettings` (Tetapan button, or tap the timetable notification) | eSolat Tetapan |
 
 **eSolat (main task)**
 1. `prepare.js`: if there is no zone, open the zone picker and stop. If
@@ -85,9 +83,10 @@ December, it is downloaded at 00:01 on 1 January.
   the live countdown under it, and the zone name.
 - Expanded: title `WAKTU SOLAT`, the countdown, then the table (Subuh, Zohor,
   Asar, Maghrib, Isyak, names over times; the next prayer marked `▸`), the
-  Gregorian and Hijri dates, the zone and the Kiblat bearing. Buttons:
-  **Muat Semula** (reload prayer data), **Tukar Zon**, **Kemas Kini** (update
-  the project). Tapping it opens **Tetapan**.
+  Gregorian and Hijri dates, the zone and the Kiblat bearing. Button:
+  **Tetapan** (tapping the notification opens it too). While the data can't
+  be loaded (`%EsRalat` is 1), a **Muat Semula** button is shown as well; it
+  goes away once the timetable is back.
 - The table's columns are evenly spaced, and each time is centred under its
   name. The phone squeezes runs of spaces to one, so `run.js` pads with
   braille blanks (U+2800) and single spaces, using character widths measured
@@ -111,10 +110,12 @@ comes.
 
 ## Settings
 
-Tap the timetable notification to open **Tetapan**: turn azan on or off, pick
-the reminder minutes, add a WiFi the phone can see (connected or nearby) to
-(or remove one from) the silent list, or change zone. It edits these Tasker global variables, which
-can still be set by hand:
+Tap **Tetapan** on the timetable notification (or the notification itself):
+turn azan on or off, pick the reminder minutes, add a WiFi the phone can see
+(connected or nearby) to (or remove one from) the silent list, or change zone.
+**Muat Semula** re-downloads this year's data, and **Kemas Kini** fetches the
+latest project (the menu shows the installed build). It edits these Tasker
+global variables, which can still be set by hand:
 
 | Variable | Meaning |
 |---|---|
@@ -150,7 +151,7 @@ python3 build.py && TZ=Asia/Kuala_Lumpur node --test test/tasker.test.mjs
 git commit -am "describe the change" && git push
 ```
 
-On the phone, tap **Kemas Kini** on the timetable notification. It downloads
+On the phone, open **Tetapan** and choose **Kemas Kini**. It downloads
 the latest project file to `Download/eSolat.prj.xml` and tells you whether it
 is newer than the installed build; if it is, import it over the existing
 project (Tasker can't replace its own running project). You can also download

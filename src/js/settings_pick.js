@@ -31,6 +31,12 @@ if (sel.indexOf(MENU_AZAN) === 0) {
 } else if (sel.indexOf(MENU_ZONE) === 0) {
   finish('', false, true);                    // the zone picker's own dialogs take over
   performTask('eSolat Pilih Zon', 50);
+} else if (sel.indexOf(MENU_REFRESH) === 0) {
+  finish('', false, true);                    // the main task flashes its download message
+  performTask('eSolat Muat Semula', 50);
+} else if (sel.indexOf(MENU_UPDATE) === 0) {
+  finish('', false, true);                    // Kemas Kini flashes its own messages
+  performTask('eSolat Kemas Kini', 50);
 } else {
   finish('', false);
 }

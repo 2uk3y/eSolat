@@ -596,8 +596,9 @@ function settings(globals, steps) {
 
 test('settings: menu shows the current values', () => {
   const { menu } = settings({ EsPeringatan: '15', EsSenyapWifi: 'Pejabat,Masjid', EsZone: 'WLY01' }, ['Azan']);
-  assert.deepEqual(menu, ['Azan: Hidup', 'Peringatan: 15 minit sebelum', 'WiFi senyap: Pejabat, Masjid',
-    'Zon: WLY01 - Kuala Lumpur, Putrajaya']);
+  assert.deepEqual(menu.slice(0, -1), ['Azan: Hidup', 'Peringatan: 15 minit sebelum', 'WiFi senyap: Pejabat, Masjid',
+    'Zon: WLY01 - Kuala Lumpur, Putrajaya', 'Muat Semula data waktu solat']);
+  assert.match(menu.at(-1), /^Kemas Kini eSolat \(versi \d{4}-\d\d-\d\d \d\d:\d\d\)$/, 'shows the installed build');
   const off = settings({ EsAzan: 'off', EsPeringatan: 'off' }, ['Azan']).menu;
   assert.deepEqual(off.slice(0, 3), ['Azan: Mati (notifikasi sahaja)', 'Peringatan: Mati', 'WiFi senyap: tiada']);
 });
@@ -701,6 +702,42 @@ test('settings: Zon opens the zone picker', () => {
   assert.deepEqual(taskNames(s), ['eSolat Pilih Zon']);
   assert.equal(s.locals.set_close, '1', 'Tetapan closes: the zone picker shows its own dialogs');
   assert.equal(settings({}, ['Azan']).s.locals.set_close, '0', 'other choices go back to the menu');
+});
+
+test('settings: Muat Semula and Kemas Kini run their tasks and close the menu', () => {
+  for (const [pick, task] of [['Muat Semula', 'eSolat Muat Semula'], ['Kemas Kini', 'eSolat Kemas Kini']]) {
+    const { s, sub } = settings({}, [pick]);
+    assert.equal(sub, null, pick);
+    assert.deepEqual(taskNames(s), [task], pick);
+    assert.equal(s.locals.set_close, '1', pick);
+  }
+});
+
+test('run: EsRalat is 1 after a failed load and cleared once the timetable is back', () => {
+  const bad = tasker({ now: '2027-01-01T00:01:00', globals: BASE, locals: { need_dl: '1' }, files: HAVE_2026 }).run('run');
+  assert.equal(bad.globals.EsRalat, '1');
+  const ok = tasker({ now: '2026-12-07T09:00:00', globals: { ...BASE, EsRalat: '1' }, files: HAVE_2026 }).run('run');
+  assert.ok(!ok.globals.EsRalat, 'Muat Semula button hidden');
+});
+
+test('build: timetable buttons are Tetapan, plus Muat Semula only while EsRalat is 1', () => {
+  const xml = fs.readFileSync(path.join(ROOT, 'dist/eSolat.prj.xml'), 'utf8');
+  const start = xml.indexOf('<nme>eSolat Jadual</nme>');
+  const jadual = xml.slice(start, xml.indexOf('</Task>', start));
+  const notes = jadual.split('<Action ').slice(1).filter((a) => a.includes('PrayerTimeTable'));
+  assert.equal(notes.length, 2);
+  const [err, ok] = notes;
+  for (const n of notes) {
+    assert.match(n, /<config_notification_action_button1>esolatSettings<\/config_notification_action_button1>/);
+    assert.match(n, /<config_notification_action_label1>Tetapan<\/config_notification_action_label1>/);
+    assert.match(n, /<Button1UnlockScreen>true<\/Button1UnlockScreen>/);
+    assert.match(n, /<config_notification_action_button3>&lt;null&gt;<\/config_notification_action_button3>/);
+    assert.match(n, /<lhs>%EsRalat<\/lhs>/);
+  }
+  assert.match(err, /<config_notification_action_button2>esolatRefresh<\/config_notification_action_button2>/);
+  assert.match(err, /<config_notification_action_label2>Muat Semula<\/config_notification_action_label2>/);
+  assert.match(ok, /<config_notification_action_button2>&lt;null&gt;<\/config_notification_action_button2>/);
+  assert.doesNotMatch(xml, /esolatZone|esolatUpdate|Tukar Zon/);
 });
 
 test('build: Tetapan goes back to its first action (the main menu) after a change', () => {

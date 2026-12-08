@@ -1,5 +1,5 @@
 (function () {
-var ES_BUILD = '2026-12-08 11:53';
+var ES_BUILD = '2026-12-08 12:25';
 // ===== common.js =====
 // ---------------------------------------------------------------------------
 // eSolat - shared helpers. build.py prepends this file to every JavaScriptlet
@@ -289,7 +289,8 @@ var ZONES = {
 // eSolat Tetapan (settings menu), shared by its three steps. Opened by tapping
 // the timetable notification. After each change the task goes back to the
 // main menu, which shows the new value; it ends on Tutup (or the dialog's
-// timeout), or when another dialog takes over (Zon opens the zone picker).
+// timeout), or when another task takes over (Zon opens the zone picker;
+// Muat Semula and Kemas Kini run their own tasks, which show their own messages).
 // It edits the same globals people used to set by hand in Tasker: EsAzan,
 // EsPeringatan and EsSenyapWifi.
 //
@@ -303,6 +304,7 @@ var ZONES = {
 // ---------------------------------------------------------------------------
 
 var MENU_AZAN = 'Azan: ', MENU_REMIND = 'Peringatan: ', MENU_WIFI = 'WiFi senyap: ', MENU_ZONE = 'Zon: ';
+var MENU_REFRESH = 'Muat Semula', MENU_UPDATE = 'Kemas Kini';
 var REMIND_CHOICES = [0, 5, 10, 15, 20, 30];
 var TICK = ' ✓';
 var ADD = 'Tambah: ', REMOVE = 'Buang: ', REMOVE_ALL = 'Buang semua';
@@ -329,5 +331,8 @@ var items = [
   MENU_WIFI + (wifi.length ? wifi.join(', ') : 'tiada')
 ];
 if (zone && ZONES[zone]) items.push(MENU_ZONE + zone + ' - ' + ZONES[zone]);
+items.push(MENU_REFRESH + ' data waktu solat');
+var ver = (typeof ES_BUILD !== 'undefined') ? ES_BUILD : '';   // the installed build
+items.push(MENU_UPDATE + ' eSolat' + (ver ? ' (versi ' + ver + ')' : ''));
 putLocal('set_items', items.join('|'));
 })();
