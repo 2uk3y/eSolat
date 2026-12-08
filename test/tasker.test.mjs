@@ -291,11 +291,21 @@ test('run: muat_msg says how a Muat Semula went', () => {
   assert.match(none.locals.muat_msg, /tidak dapat dimuat turun/);
 });
 
-test('build: zone picker goes back to Tetapan; Muat Semula and Kemas Kini use popups', () => {
+test('build: Tetapan goes on to the next list when set_more is 1', () => {
+  const xml = fs.readFileSync(path.join(ROOT, 'dist/eSolat.prj.xml'), 'utf8');
+  const i = xml.indexOf('<nme>eSolat Tetapan</nme><pri>');
+  const acts = xml.slice(i, xml.indexOf('</Task>', i)).split('<Action ').slice(1);
+  const goNext = acts.find((a) => a.includes('<label>Senarai seterusnya</label>'));
+  const n = Number(/<Int sr="arg1" val="(\d+)"\/>/.exec(goNext)[1]);
+  assert.match(acts[n - 1], /<label>Senarai kedua<\/label>/, 'the Goto lands on the second list');
+  assert.match(goNext, /<lhs>%set_more<\/lhs>/);
+  assert.ok(!xml.includes('tetapan</Str>'), 'the zone picker is not used by Tetapan');
+});
+
+test('build: zone picker Batal goes back to states; Muat Semula and Kemas Kini use popups', () => {
   const xml = fs.readFileSync(path.join(ROOT, 'dist/eSolat.prj.xml'), 'utf8');
   const task = (name) => { const i = xml.indexOf(`<nme>${name}</nme><pri>`); return xml.slice(i, xml.indexOf('</Task>', i)); };
   const zone = task('eSolat Pilih Zon');
-  assert.equal((zone.match(/<Str sr="arg0" ve="3">eSolat Tetapan<\/Str>/g) || []).length, 3, 'Batal, bad zone, saved');
   assert.match(zone, /<label>Kembali ke negeri<\/label><Int sr="arg0" val="0"\/><Int sr="arg1" val="1"\/>/);
   assert.match(task('eSolat Muat Semula'), /<Str sr="arg2" ve="3">muat<\/Str>/);
   assert.match(task('eSolat'), /<code>550<\/code><label>Keputusan Muat Semula<\/label><Str sr="arg0" ve="3">eSolat<\/Str><Str sr="arg1" ve="3">%muat_msg<\/Str>/);
@@ -609,12 +619,15 @@ function settings(globals, steps) {
   s.locals.ld_selected = menu.find((m) => m.startsWith(steps[0]));
   s.run('settings_pick');
   let sub = null;
-  if (s.locals.set_done !== '1') {
+  const subs = [];
+  for (let i = 1; s.locals.set_done !== '1'; i++) {   // set_more: another list follows
     sub = s.locals.sub_items.split('|');
-    s.locals.ld_selected = sub.find((m) => m.startsWith(steps[1]));
+    subs.push(sub);
+    s.locals.ld_selected = sub.find((m) => m.startsWith(steps[i]));
     s.run('settings_apply');
+    if (s.locals.set_more !== '1') break;
   }
-  return { s, menu, sub };
+  return { s, menu, sub: subs[0] || null, subs };
 }
 
 test('settings: menu shows the current values', () => {
@@ -724,12 +737,30 @@ test('settings: after Batal, the next second list is the one picked (not the las
   assert.equal(b.s.globals.EsPeringatan, '10', 'Peringatan untouched');
 });
 
-test('settings: Zon opens the zone picker, telling it to come back to Tetapan', () => {
-  const { s, sub } = settings({}, ['Zon']);
-  assert.equal(sub, null);
-  assert.deepEqual(s.tasks, [['eSolat Pilih Zon', 'tetapan']]);
-  assert.equal(s.locals.set_close, '1', 'Tetapan closes: the zone picker shows its own dialogs');
-  assert.equal(settings({}, ['Azan', 'Mati']).s.locals.set_close, '0', 'other choices go back to the menu');
+test('settings: Zon is a state list then a zone list, both in Tetapan', () => {
+  const { s, subs } = settings({}, ['Zon', 'Wilayah', 'WLY01']);
+  assert.equal(subs.length, 2);
+  assert.equal(subs[0].length, 14);
+  assert.ok(subs[0].includes('Selangor ✓'), 'current state ticked');
+  assert.deepEqual(subs[1], ['WLY01 - Kuala Lumpur, Putrajaya', 'WLY02 - Labuan']);
+  assert.equal(s.globals.EsZone, 'WLY01');
+  assert.equal(s.globals.EsZoneName, 'Kuala Lumpur, Putrajaya');
+  assert.equal(s.locals.set_refresh, '1', 'the main task loads the new zone');
+  assert.equal(s.locals.set_close, '0', 'back to the menu');
+  assert.equal(s.locals.set_more, '0');
+  assert.deepEqual(s.tasks, []);
+  s.run('settings_menu');
+  assert.ok(s.locals.set_items.includes('Zon: WLY01 - Kuala Lumpur, Putrajaya'));
+});
+
+test('settings: Zon ticks the current zone and the state list sets set_more', () => {
+  const a = settings({}, ['Zon']);
+  assert.equal(a.s.locals.set_kind, 'state');
+  const b = settings({}, ['Zon', 'Selangor']);
+  assert.ok(b.subs[1].includes('SGR01 - Gombak, Petaling, Sepang, Hulu Langat, Hulu Selangor, Shah Alam ✓'));
+  const same = settings({}, ['Zon', 'Selangor', 'SGR01']);
+  assert.equal(same.s.globals.EsZone, 'SGR01');
+  assert.equal(same.s.locals.set_refresh, '0', 'same zone: nothing to reload');
 });
 
 test('settings: Muat Semula and Kemas Kini run their tasks and close the menu', () => {

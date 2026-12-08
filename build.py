@@ -349,11 +349,12 @@ SUB_FLAG = [('%set_done', NOT_MATCH, '1')]
 # The main task run by Muat Semula (par1 = muat) says what happened in popups.
 MUAT = [('%par1', MATCH, 'muat')]
 NOT_MUAT = [('%par1', NOT_MATCH, 'muat')]
-# The zone picker opened from Tetapan (par1 = tetapan) goes back to the menu.
-FROM_SETTINGS = [('%par1', MATCH, 'tetapan')]
-NOT_FROM_SETTINGS = [('%par1', NOT_MATCH, 'tetapan')]
+
 SETTINGS_LOCALS = ['%set_items', '%set_done', '%set_show', '%set_refresh', '%set_close', '%set_msg',
-                   '%set_kind', '%sub_title', '%sub_items']
+                   '%set_kind', '%sub_title', '%sub_items', '%set_more']
+# Action number of 'Senarai kedua' in the Tetapan task: after the clears and
+# the 7 main-menu actions (checked by the tests).
+SECOND_LIST = len(SETTINGS_LOCALS) + 8
 
 
 def azan_download(path, url, marker, label):
@@ -404,9 +405,7 @@ TASKS = [
         var_clear('%ld_selected'),
         var_clear('%ld_button'),
         list_dialog('Pilih Negeri', '%states', 'Batal', label='Dialog negeri'),
-        # Batal: back to the Tetapan menu if it opened the picker.
-        perform_task(T_SETTINGS, cond=[('%ld_selected', NOT_SET, '')] + FROM_SETTINGS),
-        flash('Pemilihan zon dibatalkan', cond=[('%ld_selected', NOT_SET, '')] + NOT_FROM_SETTINGS),
+        flash('Pemilihan zon dibatalkan', cond=[('%ld_selected', NOT_SET, '')]),
         stop(cond=[('%ld_selected', NOT_SET, '')]),
         javascriptlet('zone_list', 'Senarai zon'),
         array_set('%zones', '%zone_items'),
@@ -416,11 +415,9 @@ TASKS = [
         # Batal: back to the list of states (action 1).
         goto(1, label='Kembali ke negeri', cond=[('%ld_selected', NOT_SET, '')]),
         javascriptlet('zone_save', 'Simpan zon'),
-        perform_task(T_SETTINGS, cond=[('%zone_ok', NOT_MATCH, '1')] + FROM_SETTINGS),
         stop(cond=[('%zone_ok', NOT_MATCH, '1')]),
         flash('Zon solat: %EsZone'),
         perform_task(T_MAIN),
-        perform_task(T_SETTINGS, label='Kembali ke Tetapan', cond=FROM_SETTINGS),
     ]),
     (903, T_TABLE, [
         # Buttons: Tetapan always; Muat Semula too while run.js shows an error
@@ -515,13 +512,15 @@ TASKS = [
         list_dialog('Tetapan eSolat', '%setitems', 'Tutup', label='Dialog tetapan'),
         stop(cond=[('%ld_selected', NOT_SET, '')]),
         javascriptlet('settings_pick', 'Pilihan tetapan'),
-        array_set('%subitems', '%sub_items', cond=SUB_FLAG),
+        # The second list. Zon comes back here once: states first, then zones.
+        array_set('%subitems', '%sub_items', label='Senarai kedua', cond=SUB_FLAG),
         var_clear('%ld_selected', cond=SUB_FLAG),
         var_clear('%ld_button', cond=SUB_FLAG),
         list_dialog('%sub_title', '%subitems', 'Batal', label='Dialog pilihan', cond=SUB_FLAG),
         # Batal (or timeout) in the second list: back to the main menu.
         goto(1, label='Kembali ke menu', cond=SUB_FLAG + [('%ld_selected', NOT_SET, '')]),
         javascriptlet('settings_apply', 'Simpan tetapan', cond=SUB_FLAG),
+        goto(SECOND_LIST, label='Senarai seterusnya', cond=[('%set_more', MATCH, '1')]),
         flash('%set_msg', cond=[('%set_show', MATCH, '1')]),
         perform_task(T_MAIN, cond=[('%set_refresh', MATCH, '1')]),
         stop(cond=[('%set_close', MATCH, '1')]),

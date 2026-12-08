@@ -4,12 +4,7 @@ putLocal('set_done', '0');
 putLocal('set_show', '0');
 putLocal('set_refresh', '0');
 putLocal('set_close', '0');
-
-function sub(kind, title, items) {
-  putLocal('set_kind', kind);
-  putLocal('sub_title', title);
-  putLocal('sub_items', items.join('|'));
-}
+putLocal('set_more', '0');
 
 if (sel.indexOf(MENU_AZAN) === 0) {
   var on = azanOn();
@@ -28,8 +23,7 @@ if (sel.indexOf(MENU_AZAN) === 0) {
   if (items.length) sub('wifi', 'WiFi tanpa azan (bila berdekatan)', items);
   else finish('Tiada WiFi dikesan. Hidupkan WiFi dan lokasi berhampiran WiFi itu, kemudian buka Tetapan semula', false);
 } else if (sel.indexOf(MENU_ZONE) === 0) {
-  finish('', false, true);                    // the zone picker's dialogs take over,
-  performTask('eSolat Pilih Zon', 50, 'tetapan'); // then it opens this menu again
+  sub('state', 'Pilih negeri', stateItems());
 } else if (sel.indexOf(MENU_REFRESH) === 0) {
   finish('', false, true);                    // the main task shows the result in a popup
   performTask('eSolat Muat Semula', 50);

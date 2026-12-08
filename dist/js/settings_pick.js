@@ -1,5 +1,5 @@
 (function () {
-var ES_BUILD = '2026-12-08 12:42';
+var ES_BUILD = '2026-12-08 13:01';
 // ===== common.js =====
 // ---------------------------------------------------------------------------
 // eSolat - shared helpers. build.py prepends this file to every JavaScriptlet
@@ -289,9 +289,8 @@ var ZONES = {
 // eSolat Tetapan (settings menu), shared by its three steps. Opened by tapping
 // the timetable notification. After each change the task goes back to the
 // main menu, which shows the new value; it ends on Tutup (or the dialog's
-// timeout), or when another task takes over: Zon opens the zone picker, which
-// opens this menu again when it is done or cancelled; Muat Semula and Kemas Kini
-// run their own tasks, which show their results in a popup.
+// timeout), or when Muat Semula or Kemas Kini runs its own task (which shows
+// its result in a popup). Zon is two lists in a row: state, then zone.
 // It edits the same globals people used to set by hand in Tasker: EsAzan,
 // EsPeringatan and EsSenyapWifi.
 //
@@ -302,6 +301,7 @@ var ZONES = {
 //   set_show    1 = flash set_msg
 //   set_refresh 1 = run the main task (the reminder time changes when it wakes)
 //   set_close   1 = end the task instead of showing the main menu again
+//   set_more    1 = show another second list (sub_*) instead of the main menu
 // ---------------------------------------------------------------------------
 
 var MENU_AZAN = 'Azan: ', MENU_REMIND = 'Peringatan: ', MENU_WIFI = 'WiFi senyap: ', MENU_ZONE = 'Zon: ';
@@ -313,9 +313,33 @@ var AZAN_ON = 'Hidup', AZAN_OFF = 'Mati (notifikasi sahaja)';
 
 function azanOn() { return g('EsAzan').toLowerCase() !== 'off'; }
 
+// Second lists: kind, title and items, with set_done = 0 so Tasker shows it.
+function sub(kind, title, items) {
+  putLocal('set_done', '0');
+  putLocal('set_kind', kind);
+  putLocal('sub_title', title);
+  putLocal('sub_items', items.join('|'));
+}
+
+// Zon, first list: the states, the current zone's state ticked.
+function stateItems() {
+  var cur = g('EsZone');
+  return STATES.map(function (s) { return s[1] + (cur.indexOf(s[0]) === 0 ? TICK : ''); });
+}
+// Zon, second list: the zones of the state named, the current zone ticked.
+function zoneItems(stateName) {
+  var state = STATES.filter(function (s) { return s[1] === stateName; })[0];
+  if (!state) return [];
+  var cur = g('EsZone');
+  return Object.keys(ZONES)
+    .filter(function (code) { return code.indexOf(state[0]) === 0; })
+    .map(function (code) { return code + ' - ' + ZONES[code] + (code === cur ? TICK : ''); });
+}
+
 function remindLabel(n) { return n ? n + ' minit sebelum' : 'Mati'; }
 
 function finish(msg, refresh, close) {
+  putLocal('set_more', '0');
   putLocal('set_done', '1');
   putLocal('set_close', close ? '1' : '0');
   putLocal('set_msg', msg || '-');
@@ -330,12 +354,7 @@ putLocal('set_done', '0');
 putLocal('set_show', '0');
 putLocal('set_refresh', '0');
 putLocal('set_close', '0');
-
-function sub(kind, title, items) {
-  putLocal('set_kind', kind);
-  putLocal('sub_title', title);
-  putLocal('sub_items', items.join('|'));
-}
+putLocal('set_more', '0');
 
 if (sel.indexOf(MENU_AZAN) === 0) {
   var on = azanOn();
@@ -354,8 +373,7 @@ if (sel.indexOf(MENU_AZAN) === 0) {
   if (items.length) sub('wifi', 'WiFi tanpa azan (bila berdekatan)', items);
   else finish('Tiada WiFi dikesan. Hidupkan WiFi dan lokasi berhampiran WiFi itu, kemudian buka Tetapan semula', false);
 } else if (sel.indexOf(MENU_ZONE) === 0) {
-  finish('', false, true);                    // the zone picker's dialogs take over,
-  performTask('eSolat Pilih Zon', 50, 'tetapan'); // then it opens this menu again
+  sub('state', 'Pilih negeri', stateItems());
 } else if (sel.indexOf(MENU_REFRESH) === 0) {
   finish('', false, true);                    // the main task shows the result in a popup
   performTask('eSolat Muat Semula', 50);

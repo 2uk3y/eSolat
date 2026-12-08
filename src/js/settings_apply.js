@@ -2,8 +2,28 @@
 var kind = l('set_kind');
 var sel = l('ld_selected');
 if (sel.slice(-TICK.length) === TICK) sel = sel.slice(0, -TICK.length);
+putLocal('set_more', '0');
 
-if (kind === 'azan') {
+if (kind === 'state') {
+  // Then the zones of that state, in the same dialog step (set_more).
+  var zones = zoneItems(sel);
+  if (zones.length) {
+    sub('zone', 'Pilih zon: ' + sel, zones);
+    putLocal('set_more', '1');
+  } else {
+    finish('', false);
+  }
+} else if (kind === 'zone') {
+  var code = sel.split(' - ')[0].trim();
+  if (ZONES[code] && code !== g('EsZone')) {
+    setGlobal('EsZone', code);
+    setGlobal('EsZoneName', ZONES[code]);
+    setGlobal('EsLastAlert', '');
+    finish('Zon solat: ' + code + ' - ' + ZONES[code], true);   // the main task loads its data
+  } else {
+    finish('', false);
+  }
+} else if (kind === 'azan') {
   var on = sel === AZAN_ON;
   if (on !== azanOn()) {
     setGlobal('EsAzan', on ? 'on' : 'off');
