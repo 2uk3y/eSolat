@@ -33,17 +33,6 @@ function showError(now, msg) {
   performTask('eSolat Jadual', 50);
 }
 
-function quietWifi() {
-  var list = g('EsSenyapWifi').split(',');
-  var wifi = g('WIFII');
-  if (wifi.indexOf('CONNECTION') < 0) return false;   // not connected
-  for (var i = 0; i < list.length; i++) {
-    var ssid = list[i].trim();
-    if (ssid && wifi.indexOf(ssid) >= 0) return true;
-  }
-  return false;
-}
-
 // Why azan audio is skipped, shown on the azan notification; '' = play it.
 function azanSkipReason(isJumaat) {
   if (g('EsAzan').toLowerCase() === 'off') return 'azan dimatikan dalam Tetapan';
@@ -54,7 +43,8 @@ function azanSkipReason(isJumaat) {
   // "priority", "alarms" or "none" when it is on.
   var dnd = g('INTERRUPT').toLowerCase();
   if (dnd && dnd !== 'all') return 'mod Jangan Ganggu';
-  if (quietWifi()) return 'WiFi senyap';
+  var quiet = quietWifiNear();                                // connected or nearby
+  if (quiet) return 'WiFi senyap ' + quiet;
   return '';
 }
 

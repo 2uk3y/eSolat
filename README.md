@@ -112,15 +112,15 @@ comes.
 ## Settings
 
 Tap the timetable notification to open **Tetapan**: turn azan on or off, pick
-the reminder minutes, add the connected WiFi to (or remove one from) the
-silent list, or change zone. It edits these Tasker global variables, which
+the reminder minutes, add a WiFi the phone can see (connected or nearby) to
+(or remove one from) the silent list, or change zone. It edits these Tasker global variables, which
 can still be set by hand:
 
 | Variable | Meaning |
 |---|---|
 | `%EsZone` | zone code, e.g. `SGR01` (set by the picker) |
 | `%EsAzan` | `off` = notification only, no azan audio |
-| `%EsSenyapWifi` | comma-separated WiFi names where azan is muted, e.g. `OFFICE_WIFI,Masjid` |
+| `%EsSenyapWifi` | comma-separated WiFi names, e.g. `PCN_WIFI_STAFF,Masjid`: azan is muted when one is connected **or nearby** (exact name). When the phone is connected to some other WiFi, Android only reports that one, so a nearby name is not seen then |
 | `%EsPeringatan` | minutes of reminder before each prayer, 5–60 (default `10`), or `off` |
 
 Azan audio is also skipped when the phone is on vibrate/silent or Do Not

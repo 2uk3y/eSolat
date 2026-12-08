@@ -1,5 +1,5 @@
 (function () {
-var ES_BUILD = '2026-12-08 03:07';
+var ES_BUILD = '2026-12-08 11:06';
 // ===== common.js =====
 // ---------------------------------------------------------------------------
 // eSolat - shared helpers. build.py prepends this file to every JavaScriptlet
@@ -116,6 +116,40 @@ function fmtMiladi(d) {
 // "291&#176; 7&#8242; 23&#8243;" -> "291° 7′ 23″"
 function decodeEntities(s) {
   return String(s || '').replace(/&#(\d+);/g, function (m, c) { return String.fromCharCode(parseInt(c, 10)); });
+}
+
+// ---- WiFi senyap -------------------------------------------------------------
+// WiFi names in the global EsSenyapWifi, comma-separated.
+function quietList() {
+  return g('EsSenyapWifi').split(',')
+    .map(function (s) { return s.trim(); })
+    .filter(function (s) { return s; });
+}
+
+// The WiFi names the phone can see, from Tasker's WIFII: the connected network
+// when there is one, otherwise the networks from the latest scan (nearby, not
+// connected). Each name is on its own line in quotes. "<unknown ssid>" (Android
+// hiding the name: no location permission) is skipped, and | and , are removed
+// because they separate list items.
+function wifiNames() {
+  var lines = g('WIFII').split('\n'), out = [];
+  for (var i = 0; i < lines.length; i++) {
+    var t = lines[i].trim();
+    if (t.length < 3 || t.charAt(0) !== '"' || t.charAt(t.length - 1) !== '"') continue;
+    t = t.slice(1, -1).replace(/[|,]/g, '').trim();
+    if (t && !/unknown ssid/i.test(t) && out.indexOf(t) < 0) out.push(t);
+  }
+  return out;
+}
+
+// The first name in EsSenyapWifi that is connected or nearby, or ''.
+// Names must match exactly ("Pejabat" does not match "Pejabat_Tetamu").
+function quietWifiNear() {
+  var seen = wifiNames(), list = quietList();
+  for (var i = 0; i < list.length; i++) {
+    if (seen.indexOf(list[i]) >= 0) return list[i];
+  }
+  return '';
 }
 
 // ---- Settings shared by the main task and the Tetapan menu ----------------
@@ -241,30 +275,6 @@ function azanOn() { return g('EsAzan').toLowerCase() !== 'off'; }
 
 function remindLabel(n) { return n ? n + ' minit sebelum' : 'Mati'; }
 
-// WiFi names in EsSenyapWifi, comma-separated.
-function quietList() {
-  return g('EsSenyapWifi').split(',')
-    .map(function (s) { return s.trim(); })
-    .filter(function (s) { return s; });
-}
-
-// The connected WiFi's name from Tasker's WIFII, or '' when not connected or
-// when Android hides it ("<unknown ssid>", no location permission). WIFII
-// starts ">>> CONNECTION <<<" when connected; the name is the quoted line.
-function currentSsid() {
-  var w = g('WIFII');
-  if (w.indexOf('CONNECTION') < 0) return '';
-  var lines = w.split('\n');
-  for (var i = 1; i < lines.length; i++) {
-    var t = lines[i].trim();
-    if (t.length > 2 && t.charAt(0) === '"' && t.charAt(t.length - 1) === '"') {
-      t = t.slice(1, -1);
-      return /unknown ssid/i.test(t) ? '' : t.replace(/[|,]/g, '');
-    }
-  }
-  return '';
-}
-
 function finish(msg, refresh) {
   setLocal('set_done', '1');
   setLocal('set_msg', msg || '-');
@@ -295,12 +305,13 @@ if (sel.indexOf(MENU_AZAN) === 0) {
     return remindLabel(n) + (n === cur ? TICK : '');
   }));
 } else if (sel.indexOf(MENU_WIFI) === 0) {
-  var list = quietList(), ssid = currentSsid(), items = [];
-  if (ssid && list.indexOf(ssid) < 0) items.push(ADD + ssid);
+  // Offer every WiFi the phone can see (connected, or nearby from the last scan).
+  var list = quietList(), seen = wifiNames(), items = [];
+  for (var k = 0; k < seen.length; k++) if (list.indexOf(seen[k]) < 0) items.push(ADD + seen[k]);
   for (var i = 0; i < list.length; i++) items.push(REMOVE + list[i]);
   if (list.length > 1) items.push(REMOVE_ALL);
-  if (items.length) sub('wifi', 'WiFi tanpa azan', items);
-  else finish('Sambung ke WiFi itu dahulu, kemudian buka Tetapan untuk menambahnya', false);
+  if (items.length) sub('wifi', 'WiFi tanpa azan (bila berdekatan)', items);
+  else finish('Tiada WiFi dikesan. Hidupkan WiFi dan lokasi berhampiran WiFi itu, kemudian buka Tetapan semula', false);
 } else if (sel.indexOf(MENU_ZONE) === 0) {
   finish('', false);
   performTask('eSolat Pilih Zon', 50);

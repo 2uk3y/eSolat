@@ -11,7 +11,7 @@ if (kind === 'remind') {
   var list = quietList();
   if (sel.indexOf(ADD) === 0) {
     list.push(sel.slice(ADD.length));
-    finish('Azan tidak dimainkan di WiFi ' + sel.slice(ADD.length), false);
+    finish('Azan tidak dimainkan apabila WiFi ' + sel.slice(ADD.length) + ' berdekatan', false);
   } else if (sel.indexOf(REMOVE) === 0) {
     var name = sel.slice(REMOVE.length);
     list = list.filter(function (s) { return s !== name; });

@@ -199,7 +199,10 @@ test('run: Friday Zohor stays "Zohor", notification only', () => {
 test('run: no azan when phone is silent, %EsAzan=off, or on a quiet WiFi', () => {
   for (const [extra, why] of [[{ SILENT: 'vibrate' }, 'mod senyap'], [{ EsAzan: 'off' }, 'azan dimatikan dalam Tetapan'],
     [{ INTERRUPT: 'priority' }, 'mod Jangan Ganggu'], [{ INTERRUPT: 'none' }, 'mod Jangan Ganggu'],
-    [{ EsSenyapWifi: 'Pejabat, OFFICE_STAFF', WIFII: '>>> CONNECTION <<<\n"OFFICE_STAFF"\nMac: x' }, 'WiFi senyap']]) {
+    [{ EsSenyapWifi: 'Pejabat, OFFICE_STAFF', WIFII: '>>> CONNECTION <<<\n"OFFICE_STAFF"\nMac: x' }, 'WiFi senyap OFFICE_STAFF'],
+    // not connected: nearby networks from the last scan
+    [{ EsSenyapWifi: 'PCN_WIFI_STAFF', WIFII: '>>> SCAN <<<\nWifi\n"Rumah"\nMac: a\n\nWifi\n"PCN_WIFI_STAFF"\nMac: b' },
+      'WiFi senyap PCN_WIFI_STAFF']]) {
     const s = tasker({ now: '2026-12-07T13:07:00', globals: { ...BASE, ...extra }, files: HAVE_2026 }).run('run');
     assert.deepEqual(taskNames(s), ['eSolat Notifikasi Azan', 'eSolat Jadual'], JSON.stringify(extra));
     assert.ok(s.globals.EsAlertText.endsWith(' (Azan tidak dimainkan: ' + why + ')'), JSON.stringify(extra));
@@ -211,6 +214,12 @@ test('run: no azan when phone is silent, %EsAzan=off, or on a quiet WiFi', () =>
   const s = tasker({ now: '2026-12-07T13:07:00', files: HAVE_2026,
     globals: { ...BASE, EsSenyapWifi: 'Pejabat', WIFII: '>>> CONNECTION <<<\n"Rumah"' } }).run('run');
   assert.ok(taskNames(s).includes('eSolat Main Azan'));
+  // names match exactly, not as part of another name
+  for (const WIFII of ['>>> CONNECTION <<<\n"Pejabat_Tetamu"', '>>> SCAN <<<\nWifi\n"PCN_WIFI_STAFF_5G"\nMac: Pejabat']) {
+    const p = tasker({ now: '2026-12-07T13:07:00', files: HAVE_2026,
+      globals: { ...BASE, EsSenyapWifi: 'Pejabat,PCN_WIFI_STAFF', WIFII } }).run('run');
+    assert.ok(taskNames(p).includes('eSolat Main Azan'), WIFII);
+  }
 });
 
 test('run: after Isyak -> tomorrow\'s Subuh', () => {
@@ -612,12 +621,20 @@ test('settings: WiFi senyap adds the connected WiFi and removes names', () => {
   assert.ok(!taskNames(r).includes('eSolat Main Azan'));
 });
 
+test('settings: WiFi senyap offers nearby networks when not connected', () => {
+  const WIFII = '>>> SCAN <<<\nWifi\n"PCN_WIFI_STAFF"\nMac: a\n\nWifi\n"Rumah, Kita"\nMac: b\n\nWifi\n"Masjid"';
+  const add = settings({ WIFII, EsSenyapWifi: 'Masjid' }, ['WiFi', 'Tambah: PCN']);
+  assert.deepEqual(add.sub, ['Tambah: PCN_WIFI_STAFF', 'Tambah: Rumah Kita', 'Buang: Masjid']);
+  assert.equal(add.s.globals.EsSenyapWifi, 'Masjid,PCN_WIFI_STAFF');
+  assert.match(add.s.locals.set_msg, /PCN_WIFI_STAFF berdekatan/);
+});
+
 test('settings: WiFi with nothing to add or remove just explains', () => {
   for (const WIFII of ['>>> DISCONNECTED <<<', '>>> CONNECTION <<<\nWifi\n"<unknown ssid>"']) {
     const { s, sub } = settings({ WIFII }, ['WiFi']);
     assert.equal(sub, null);
     assert.equal(s.locals.set_show, '1');
-    assert.match(s.locals.set_msg, /Sambung ke WiFi/);
+    assert.match(s.locals.set_msg, /Tiada WiFi dikesan/);
   }
 });
 

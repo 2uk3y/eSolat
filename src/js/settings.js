@@ -20,30 +20,6 @@ function azanOn() { return g('EsAzan').toLowerCase() !== 'off'; }
 
 function remindLabel(n) { return n ? n + ' minit sebelum' : 'Mati'; }
 
-// WiFi names in EsSenyapWifi, comma-separated.
-function quietList() {
-  return g('EsSenyapWifi').split(',')
-    .map(function (s) { return s.trim(); })
-    .filter(function (s) { return s; });
-}
-
-// The connected WiFi's name from Tasker's WIFII, or '' when not connected or
-// when Android hides it ("<unknown ssid>", no location permission). WIFII
-// starts ">>> CONNECTION <<<" when connected; the name is the quoted line.
-function currentSsid() {
-  var w = g('WIFII');
-  if (w.indexOf('CONNECTION') < 0) return '';
-  var lines = w.split('\n');
-  for (var i = 1; i < lines.length; i++) {
-    var t = lines[i].trim();
-    if (t.length > 2 && t.charAt(0) === '"' && t.charAt(t.length - 1) === '"') {
-      t = t.slice(1, -1);
-      return /unknown ssid/i.test(t) ? '' : t.replace(/[|,]/g, '');
-    }
-  }
-  return '';
-}
-
 function finish(msg, refresh) {
   setLocal('set_done', '1');
   setLocal('set_msg', msg || '-');

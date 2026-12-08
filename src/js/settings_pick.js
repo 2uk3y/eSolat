@@ -20,12 +20,13 @@ if (sel.indexOf(MENU_AZAN) === 0) {
     return remindLabel(n) + (n === cur ? TICK : '');
   }));
 } else if (sel.indexOf(MENU_WIFI) === 0) {
-  var list = quietList(), ssid = currentSsid(), items = [];
-  if (ssid && list.indexOf(ssid) < 0) items.push(ADD + ssid);
+  // Offer every WiFi the phone can see (connected, or nearby from the last scan).
+  var list = quietList(), seen = wifiNames(), items = [];
+  for (var k = 0; k < seen.length; k++) if (list.indexOf(seen[k]) < 0) items.push(ADD + seen[k]);
   for (var i = 0; i < list.length; i++) items.push(REMOVE + list[i]);
   if (list.length > 1) items.push(REMOVE_ALL);
-  if (items.length) sub('wifi', 'WiFi tanpa azan', items);
-  else finish('Sambung ke WiFi itu dahulu, kemudian buka Tetapan untuk menambahnya', false);
+  if (items.length) sub('wifi', 'WiFi tanpa azan (bila berdekatan)', items);
+  else finish('Tiada WiFi dikesan. Hidupkan WiFi dan lokasi berhampiran WiFi itu, kemudian buka Tetapan semula', false);
 } else if (sel.indexOf(MENU_ZONE) === 0) {
   finish('', false);
   performTask('eSolat Pilih Zon', 50);

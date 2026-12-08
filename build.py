@@ -550,7 +550,7 @@ DESCRIPTION = """<p>
     Tetapan (dari menu Tetapan, atau pemboleh ubah global):
     <ul>
         <li><b>%EsAzan</b> = off untuk notifikasi sahaja tanpa azan</li>
-        <li><b>%EsSenyapWifi</b> = senarai nama WiFi (dipisah koma) di mana azan tidak dimainkan</li>
+        <li><b>%EsSenyapWifi</b> = senarai nama WiFi (dipisah koma); azan tidak dimainkan apabila salah satunya berdekatan atau disambung</li>
         <li><b>%EsPeringatan</b> = minit peringatan sebelum waktu solat (5 hingga 60, lalai 10), atau off</li>
     </ul>
 </p>

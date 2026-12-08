@@ -1,5 +1,5 @@
 (function () {
-var ES_BUILD = '2026-12-08 03:07';
+var ES_BUILD = '2026-12-08 11:06';
 // ===== common.js =====
 // ---------------------------------------------------------------------------
 // eSolat - shared helpers. build.py prepends this file to every JavaScriptlet
@@ -116,6 +116,40 @@ function fmtMiladi(d) {
 // "291&#176; 7&#8242; 23&#8243;" -> "291° 7′ 23″"
 function decodeEntities(s) {
   return String(s || '').replace(/&#(\d+);/g, function (m, c) { return String.fromCharCode(parseInt(c, 10)); });
+}
+
+// ---- WiFi senyap -------------------------------------------------------------
+// WiFi names in the global EsSenyapWifi, comma-separated.
+function quietList() {
+  return g('EsSenyapWifi').split(',')
+    .map(function (s) { return s.trim(); })
+    .filter(function (s) { return s; });
+}
+
+// The WiFi names the phone can see, from Tasker's WIFII: the connected network
+// when there is one, otherwise the networks from the latest scan (nearby, not
+// connected). Each name is on its own line in quotes. "<unknown ssid>" (Android
+// hiding the name: no location permission) is skipped, and | and , are removed
+// because they separate list items.
+function wifiNames() {
+  var lines = g('WIFII').split('\n'), out = [];
+  for (var i = 0; i < lines.length; i++) {
+    var t = lines[i].trim();
+    if (t.length < 3 || t.charAt(0) !== '"' || t.charAt(t.length - 1) !== '"') continue;
+    t = t.slice(1, -1).replace(/[|,]/g, '').trim();
+    if (t && !/unknown ssid/i.test(t) && out.indexOf(t) < 0) out.push(t);
+  }
+  return out;
+}
+
+// The first name in EsSenyapWifi that is connected or nearby, or ''.
+// Names must match exactly ("Pejabat" does not match "Pejabat_Tetamu").
+function quietWifiNear() {
+  var seen = wifiNames(), list = quietList();
+  for (var i = 0; i < list.length; i++) {
+    if (seen.indexOf(list[i]) >= 0) return list[i];
+  }
+  return '';
 }
 
 // ---- Settings shared by the main task and the Tetapan menu ----------------
