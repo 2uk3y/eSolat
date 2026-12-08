@@ -973,6 +973,11 @@ test('azan volume: set before playing, put back by Henti Azan or the next run', 
   assert.equal(loc.globals.EsVolAsal, '7');
   loc.run('azan_restore');
   assert.equal(loc.locals.vol_set, '7');
+  // No setting read: the shell output (with its newline) is used; junk is not.
+  const sh = tasker({ now: '2026-12-07T13:07:00', globals: { EsAzanVol: '11' }, locals: { ...P1, vol_asal: '%vol_asal', vol_sh: '4\n' } }).run('azan_vol');
+  assert.equal(sh.globals.EsVolAsal, '4');
+  const junk = tasker({ now: '2026-12-07T13:07:00', globals: { EsAzanVol: '11' }, locals: { ...P1, vol_sh: 'null' } }).run('azan_vol');
+  assert.equal(junk.globals.EsVolAsal ?? '', '');
   const none = tasker({ now: '2026-12-07T13:07:00', globals: { VOLM: '6' }, locals: P1 }).run('azan_vol');
   assert.equal(none.locals.vol_set, undefined, 'Ikut telefon: volume untouched');
   // Not stopped by hand: the main task puts it back once 15 minutes have passed.

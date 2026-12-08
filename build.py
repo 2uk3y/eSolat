@@ -259,6 +259,21 @@ def media_vol(level, **kw):
     return A(307, [Int('arg0', level), Int('arg1', 0), Int('arg2', 0)], cont=True, **kw)
 
 
+def custom_setting_read(name, into, **kw):
+    # Custom Setting, read only: arg0 type (0 Global, 1 Secure, 2 System),
+    # arg1 name, arg2 value (empty), arg3 root, arg4 variable to read it into.
+    # Layout written from memory, not copied from an export.
+    return A(235, [Int('arg0', 2), Str('arg1', name), Str('arg2'), Int('arg3', 0), Str('arg4', into)],
+             cont=True, **kw)
+
+
+def run_shell(command, out, timeout=5, **kw):
+    # Run Shell: arg0 command, arg1 timeout (s), arg2 root, arg3 output
+    # variable, arg4 errors, arg5 result, arg6 global namespace. From memory.
+    return A(123, [Str('arg0', command), Int('arg1', timeout), Int('arg2', 0), Str('arg3', out), Str('arg4'),
+                   Str('arg5'), Int('arg6', 0)], cont=True, **kw)
+
+
 def music_stop(**kw):
     return A(449, [Int('arg0', 0)], cont=True, **kw)
 
@@ -555,10 +570,12 @@ TASKS = [
         var_clear('%play'),
         # The file into %play (%par1 from run.js, or the chosen azan when the task
         # is run by hand), and the volume chosen in Tetapan; Henti Azan puts it back.
-        # The phone's own media volume, read by the task: JS global('VOLM') may
-        # not see Tasker's built-in variable, and then Henti Azan had nothing
-        # to put back.
-        var_set('%vol_asal', '%VOLM', label='Kelantangan telefon'),
+        # The phone's own media volume, so Henti Azan can put it back. The
+        # user's Tasker has no %VOLM (seen 2026-12-09), so it is read from
+        # Android's system setting; Run Shell is the fallback if that is empty.
+        custom_setting_read('volume_music_speaker', '%vol_asal', label='Kelantangan telefon'),
+        run_shell('settings get system volume_music_speaker', '%vol_sh', label='Kelantangan telefon (shell)',
+                  cond=[('%vol_asal', NOT_SET, '')]),
         javascriptlet('azan_vol', 'Kelantangan azan', timeout=10),
         media_vol('%vol_set', label='Kelantangan', cond=[('%vol_set', IS_SET, '')]),
         music_play('%play', label='Main azan', cond=[('%play', IS_SET, '')]),

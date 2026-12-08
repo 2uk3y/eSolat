@@ -17,8 +17,11 @@ if (file) {
   putLocal('play', file);
   var lvl = parseInt(azanVol(), 10);
   if (lvl > 0) {
-    var asal = l('vol_asal') || g('VOLM');   // read by the task's Variable Set action
-    if (g('EsVolAsal') === '' && /^\d+$/.test(asal)) setGlobal('EsVolAsal', asal);
+    // The phone's volume, read by the task before this script (Custom Setting,
+    // else Run Shell); Tasker's VOLM as a last resort. Digits only.
+    var asal = [l('vol_asal'), l('vol_sh'), g('VOLM')].map(function (v) { return String(v).trim(); })
+      .filter(function (v) { return /^\d+$/.test(v); })[0];
+    if (g('EsVolAsal') === '' && asal) setGlobal('EsVolAsal', asal);
     setGlobal('EsVolMs', String(esNow().getTime()));
     putLocal('vol_set', String(lvl));   // the task's Media Volume action sets it
   }
