@@ -925,6 +925,7 @@ test('run: plays the chosen azan once it is downloaded; says so if not', () => {
   const play = (key, more) => (run(key, more).tasks.find((t) => t[0] === 'eSolat Main Azan') || [])[1];
   assert.equal(play('dhuhr'), 'eSolat/azan/' + LAMI);
   assert.equal(play('fajr'), 'eSolat/azan/' + LAMI_SUBUH);
+  assert.equal(run('fajr').globals.EsAzanPlay, 'eSolat/azan/' + LAMI_SUBUH, 'also left in EsAzanPlay');
   // Not downloaded yet (another file, or none, recorded): the notification, no azan, and why.
   assert.equal(play('dhuhr', { EsBunyiAzanOk: HEJAZ }), undefined);
   assert.match(run('fajr', { EsBunyiSubuhOk: '' }).globals.EsAlertText, /Azan tidak dimainkan: fail azan belum dimuat turun/);
@@ -943,8 +944,24 @@ test('prepare: the azan sounds are set to file names from the list; empty or unk
   assert.deepEqual([none.dl_azan, none.dl_subuh], ['1', '1'], 'new install');
 });
 
+test('Main Azan run by hand (no %par1): plays the chosen azan, or nothing', () => {
+  const hand = tasker({ now: '2026-12-07T13:07:00', globals: { ...BASE, EsAzanVol: '11', VOLM: '6' } }).run('azan_vol');
+  assert.equal(hand.locals.play, 'eSolat/azan/alafasy-hejaz-2010.mp3');
+  assert.equal(hand.vol, 11);
+  const raw = tasker({ now: '2026-12-07T13:07:00', globals: BASE, locals: { par1: '%par1' } }).run('azan_vol');
+  assert.equal(raw.locals.play, 'eSolat/azan/alafasy-hejaz-2010.mp3', 'unexpanded %par1');
+  const sent = tasker({ now: '2026-12-07T06:00:00', globals: { ...BASE, EsAzanPlay: 'eSolat/azan/alafasy-hejaz-2010_subuh.mp3' } }).run('azan_vol');
+  assert.equal(sent.locals.play, 'eSolat/azan/alafasy-hejaz-2010_subuh.mp3', 'no par1: the file run.js left in EsAzanPlay');
+  assert.equal(sent.globals.EsAzanPlay, '', 'used once');
+  const notYet = tasker({ now: '2026-12-07T13:07:00', globals: { EsAzanVol: '11', VOLM: '6' } }).run('azan_vol');
+  assert.equal(notYet.locals.play, undefined, 'not downloaded: nothing plays');
+  assert.equal(notYet.vol, undefined, 'and the volume is left alone');
+});
+
 test('azan volume: set before playing, put back by Henti Azan or the next run', () => {
-  const s = tasker({ now: '2026-12-07T13:07:00', globals: { EsAzanVol: '11', VOLM: '6' } }).run('azan_vol');
+  const P1 = { par1: 'eSolat/azan/alafasy-hejaz-2010.mp3' };
+  const s = tasker({ now: '2026-12-07T13:07:00', globals: { EsAzanVol: '11', VOLM: '6' }, locals: P1 }).run('azan_vol');
+  assert.equal(s.locals.play, P1.par1);
   assert.equal(s.vol, 11);
   assert.equal(s.globals.EsVolAsal, '6');
   s.run('azan_vol');                                    // a second azan keeps the phone's own level
@@ -952,7 +969,7 @@ test('azan volume: set before playing, put back by Henti Azan or the next run', 
   s.run('azan_restore');
   assert.equal(s.vol, 6);
   assert.equal(s.globals.EsVolAsal, '');
-  const none = tasker({ now: '2026-12-07T13:07:00', globals: { VOLM: '6' } }).run('azan_vol');
+  const none = tasker({ now: '2026-12-07T13:07:00', globals: { VOLM: '6' }, locals: P1 }).run('azan_vol');
   assert.equal(none.vol, undefined, 'Ikut telefon: volume untouched');
   // Not stopped by hand: the main task puts it back once 15 minutes have passed.
   const ms = String(new Date(2026, 11, 7, 13, 7).getTime());
@@ -1036,6 +1053,7 @@ test('build: no Quick Settings tile; azan volume around Main Azan; Info notifica
   const task = (name) => xml.split('<Task sr=').slice(1).find((t) => t.includes(`<nme>${name}</nme>`));
   const play = task('eSolat Main Azan');
   assert.ok(play.indexOf('Kelantangan azan') < play.indexOf('Main azan'));
+  assert.doesNotMatch(play, /%par1/, 'Music Play uses %play, never a bare %par1');
   assert.match(task('eSolat Henti Azan'), /Kelantangan asal/);
   assert.match(task('eSolat Info'), /eSolatInfo/);
   // The chosen sounds: downloaded from GitHub's audio/azan into eSolat/azan when missing.

@@ -1,5 +1,5 @@
 (function () {
-var ES_BUILD = '2026-12-08 15:53';
+var ES_BUILD = '2026-12-08 20:33';
 var AZAN_LIST = [["Alafasy Hejaz 2010", "alafasy-hejaz-2010.mp3", "alafasy-hejaz-2010_subuh.mp3"], ["Alafasy Lami 2005", "alafasy-lami-2005.mp3", "alafasy-lami-2005_subuh.mp3"]];
 // ===== common.js =====
 // ---------------------------------------------------------------------------
@@ -753,6 +753,9 @@ function main() {
       (skip ? ' (Azan tidak dimainkan: ' + skip + ')' : ''));
     performTask('eSolat Notifikasi Azan', 50);
     if (!skip) {
+      // The file goes in EsAzanPlay as well as par1: on the phone the task got
+      // no par1 at Isyak on 2026-12-08 (Music Play reported par1 as a file not found).
+      setGlobal('EsAzanPlay', azanSound(ev.key === 'fajr'));
       performTask('eSolat Main Azan', 50, azanSound(ev.key === 'fajr'));
     }
   }

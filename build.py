@@ -545,9 +545,11 @@ TASKS = [
     ]),
     (905, T_PLAY, [
         music_stop(),
-        # The volume chosen in Tetapan (Bunyi azan), if any; Henti Azan puts it back.
+        var_clear('%play'),
+        # The file into %play (%par1 from run.js, or the chosen azan when the task
+        # is run by hand), and the volume chosen in Tetapan; Henti Azan puts it back.
         javascriptlet('azan_vol', 'Kelantangan azan', timeout=10),
-        music_play('%par1', label='Main azan'),
+        music_play('%play', label='Main azan', cond=[('%play', IS_SET, '')]),
     ]),
     (906, T_STOP, [
         music_stop(),

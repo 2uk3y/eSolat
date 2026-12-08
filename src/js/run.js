@@ -383,6 +383,9 @@ function main() {
       (skip ? ' (Azan tidak dimainkan: ' + skip + ')' : ''));
     performTask('eSolat Notifikasi Azan', 50);
     if (!skip) {
+      // The file goes in EsAzanPlay as well as par1: on the phone the task got
+      // no par1 at Isyak on 2026-12-08 (Music Play reported par1 as a file not found).
+      setGlobal('EsAzanPlay', azanSound(ev.key === 'fajr'));
       performTask('eSolat Main Azan', 50, azanSound(ev.key === 'fajr'));
     }
   }
