@@ -9,6 +9,18 @@ putLocal('set_more', '0');
 if (sel.indexOf(MENU_AZAN) === 0) {
   var on = azanOn();
   sub('azan', 'Azan apabila masuk waktu', [AZAN_ON + (on ? TICK : ''), AZAN_OFF + (on ? '' : TICK)]);
+} else if (sel.indexOf(MENU_SOUND) === 0) {
+  sub('sound', 'Bunyi azan', [SOUND_AZAN + soundName(false), SOUND_FAJR + soundName(true),
+    SOUND_VOL + azanVolLabel(azanVol())]);
+} else if (sel.indexOf(MENU_DHUHA) === 0) {
+  sub('dhuha', 'Notifikasi waktu Dhuha', onOffItems(settingOn('EsDhuha')));
+} else if (sel.indexOf(MENU_PUASA) === 0) {
+  var pm = puasaMode();
+  sub('puasa', 'Peringatan puasa sunat (malam sebelumnya)', PUASA_MODES.map(function (m) {
+    return m[1] + (m[0] === pm ? TICK : '');
+  }));
+} else if (sel.indexOf(MENU_JUMAAT) === 0) {
+  sub('jumaat', 'Peringatan pagi Jumaat (al-Kahfi)', onOffItems(settingOn('EsJumaat')));
 } else if (sel.indexOf(MENU_REMIND) === 0) {
   var cur = remindMinutes();
   sub('remind', 'Peringatan sebelum waktu solat', REMIND_CHOICES.map(function (n) {

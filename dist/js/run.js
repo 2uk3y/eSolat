@@ -1,5 +1,5 @@
 (function () {
-var ES_BUILD = '2026-12-08 13:15';
+var ES_BUILD = '2026-12-08 14:06';
 // ===== common.js =====
 // ---------------------------------------------------------------------------
 // eSolat - shared helpers. build.py prepends this file to every JavaScriptlet
@@ -205,6 +205,72 @@ function remindMinutes() {
   return Math.max(REMIND_MIN, Math.min(REMIND_MAX, n));
 }
 
+// On/off settings (EsDhuha, EsJumaat): on unless set to off.
+function settingOn(name) { return g(name).toLowerCase() !== 'off'; }
+
+// ---- Puasa sunat (EsPuasa) -----------------------------------------------------
+// all = every sunnah fast; isnin = Monday and Thursday only; khas = the special
+// days only (Ayyamul Bidh, Arafah, Tasua, Asyura, Syawal); off = none.
+var PUASA_MODES = [['all', 'Semua'], ['isnin', 'Isnin & Khamis sahaja'],
+  ['khas', 'Hari khas sahaja'], ['off', 'Mati']];
+function puasaMode() {
+  var v = g('EsPuasa').toLowerCase();
+  for (var i = 0; i < PUASA_MODES.length; i++) if (PUASA_MODES[i][0] === v) return v;
+  return 'all';
+}
+function puasaLabel(mode) {
+  for (var i = 0; i < PUASA_MODES.length; i++) if (PUASA_MODES[i][0] === mode) return PUASA_MODES[i][1];
+  return '';
+}
+
+// ---- Bunyi azan (EsBunyiAzan, EsBunyiSubuh, EsAzanVol) -----------------------
+// The user's own MP3s go in eSolat/azan; Tasker's listFiles() may give names or
+// full paths, as a newline-separated string or an array, so only the last part
+// of each is kept. The default sounds are eSolat/azan.mp3 and azanFajr.mp3.
+var AZAN_DIR = ES_DIR + '/azan';
+var SOUND_DEFAULT = 'Asal';
+function azanFiles() {
+  var raw;
+  try { raw = listFiles(AZAN_DIR, false); } catch (e) { return []; }
+  var list = Array.isArray(raw) ? raw : String(raw || '').split('\n');
+  var out = [];
+  for (var i = 0; i < list.length; i++) {
+    var n = String(list[i]).trim().split('/').pop();
+    if (/\.mp3$/i.test(n) && n.indexOf('|') < 0 && out.indexOf(n) < 0) out.push(n);
+  }
+  return out.sort();
+}
+// The file to play for a prayer: the chosen one if it is still there.
+function azanSound(fajr) {
+  var p = g(fajr ? 'EsBunyiSubuh' : 'EsBunyiAzan');
+  if (p && azanFiles().indexOf(p.split('/').pop()) >= 0) return p;
+  return ES_DIR + '/' + (fajr ? 'azanFajr.mp3' : 'azan.mp3');
+}
+// "eSolat/azan/Makkah.mp3" -> "Makkah"; the default -> "Asal".
+function soundName(fajr) {
+  var p = azanSound(fajr);
+  return p.indexOf(AZAN_DIR + '/') === 0 ? p.split('/').pop().replace(/\.mp3$/i, '') : SOUND_DEFAULT;
+}
+// Azan volume: a media volume level (Android's usual 0 to 15 scale), or ''
+// to leave the phone's volume alone.
+var AZAN_VOLS = [['', 'Ikut telefon'], ['5', 'Perlahan'], ['8', 'Sederhana'], ['11', 'Kuat'], ['15', 'Maksimum']];
+function azanVol() {
+  var v = g('EsAzanVol');
+  for (var i = 0; i < AZAN_VOLS.length; i++) if (AZAN_VOLS[i][0] === v) return v;
+  return '';
+}
+function azanVolLabel(v) {
+  for (var i = 0; i < AZAN_VOLS.length; i++) if (AZAN_VOLS[i][0] === v) return AZAN_VOLS[i][1];
+  return AZAN_VOLS[0][1];
+}
+// Put back the media volume the azan changed (EsVolAsal), if it did.
+function restoreVolume() {
+  var v = g('EsVolAsal');
+  if (v === '') return;
+  try { mediaVol(parseInt(v, 10), false, false); } catch (e) { /* not on this phone */ }
+  setGlobal('EsVolAsal', '');
+}
+
 // ===== zones.js =====
 // ---------------------------------------------------------------------------
 // eSolat - the JAKIM zone list. This is the ONLY place zones are defined: the
@@ -298,15 +364,17 @@ var ZONES = {
 //  1. Saves a freshly downloaded file if it is valid.
 //  2. Finds today's times by DATE (not by day number, so leap years work).
 //  3. Raises the azan alert if a prayer time has just started, the reminder
-//     if one is a few minutes away, and (in Ramadan) the Imsak alert.
+//     if one is a few minutes away, (in Ramadan) the Imsak alert, Dhuha, the
+//     Friday morning reminder and, at Isyak, tomorrow's sunnah fast.
 //  4. Works out the next prayer, and arms the "Waktu Solat" profile for the
 //     next of those events.
-//  5. Refreshes the timetable notification and Quick Settings tile.
+//  5. Refreshes the timetable notification.
 // ---------------------------------------------------------------------------
 
 var PRAYERS = [
   ['fajr', 'Subuh'],
   ['syuruk', 'Syuruk'],
+  ['dhuha', 'Dhuha'],
   ['dhuhr', 'Zohor'],
   ['asr', 'Asar'],
   ['maghrib', 'Maghrib'],
@@ -344,6 +412,41 @@ function azanSkipReason(isJumaat) {
   return '';
 }
 
+// Dhuha comes with the API data; if it is ever missing, 25 minutes after
+// Syuruk (what the API gives).
+function timeOf(entry, key) {
+  if (key !== 'dhuha' || entry.dhuha) return entry[key];
+  var m = minutesOf(entry.syuruk) + 25;
+  return pad2(Math.floor(m / 60)) + ':' + pad2(m - 60 * Math.floor(m / 60)) + ':00';
+}
+
+// The sunnah fasts of a day (its entry and date), for the EsPuasa mode:
+// the special days first, then Monday / Thursday. None in Ramadan (the fast
+// is wajib) or on the days fasting is forbidden: 1 Syawal (Hari Raya
+// Aidilfitri), 10 Zulhijjah (Aidiladha) and 11 to 13 Zulhijjah (Tasyrik).
+// The six days of Syawal are announced once, for 2 Syawal, when they can start.
+function fastDays(entry, date, mode) {
+  if (mode === 'off' || !entry) return [];
+  var h = String(entry.hijri || '').split('-');
+  var m = parseInt(h[1], 10), d = parseInt(h[2], 10);
+  if (!m || !d || m === 9) return [];
+  if ((m === 10 && d === 1) || (m === 12 && d >= 10 && d <= 13)) return [];
+  var special = [], weekly = [];
+  if (m === 12 && d === 9) special.push('Hari Arafah');
+  if (m === 1 && d === 9) special.push('Tasua');
+  if (m === 1 && d === 10) special.push('Asyura');
+  if (m === 10 && d === 2) special.push('enam hari bulan Syawal');
+  if (d >= 13 && d <= 15) special.push('Ayyamul Bidh');
+  if (date.getDay() === 1) weekly.push('hari Isnin');
+  if (date.getDay() === 4) weekly.push('hari Khamis');
+  if (mode === 'isnin') return weekly;
+  if (mode === 'khas') return special;
+  return special.concat(weekly);
+}
+function joinMs(list) {
+  return list.length < 2 ? list.join('') : list.slice(0, -1).join(', ') + ' dan ' + list[list.length - 1];
+}
+
 function isRamadan(entry) {
   return String(entry.hijri || '').split('-')[1] === '09';
 }
@@ -352,16 +455,22 @@ function isRamadan(entry) {
 //   azan    a prayer starts (alert, maybe audio)
 //   remind  a prayer starts in a few minutes
 //   imsak   Ramadan only: stop eating sahur
-//   tick    Syuruk: no alert, but the next prayer moves on to Zohor
+//   dhuha   Dhuha starts (a quiet notification, unless EsDhuha is off)
+//   tick    Syuruk (and Dhuha when off): no alert, but the next one moves on
+//   jumaat  Friday, at Syuruk: the al-Kahfi / solat Jumaat reminder
+//   puasa   at Isyak, when tomorrow is a sunnah fast (extra.puasa)
 // In Ramadan the Subuh reminder is left out: Imsak is 10 minutes before
 // Subuh and takes its place.
-function dayEvents(entry, remind) {
+function dayEvents(entry, remind, extra) {
   var ev = [];
   var ramadan = isRamadan(entry);
+  extra = extra || {};
   for (var i = 0; i < PRAYERS.length; i++) {
-    var key = PRAYERS[i][0], name = PRAYERS[i][1], pm = minutesOf(entry[key]);
-    if (key === 'syuruk') {
-      ev.push({ min: pm, kind: 'tick', key: key, name: name, time: entry[key] });
+    var key = PRAYERS[i][0], name = PRAYERS[i][1], time = timeOf(entry, key), pm = minutesOf(time);
+    if (key === 'syuruk' || key === 'dhuha') {
+      var kind = key === 'dhuha' && settingOn('EsDhuha') ? 'dhuha' : 'tick';
+      ev.push({ min: pm, kind: kind, key: key, name: name, time: time });
+      if (key === 'syuruk' && extra.jumaat) ev.push({ min: pm, kind: 'jumaat', key: 'jumaat', name: name, time: time });
       continue;
     }
     ev.push({ min: pm, kind: 'azan', key: key, name: name, time: entry[key] });
@@ -371,6 +480,9 @@ function dayEvents(entry, remind) {
   }
   if (ramadan && entry.imsak) {
     ev.push({ min: minutesOf(entry.imsak), kind: 'imsak', key: 'imsak', name: 'Imsak', time: entry.imsak });
+  }
+  if (extra.puasa && extra.puasa.length) {
+    ev.push({ min: minutesOf(entry.isha), kind: 'puasa', key: 'puasa', name: 'Puasa', time: entry.isha });
   }
   ev.sort(function (a, b) { return a.min - b.min; });
   return ev;
@@ -399,8 +511,8 @@ var NAME_W = { Subuh: 102, Syuruk: 107, Zohor: 97, Asar: 72, Maghrib: 132, Isyak
 // the real width differs from the estimate (only the row length changes).
 var MARK = '▸';
 var W_MARK = 20;   // estimate, not measured
-// Syuruk is left out of the table (it isn't a prayer, and the row is too
-// narrow for six evenly spaced columns); it can still be the next one.
+// Syuruk and Dhuha are left out of the table (they aren't fardhu, and the row is too
+// narrow for six evenly spaced columns); they can still be the next one.
 var TABLE = [['fajr', 'Subuh'], ['dhuhr', 'Zohor'], ['asr', 'Asar'],
   ['maghrib', 'Maghrib'], ['isha', 'Isyak']];
 
@@ -486,7 +598,7 @@ function fitRows(top, bottom, S) {
   return { text: states[0].top + '<br>\n' + states[0].bottom, cost: states[0].cost };
 }
 
-// markKey: the TABLE key to mark as next (none for Syuruk, which isn't shown).
+// markKey: the TABLE key to mark as next (none for Syuruk or Dhuha, not shown).
 function timetableRows(day, markKey) {
   var top = [], bottom = [];
   for (var i = 0; i < TABLE.length; i++) {
@@ -516,6 +628,9 @@ function timetableRows(day, markKey) {
 function main() {
   var now = esNow();
   if (typeof ES_BUILD !== 'undefined') setGlobal('EsVersion', ES_BUILD);
+  // An azan played at its own volume more than 15 minutes ago has ended (the
+  // longest is under 10): put the phone's volume back if Henti Azan didn't.
+  if (g('EsVolAsal') !== '' && now.getTime() - (parseInt(g('EsVolMs'), 10) || 0) > 15 * 60000) restoreVolume();
   var zone = g('EsZone');
   if (!zone) return;                                    // the main task handles this
 
@@ -551,15 +666,46 @@ function main() {
 
   var isFriday = now.getDay() === 5;
 
+  // Tomorrow, for the sunnah fast reminder and for after Isyak. If next
+  // year's file isn't here yet, today's times are close enough for the
+  // times: the midnight run downloads the new year and corrects them.
+  var tmr = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  var tDays = tmr.getFullYear() === year ? days
+    : indexYear(readJson(dataPath(zone, tmr.getFullYear())), zone, tmr.getFullYear());
+  var tReal = tDays && tDays[ymd(tmr)];
+  var tEntry = tReal || today;
+  var mode = puasaMode();
+  var fastTmr = fastDays(tReal, tmr, mode);
+
   // 3. Alerts, each at most once per day.
   var nowMin = now.getHours() * 60 + now.getMinutes();
   var remind = remindMinutes();
-  var events = dayEvents(today, remind);
+  var events = dayEvents(today, remind, { jumaat: isFriday && settingOn('EsJumaat'), puasa: fastTmr });
   for (var i = 0; i < events.length; i++) {
     var ev = events[i];
     if (ev.kind === 'tick') continue;
     if (nowMin < ev.min || nowMin > ev.min + ALERT_WINDOW_MIN) continue;
     if (ev.kind === 'remind' && nowMin >= ev.at) continue;    // the prayer itself has started
+
+    // Friday and fast reminders share a minute with Syuruk / Isyak, so they
+    // keep their own "done" mark (EsLastInfo), apart from EsLastAlert.
+    if (ev.kind === 'jumaat' || ev.kind === 'puasa') {
+      var itag = ymd(now) + '|' + ev.kind;
+      if (g('EsLastInfo') === itag) continue;
+      setGlobal('EsLastInfo', itag);
+      if (ev.kind === 'jumaat') {
+        setGlobal('EsInfoTitle', 'Hari Jumaat');
+        setGlobal('EsInfoText', 'Sunat membaca <b>Surah al-Kahfi</b> dan memperbanyakkan selawat. ' +
+          'Solat Jumaat: <b>' + fmt12(today.dhuhr) + '</b> bagi kawasan ' + ZONES[zone] + '.');
+      } else {
+        setGlobal('EsInfoTitle', 'Esok: Puasa sunat ' + fastTmr[0] + (fastTmr.length > 1 ? ' & ' + fastTmr[1] : ''));
+        setGlobal('EsInfoText', 'Esok <b>' + fmtMiladi(tmr) + '</b> (' + fmtHijri(tReal.hijri) + '): sunat berpuasa ' +
+          joinMs(fastTmr.map(function (n) { return '<b>' + n + '</b>'; })) + '.' +
+          (tReal.imsak ? ' Imsak ' + fmt12(tReal.imsak) + ',' : '') + ' Subuh ' + fmt12(tReal.fajr) + '.');
+      }
+      performTask('eSolat Info', 50);
+      continue;
+    }
 
     var tag = ymd(now) + '|' + (ev.kind === 'azan' ? '' : ev.kind + '|') + ev.key;
     if (g('EsLastAlert') === tag) continue;
@@ -570,6 +716,13 @@ function main() {
       setGlobal('EsRemindTitle', ev.name + ' dalam ' + left + ' minit');
       setGlobal('EsRemindText', 'Waktu solat <b>' + ev.name + '</b> (' + fmt12(ev.time) + ') akan masuk dalam ' +
         left + ' minit bagi kawasan <b>' + ZONES[zone] + '</b>.');
+      performTask('eSolat Peringatan', 50);
+      continue;
+    }
+    if (ev.kind === 'dhuha') {
+      setGlobal('EsRemindTitle', 'Waktu Dhuha - ' + fmt12(ev.time));
+      setGlobal('EsRemindText', 'Telah masuk waktu <b>Dhuha</b> bagi kawasan <b>' + ZONES[zone] + '</b>. ' +
+        'Waktu Dhuha berakhir sebelum Zohor (' + fmt12(today.dhuhr) + ').');
       performTask('eSolat Peringatan', 50);
       continue;
     }
@@ -590,25 +743,19 @@ function main() {
       (skip ? ' (Azan tidak dimainkan: ' + skip + ')' : ''));
     performTask('eSolat Notifikasi Azan', 50);
     if (!skip) {
-      performTask('eSolat Main Azan', 50, ES_DIR + '/' + (ev.key === 'fajr' ? 'azanFajr.mp3' : 'azan.mp3'));
+      performTask('eSolat Main Azan', 50, azanSound(ev.key === 'fajr'));
     }
   }
 
   // 4. The next prayer, which may be tomorrow's Subuh.
   var next = null;
   for (var j = 0; j < PRAYERS.length; j++) {
-    if (minutesOf(today[PRAYERS[j][0]]) > nowMin) {
-      next = { key: PRAYERS[j][0], name: PRAYERS[j][1], time: today[PRAYERS[j][0]], tomorrow: false };
+    var jt = timeOf(today, PRAYERS[j][0]);
+    if (minutesOf(jt) > nowMin) {
+      next = { key: PRAYERS[j][0], name: PRAYERS[j][1], time: jt, tomorrow: false };
       break;
     }
   }
-  var tmr = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-  var tDays = tmr.getFullYear() === year ? days
-    : indexYear(readJson(dataPath(zone, tmr.getFullYear())), zone, tmr.getFullYear());
-  // If next year's file isn't here yet, today's times are close enough: the
-  // midnight run downloads the new year and corrects them.
-  var tReal = tDays && tDays[ymd(tmr)];
-  var tEntry = tReal || today;
   if (!next) next = { key: 'fajr', name: 'Subuh', time: tEntry.fajr, tomorrow: true };
 
   // The "Waktu Solat" profile fires at the next event (reminder, Imsak or
@@ -643,7 +790,10 @@ function main() {
   var hijri = fmtHijri(shown.hijri);
   // Ramadan: Imsak goes on the Hijri line (the timetable has no room for a
   // sixth column, and one more line would push Kiblat out of view).
-  var hijriLine = hijri + (isRamadan(shown) && shown.imsak ? ' · Imsak ' + fmt12(shown.imsak) : '');
+  // A sunnah fast day gets a short tag there too (the details come in the
+  // reminder the evening before).
+  var hijriLine = hijri + (isRamadan(shown) && shown.imsak ? ' · Imsak ' + fmt12(shown.imsak) : '') +
+    (fastDays(shown, showTmr ? tmr : now, mode).length ? ' · Puasa sunat' : '');
   var miladi = fmtMiladi(showTmr ? tmr : now);
   var kiblat = decodeEntities(raw.bearing);
 

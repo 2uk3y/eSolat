@@ -69,6 +69,7 @@ T_REFRESH = 'eSolat Muat Semula'
 T_REMIND = 'eSolat Peringatan'
 T_SETTINGS = 'eSolat Tetapan'
 T_WARN = 'eSolat Amaran'
+T_INFO = 'eSolat Info'
 
 CMD_STOP = 'esolatStopAzan'
 CMD_REFRESH = 'esolatRefresh'
@@ -106,6 +107,8 @@ JS_SCRIPTS = {
     'settings_apply': js_bundle('common', 'zones', 'settings', 'settings_apply'),
     'update': js_bundle('common', 'update'),
     'refresh': js_bundle('common', 'zones', 'refresh'),
+    'azan_vol': js_bundle('common', 'azan_vol'),
+    'azan_restore': js_bundle('common', 'azan_restore'),
 }
 
 
@@ -314,14 +317,6 @@ def table_notify(with_refresh, **kw):
     return an_notify('jadual', o, blurb, label=label, **kw)
 
 
-def an_tile(name, tile_label, subtitle, **kw):
-    params = json.loads(dict((k, v) for k, v, t in TPL['an_tile'])['parameters'])
-    params.update(label=tile_label, subtitle=subtitle)
-    blurb = f'Tile: AutoNotification\nLabel: {tile_label}\nSubtitle: {subtitle}\nState: Active'
-    return an_action(268157305, 'an_tile', name, {'parameters': json.dumps(params, separators=(',', ':'))},
-                     blurb, 60, **kw)
-
-
 def an_command_event(name, command):
     pkg, activity = TPL['an_command_args']
     bundle = plugin_bundle('an_command', name, {
@@ -450,7 +445,6 @@ TASKS = [
         # (the global EsRalat is 1). The other actions are in the Tetapan menu.
         table_notify(with_refresh=True, cond=[('%EsRalat', MATCH, '1')]),
         table_notify(with_refresh=False, cond=[('%EsRalat', NOT_MATCH, '1')]),
-        an_tile('tile', '%EsNextName', '%EsNextDisplay', label='Jubin tetapan pantas'),
     ]),
     (904, T_ALERT, [
         # run.js fills %EsAlertText before calling this task. If the task runs
@@ -511,10 +505,13 @@ TASKS = [
     ]),
     (905, T_PLAY, [
         music_stop(),
+        # The volume chosen in Tetapan (Bunyi azan), if any; Henti Azan puts it back.
+        javascriptlet('azan_vol', 'Kelantangan azan', timeout=10),
         music_play('%par1', label='Main azan'),
     ]),
     (906, T_STOP, [
         music_stop(),
+        javascriptlet('azan_restore', 'Kelantangan asal', timeout=10),
     ]),
     (907, T_REFRESH, [
         # The Muat Semula button, shown on the notification after a failed load.
@@ -576,6 +573,31 @@ TASKS = [
             'NotificationChannelId': 'AzanNotification',
         }, 'Use HTML: true\nTitle: %EsWarnTitle\nText: %EsZoneName\nId: eSolatAmaran', label='Notifikasi amaran'),
     ]),
+    (908, T_INFO, [
+        # Friday morning (al-Kahfi) and the sunnah fast the evening before.
+        an_notify('info', {
+            'notificaitionid': 'eSolatInfo',
+            'config_notification_title': '%EsInfoTitle',
+            'config_notification_text': '%EsZoneName',
+            'TitleExpanded': '%EsInfoTitle',
+            'TextExpanded': '%EsInfoText',
+            'config_notification_icon': ICON_URL,
+            'UseHTML': 'true',
+            'config_notification_persistent': 'false',
+            'config_notification_priority': NULL,
+            'config_notification_action_on_dismiss': NULL,
+            'config_notification_action_button1': NULL,
+            'config_notification_action_label1': NULL,
+            'config_action_1_icon': NULL,
+            'Button1UnlockScreen': 'false',
+            'config_notification_action_button2': NULL,
+            'config_notification_action_label2': NULL,
+            'config_action_2_icon': NULL,
+            'Button2UnlockScreen': 'false',
+            'GroupKey': 'eSolat_info',
+            'NotificationChannelId': 'AzanNotification',
+        }, 'Use HTML: true\nTitle: %EsInfoTitle\nText: %EsZoneName\nId: eSolatInfo', label='Notifikasi info'),
+    ]),
 ]
 
 TASK_IDS = {name: tid for tid, name, _ in TASKS}
@@ -602,11 +624,14 @@ DESCRIPTION = """<p>
         <li>Notifikasi jadual waktu solat, dengan butang <b>Tetapan</b> (dan <b>Muat Semula</b> jika data gagal dimuat turun)</li>
         <li>Notifikasi dan azan apabila masuk waktu (azan Subuh berasingan; Jumaat tanpa azan; tiada azan dalam mod senyap atau Jangan Ganggu)</li>
         <li>Peringatan beberapa minit sebelum masuk waktu, dan notifikasi Imsak dalam bulan Ramadan</li>
+        <li>Notifikasi waktu Dhuha (tanpa azan); tajuk "Menuju Dhuha" selepas Syuruk</li>
+        <li>Peringatan puasa sunat pada waktu Isyak malam sebelumnya (Isnin, Khamis, Ayyamul Bidh, Arafah, Tasua, Asyura, enam Syawal), dan tanda "Puasa sunat" pada jadual</li>
+        <li>Peringatan pagi Jumaat (Surah al-Kahfi, waktu solat Jumaat)</li>
+        <li>Bunyi azan sendiri: salin fail MP3 ke folder eSolat/azan dan pilih dalam Tetapan, dengan kelantangan azan</li>
         <li>Leret atau tekan <b>Henti Azan</b> pada notifikasi azan untuk menghentikan azan</li>
         <li>Kiraan detik ke waktu solat seterusnya pada notifikasi, dan tanda ▸ pada jadual (selepas Isyak, jadual esok)</li>
-        <li><b>Tetapan</b> (butang, atau tekan notifikasi jadual): azan, peringatan, WiFi senyap, zon, Muat Semula dan Kemas Kini</li>
+        <li><b>Tetapan</b> (butang, atau tekan notifikasi jadual): azan, bunyi azan, peringatan, Dhuha, puasa sunat, Jumaat, WiFi senyap, zon, Muat Semula dan Kemas Kini</li>
         <li>Amaran dari 28 Disember jika data tahun depan belum diterbitkan</li>
-        <li>Jubin tetapan pantas (Quick Settings) menunjukkan waktu solat seterusnya</li>
     </ul>
 </p>
 <p>
@@ -615,6 +640,8 @@ DESCRIPTION = """<p>
         <li><b>%EsAzan</b> = off untuk notifikasi sahaja tanpa azan</li>
         <li><b>%EsSenyapWifi</b> = senarai nama WiFi (dipisah koma); azan tidak dimainkan apabila salah satunya berdekatan atau disambung</li>
         <li><b>%EsPeringatan</b> = minit peringatan sebelum waktu solat (5 hingga 60, lalai 10), atau off</li>
+        <li><b>%EsDhuha</b>, <b>%EsJumaat</b> = off untuk mematikan notifikasi Dhuha / peringatan Jumaat</li>
+        <li><b>%EsPuasa</b> = all, isnin (Isnin &amp; Khamis sahaja), khas (hari khas sahaja) atau off</li>
     </ul>
 </p>
 <p>

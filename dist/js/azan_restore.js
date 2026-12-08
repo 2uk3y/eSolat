@@ -1,0 +1,277 @@
+(function () {
+var ES_BUILD = '2026-12-08 14:06';
+// ===== common.js =====
+// ---------------------------------------------------------------------------
+// eSolat - shared helpers. build.py prepends this file to every JavaScriptlet
+// that needs it, and wraps the whole thing in an IIFE so nothing leaks out as a
+// Tasker local variable by accident.
+//
+// RULE: never use the percent character in any .js file. Tasker treats it as a
+// variable marker. build.py refuses to build if one is found.
+// ---------------------------------------------------------------------------
+
+var ES_DIR = 'eSolat';
+var ES_TMP = ES_DIR + '/muat_turun.json';
+var ES_NEXT_TMP = ES_DIR + '/muat_turun_tahun_depan.json';
+var PCT = String.fromCharCode(37);
+
+// API dates look like "01-Jan-2026" with Malay month names, not all of them
+// three letters long (August is "Ogos"), so matching uses the first three.
+var API_MONTHS = {
+  Jan: 1, Feb: 2, Mac: 3, Apr: 4, Mei: 5, Jun: 6,
+  Jul: 7, Ogo: 8, Sep: 9, Okt: 10, Nov: 11, Dis: 12,
+  // English fallbacks, in case the API language ever changes
+  Mar: 3, May: 5, Aug: 8, Oct: 10, Dec: 12
+};
+
+var MONTHS_MS = ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai',
+  'Ogos', 'September', 'Oktober', 'November', 'Disember'];
+var DAYS_MS = ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'];
+var HIJRI_MONTHS = ['Muharram', 'Safar', "Rabi'ulawal", "Rabi'ulakhir", 'Jamadilawal',
+  'Jamadilakhir', 'Rejab', "Sya'ban", 'Ramadan', 'Syawal', 'Zulkaedah', 'Zulhijjah'];
+
+// Read a Tasker variable. Returns '' when unset (Tasker may hand back the raw
+// raw variable name for unset variables, so treat that as empty too).
+function clean(v) {
+  if (v === undefined || v === null) return '';
+  v = String(v);
+  return v.charAt(0) === PCT ? '' : v;
+}
+function g(name) { try { return clean(global(name)); } catch (e) { return ''; } }
+function l(name) { try { return clean(local(name)); } catch (e) { return ''; } }
+
+// Set a Tasker local variable. Use this, never setLocal() directly.
+// Tasker hands a task's existing locals to a JavaScriptlet as JS variables and
+// copies them back when it ends, which puts the OLD value back over setLocal()
+// for a local that already existed. Seen on the phone 2026-12-08: the Tetapan
+// menu, which loops, kept showing old values and the previous second list.
+// So the JS copy is set too.
+var JS_GLOBAL = (function () { return this; })();
+function putLocal(name, value) {
+  value = String(value);
+  setLocal(name, value);
+  try { if (JS_GLOBAL && name in JS_GLOBAL) JS_GLOBAL[name] = value; } catch (e) { /* no JS copy */ }
+}
+
+function esNow() {
+  // __ES_NOW__ only exists in the Node test harness.
+  return (typeof __ES_NOW__ !== 'undefined') ? new Date(__ES_NOW__) : new Date();
+}
+
+function pad2(n) { return (n < 10 ? '0' : '') + n; }
+function ymd(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+function dataPath(zone, year) { return ES_DIR + '/' + zone + '_' + year + '.json'; }
+
+// "01-Jan-2026" -> "2026-01-01", or null if unrecognised
+function apiDateKey(s) {
+  var p = String(s || '').split('-');
+  if (p.length !== 3) return null;
+  var m = API_MONTHS[p[1].slice(0, 3)];
+  var d = parseInt(p[0], 10);
+  if (!m || !d || !/^\d{4}$/.test(p[2])) return null;
+  return p[2] + '-' + pad2(m) + '-' + pad2(d);
+}
+
+function readJson(path) {
+  try {
+    var t = readFile(path);
+    return t ? JSON.parse(t) : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+// Check a yearly API response and index it by "YYYY-MM-DD".
+// Returns the index, or null if the data is not a full year for this zone.
+function indexYear(data, zone, year) {
+  if (!data || data.status !== 'OK!' || data.zone !== zone) return null;
+  if (!Array.isArray(data.prayerTime)) return null;
+  var days = {};
+  var count = 0;
+  var prefix = String(year) + '-';
+  for (var i = 0; i < data.prayerTime.length; i++) {
+    var e = data.prayerTime[i];
+    var key = e && apiDateKey(e.date);
+    if (!key || key.indexOf(prefix) !== 0) continue;
+    if (!e.fajr || !e.dhuhr || !e.asr || !e.maghrib || !e.isha) continue;
+    if (!days[key]) count++;
+    days[key] = e;
+  }
+  return count >= 365 ? days : null;
+}
+
+// "13:19:00" -> minutes since midnight
+function minutesOf(t) {
+  var p = String(t).split(':');
+  return parseInt(p[0], 10) * 60 + parseInt(p[1], 10);
+}
+// "13:19:00" -> "1:19"
+function fmtShort(t) {
+  var p = String(t).split(':');
+  var h = parseInt(p[0], 10);
+  var h12 = h === 0 ? 12 : (h > 12 ? h - 12 : h);
+  return h12 + ':' + p[1];
+}
+// "13:19:00" -> "1:19 PM"
+function fmt12(t) {
+  return fmtShort(t) + (parseInt(String(t).split(':')[0], 10) < 12 ? ' AM' : ' PM');
+}
+// "1448-07-21" -> "21 Rejab 1448"
+function fmtHijri(h) {
+  var p = String(h || '').split('-');
+  if (p.length !== 3) return '';
+  return parseInt(p[2], 10) + ' ' + (HIJRI_MONTHS[parseInt(p[1], 10) - 1] || p[1]) + ' ' + p[0];
+}
+// Date -> "Isnin, 7 Disember 2026"
+function fmtMiladi(d) {
+  return DAYS_MS[d.getDay()] + ', ' + d.getDate() + ' ' + MONTHS_MS[d.getMonth()] + ' ' + d.getFullYear();
+}
+// "291&#176; 7&#8242; 23&#8243;" -> "291° 7′ 23″"
+function decodeEntities(s) {
+  return String(s || '').replace(/&#(\d+);/g, function (m, c) { return String.fromCharCode(parseInt(c, 10)); });
+}
+
+// ---- WiFi senyap -------------------------------------------------------------
+// WiFi names in the global EsSenyapWifi, comma-separated.
+function quietList() {
+  return g('EsSenyapWifi').split(',')
+    .map(function (s) { return s.trim(); })
+    .filter(function (s) { return s; });
+}
+
+// The WiFi names the phone can see, from Tasker's WIFII: the connected network
+// when there is one, otherwise the networks from the latest scan (nearby, not
+// connected). A connected name is on its own line in quotes. A scan (checked
+// on the user's phone, 2026-12-08) lists each access point as
+//   PCN_WIFI_STAFF          <- name, no quotes
+//   Mac: 2c:e3:8e:2e:bb:27
+//   Cap: [...]
+//   Sig: 6                  <- signal strength, higher is stronger
+// so a name is a quoted line, or any line just above a "Mac:" line. One name
+// often has several access points; each name is listed once, strongest first.
+// "<unknown ssid>" (Android hiding the name: no location permission) is
+// skipped, and | and , are removed because they separate list items.
+function wifiNames() {
+  var lines = g('WIFII').split('\n'), best = {}, order = [];
+  for (var i = 0; i < lines.length; i++) {
+    var t = lines[i].trim();
+    var quoted = t.length > 2 && t.charAt(0) === '"' && t.charAt(t.length - 1) === '"';
+    var aboveMac = i + 1 < lines.length && /^Mac:/i.test(lines[i + 1].trim());
+    if (!quoted && !aboveMac) continue;
+    if (quoted) t = t.slice(1, -1);
+    t = t.replace(/[|,]/g, '').trim();
+    if (!t || /^Mac:/i.test(t) || /unknown ssid/i.test(t)) continue;
+    var sig = -1;
+    for (var j = i + 1; j < lines.length && j < i + 6 && lines[j].trim(); j++) {
+      var m = /^Sig:\s*(-?\d+)/i.exec(lines[j].trim());
+      if (m) { sig = parseInt(m[1], 10); break; }
+    }
+    if (!(t in best)) { best[t] = sig; order.push(t); } else if (sig > best[t]) best[t] = sig;
+  }
+  // Strongest first; Array.sort may not be stable, so ties keep WIFII order.
+  return order.map(function (n, k) { return { n: n, k: k }; })
+    .sort(function (a, b) { return (best[b.n] - best[a.n]) || (a.k - b.k); })
+    .map(function (e) { return e.n; });
+}
+
+// The first name in EsSenyapWifi that is connected or nearby, or ''.
+// Names must match exactly ("Pejabat" does not match "Pejabat_Tetamu").
+function quietWifiNear() {
+  var seen = wifiNames(), list = quietList();
+  for (var i = 0; i < list.length; i++) {
+    if (seen.indexOf(list[i]) >= 0) return list[i];
+  }
+  return '';
+}
+
+// ---- Result dialog (Kemas Kini, Muat Semula) --------------------------------
+// The task shows res_items as a list under the title res_title; any choice or
+// the button goes back (to the Tetapan menu, or closes from a notification).
+function showResult(title, lines) {
+  putLocal('res_title', title);
+  putLocal('res_items', lines.map(function (t) { return String(t).replace(/[|]/g, '/'); }).join('|'));
+}
+
+// ---- Settings shared by the main task and the Tetapan menu ----------------
+var REMIND_DEFAULT = 10;   // the global EsPeringatan when it isn't a number
+var REMIND_MIN = 5, REMIND_MAX = 60;
+
+// Minutes of warning before each prayer (the global EsPeringatan), or 0 for none.
+function remindMinutes() {
+  var v = g('EsPeringatan').toLowerCase();
+  if (v === 'off' || v === '0') return 0;
+  var n = parseInt(v, 10);
+  if (!(n > 0)) n = REMIND_DEFAULT;
+  return Math.max(REMIND_MIN, Math.min(REMIND_MAX, n));
+}
+
+// On/off settings (EsDhuha, EsJumaat): on unless set to off.
+function settingOn(name) { return g(name).toLowerCase() !== 'off'; }
+
+// ---- Puasa sunat (EsPuasa) -----------------------------------------------------
+// all = every sunnah fast; isnin = Monday and Thursday only; khas = the special
+// days only (Ayyamul Bidh, Arafah, Tasua, Asyura, Syawal); off = none.
+var PUASA_MODES = [['all', 'Semua'], ['isnin', 'Isnin & Khamis sahaja'],
+  ['khas', 'Hari khas sahaja'], ['off', 'Mati']];
+function puasaMode() {
+  var v = g('EsPuasa').toLowerCase();
+  for (var i = 0; i < PUASA_MODES.length; i++) if (PUASA_MODES[i][0] === v) return v;
+  return 'all';
+}
+function puasaLabel(mode) {
+  for (var i = 0; i < PUASA_MODES.length; i++) if (PUASA_MODES[i][0] === mode) return PUASA_MODES[i][1];
+  return '';
+}
+
+// ---- Bunyi azan (EsBunyiAzan, EsBunyiSubuh, EsAzanVol) -----------------------
+// The user's own MP3s go in eSolat/azan; Tasker's listFiles() may give names or
+// full paths, as a newline-separated string or an array, so only the last part
+// of each is kept. The default sounds are eSolat/azan.mp3 and azanFajr.mp3.
+var AZAN_DIR = ES_DIR + '/azan';
+var SOUND_DEFAULT = 'Asal';
+function azanFiles() {
+  var raw;
+  try { raw = listFiles(AZAN_DIR, false); } catch (e) { return []; }
+  var list = Array.isArray(raw) ? raw : String(raw || '').split('\n');
+  var out = [];
+  for (var i = 0; i < list.length; i++) {
+    var n = String(list[i]).trim().split('/').pop();
+    if (/\.mp3$/i.test(n) && n.indexOf('|') < 0 && out.indexOf(n) < 0) out.push(n);
+  }
+  return out.sort();
+}
+// The file to play for a prayer: the chosen one if it is still there.
+function azanSound(fajr) {
+  var p = g(fajr ? 'EsBunyiSubuh' : 'EsBunyiAzan');
+  if (p && azanFiles().indexOf(p.split('/').pop()) >= 0) return p;
+  return ES_DIR + '/' + (fajr ? 'azanFajr.mp3' : 'azan.mp3');
+}
+// "eSolat/azan/Makkah.mp3" -> "Makkah"; the default -> "Asal".
+function soundName(fajr) {
+  var p = azanSound(fajr);
+  return p.indexOf(AZAN_DIR + '/') === 0 ? p.split('/').pop().replace(/\.mp3$/i, '') : SOUND_DEFAULT;
+}
+// Azan volume: a media volume level (Android's usual 0 to 15 scale), or ''
+// to leave the phone's volume alone.
+var AZAN_VOLS = [['', 'Ikut telefon'], ['5', 'Perlahan'], ['8', 'Sederhana'], ['11', 'Kuat'], ['15', 'Maksimum']];
+function azanVol() {
+  var v = g('EsAzanVol');
+  for (var i = 0; i < AZAN_VOLS.length; i++) if (AZAN_VOLS[i][0] === v) return v;
+  return '';
+}
+function azanVolLabel(v) {
+  for (var i = 0; i < AZAN_VOLS.length; i++) if (AZAN_VOLS[i][0] === v) return AZAN_VOLS[i][1];
+  return AZAN_VOLS[0][1];
+}
+// Put back the media volume the azan changed (EsVolAsal), if it did.
+function restoreVolume() {
+  var v = g('EsVolAsal');
+  if (v === '') return;
+  try { mediaVol(parseInt(v, 10), false, false); } catch (e) { /* not on this phone */ }
+  setGlobal('EsVolAsal', '');
+}
+
+// ===== azan_restore.js =====
+// eSolat Henti Azan, after stopping: the phone's own media volume back.
+restoreVolume();
+})();

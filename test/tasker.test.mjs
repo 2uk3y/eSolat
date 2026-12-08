@@ -25,6 +25,10 @@ function tasker({ now, globals = {}, locals = {}, files = {} }) {
     readFile: (p) => { if (!(p in state.files)) throw new Error('no file ' + p); return state.files[p]; },
     writeFile: (p, t) => { state.files[p] = t; },
     performTask: (name, prio, par1) => { state.tasks.push(par1 ? [name, par1] : [name]); },
+    // Like Tasker: full paths, newline-separated.
+    listFiles: (dir) => Object.keys(state.files).filter((p) => p.startsWith(dir + '/'))
+      .map((p) => '/storage/emulated/0/' + p).join('\n'),
+    mediaVol: (level) => { state.vol = level; },
   };
   // Like Tasker: the task's existing locals go into the script as JS
   // variables, and come back out when it ends (over any setLocal).
@@ -152,7 +156,7 @@ test('run: normal morning -> next is Zohor, timetable updated, no alert', () => 
   checkColumns(rows[0], rows[1], '2026-12-07');
   assert.equal(rows[2], BLANK);                                // spacer line
   assert.deepEqual(rows.slice(3), [
-    'Isnin, 7 Disember 2026', '27 Jamadilakhir 1448',
+    'Isnin, 7 Disember 2026', '27 Jamadilakhir 1448 · Puasa sunat',   // Monday
     'Gombak, Petaling, Sepang, Hulu Langat, Hulu Selangor, Shah Alam', 'Kiblat: 291° 7′ 23″']);
   assert.equal(s.globals.EsMiladi, 'Isnin, 7 Disember 2026');
   assert.equal(s.globals.EsHijri, '27 Jamadilakhir 1448');
@@ -195,10 +199,14 @@ test('run: Syuruk is not in the table but is still the next one', () => {
   assert.doesNotMatch(s.globals.EsJadualHtml.split('<br>')[0], /Syuruk/);
 });
 
-test('run: Syuruk gives no alert', () => {
+test('run: Syuruk gives no alert; next is Dhuha', () => {
   const s = tasker({ now: '2026-12-07T07:04:00', globals: BASE, files: HAVE_2026 }).run('run');
   assert.deepEqual(taskNames(s), ['eSolat Jadual']);
-  assert.equal(s.globals.EsNextName, 'Zohor');
+  assert.equal(s.globals.EsNextName, 'Dhuha');
+  assert.equal(s.globals.EsTitle, 'Menuju Dhuha - 7:29 AM');
+  assert.equal(s.globals.EsNextMs, String(new Date(2026, 11, 7, 7, 29).getTime()));
+  assert.equal(s.globals.EsNextTime, '07.29');
+  assert.doesNotMatch(s.globals.EsJadualHtml.split('<br>')[0], /Dhuha|▸/);
 });
 
 test('run: Friday Zohor stays "Zohor", notification only', () => {
@@ -374,7 +382,7 @@ test('run: a reminder that is late by up to 2 minutes still shows the real minut
   assert.equal(s.globals.EsRemindTitle, 'Zohor dalam 8 minit');
 });
 
-test('run: Syuruk still wakes the task (next moves to Zohor)', () => {
+test('run: Syuruk still wakes the task (next moves to Dhuha)', () => {
   const s = tasker({ now: '2026-12-07T06:30:00', globals: BASE, files: HAVE_2026 }).run('run');
   assert.match(s.globals.EsNextTime, /^07\.0\d$/);
 });
@@ -627,11 +635,12 @@ function settings(globals, steps) {
 
 test('settings: menu shows the current values', () => {
   const { menu } = settings({ EsPeringatan: '15', EsSenyapWifi: 'Pejabat,Masjid', EsZone: 'WLY01' }, ['Azan']);
-  assert.deepEqual(menu.slice(0, -1), ['Azan: Hidup', 'Peringatan: 15 minit sebelum', 'WiFi senyap: Pejabat, Masjid',
+  assert.deepEqual(menu.slice(0, -1), ['Azan: Hidup', 'Bunyi azan: Asal / Subuh: Asal', 'Peringatan: 15 minit sebelum',
+    'Dhuha: Hidup', 'Puasa sunat: Semua', 'Jumaat: Hidup', 'WiFi senyap: Pejabat, Masjid',
     'Zon: WLY01 - Kuala Lumpur, Putrajaya', 'Muat Semula data waktu solat']);
   assert.match(menu.at(-1), /^Kemas Kini eSolat \(versi \d{4}-\d\d-\d\d \d\d:\d\d\)$/, 'shows the installed build');
   const off = settings({ EsAzan: 'off', EsPeringatan: 'off' }, ['Azan']).menu;
-  assert.deepEqual(off.slice(0, 3), ['Azan: Mati (notifikasi sahaja)', 'Peringatan: Mati', 'WiFi senyap: tiada']);
+  assert.deepEqual(off.slice(0, 3), ['Azan: Mati (notifikasi sahaja)', 'Bunyi azan: Asal / Subuh: Asal', 'Peringatan: Mati']);
 });
 
 test('settings: Azan offers Hidup and Mati, ticking the current one', () => {
@@ -716,7 +725,7 @@ function settingsLoop(globals, picks) {
 test('settings: the menu shows the new value straight after a change', () => {
   const { s, menus } = settingsLoop({}, [['Azan', 'Mati'], ['Azan', 'Hidup'], ['Peringatan', '20']]);
   assert.deepEqual(menus.map((m) => m[0]), ['Azan: Hidup', 'Azan: Mati (notifikasi sahaja)', 'Azan: Hidup', 'Azan: Hidup']);
-  assert.equal(menus[3][1], 'Peringatan: 20 minit sebelum');
+  assert.equal(menus[3][2], 'Peringatan: 20 minit sebelum');
   assert.equal(s.locals.set_refresh, '1', 'a new reminder time refreshes the main task');
 });
 
@@ -833,4 +842,161 @@ test('build: timetable notification has the countdown and tap-for-settings', () 
   assert.match(jadual, /<TitleExpanded>WAKTU SOLAT<\/TitleExpanded>/);
   assert.match(jadual, /<config_notification_action>esolatSettings<\/config_notification_action>/);
   assert.match(xml, /<nme>eSolat Tetapan<\/nme>/);
+});
+
+// ------------------------------------------- Dhuha, Jumaat, puasa sunat, bunyi azan
+// ISO time of a prayer on a fixture day ("25-Mei-2026"), plus some minutes.
+function at(date, key, plus = 0) {
+  const e = JSON.parse(FIXTURE).prayerTime.find((p) => p.date === date);
+  const [d, , y] = date.split('-');
+  const mon = { Jan: 0, Feb: 1, Mac: 2, Apr: 3, Mei: 4, Jun: 5, Jul: 6, Ogo: 7, Sep: 8, Okt: 9, Nov: 10, Dis: 11 }[date.split('-')[1].slice(0, 3)];
+  const [h, m] = e[key].split(':').map(Number);
+  const t = new Date(Number(y), mon, Number(d), h, m + plus);
+  const p = (n) => String(n).padStart(2, '0');
+  return `${t.getFullYear()}-${p(t.getMonth() + 1)}-${p(t.getDate())}T${p(t.getHours())}:${p(t.getMinutes())}:00`;
+}
+const runAt = (now, globals = {}, files = {}) =>
+  tasker({ now, globals: { ...BASE, ...globals }, files: { ...HAVE_2026, ...files } }).run('run');
+
+test('run: Dhuha gives a quiet notification (no azan), then next is Zohor', () => {
+  const s = runAt(at('07-Dis-2026', 'dhuha'));
+  assert.deepEqual(taskNames(s), ['eSolat Peringatan', 'eSolat Jadual']);
+  assert.equal(s.globals.EsRemindTitle, 'Waktu Dhuha - 7:29 AM');
+  assert.match(s.globals.EsRemindText, /sebelum Zohor \(1:07 PM\)/);
+  assert.equal(s.globals.EsNextName, 'Zohor');
+  const off = runAt(at('07-Dis-2026', 'dhuha'), { EsDhuha: 'off' });
+  assert.deepEqual(taskNames(off), ['eSolat Jadual']);
+});
+
+test('run: Friday morning at Syuruk -> Jumaat reminder with the Zohor time; not twice; off', () => {
+  const s = runAt(at('04-Dis-2026', 'syuruk'));
+  assert.deepEqual(taskNames(s), ['eSolat Info', 'eSolat Jadual']);
+  assert.equal(s.globals.EsInfoTitle, 'Hari Jumaat');
+  assert.match(s.globals.EsInfoText, /al-Kahfi.*Solat Jumaat: <b>1:0\d PM<\/b>/);
+  const again = runAt(at('04-Dis-2026', 'syuruk', 1), { EsLastInfo: s.globals.EsLastInfo });
+  assert.deepEqual(taskNames(again), ['eSolat Jadual']);
+  assert.deepEqual(taskNames(runAt(at('04-Dis-2026', 'syuruk'), { EsJumaat: 'off' })), ['eSolat Jadual']);
+  assert.deepEqual(taskNames(runAt(at('03-Dis-2026', 'syuruk'))), ['eSolat Jadual'], 'Thursday: nothing');
+});
+
+test('run: at Isyak, tomorrow\'s sunnah fast, alongside the azan; each once', () => {
+  // 4 Jan 2026 (Sunday): tomorrow is Monday 15 Rejab
+  const s = runAt(at('04-Jan-2026', 'isha'));
+  assert.deepEqual(taskNames(s), ['eSolat Notifikasi Azan', 'eSolat Main Azan', 'eSolat Info', 'eSolat Jadual']);
+  assert.equal(s.globals.EsInfoTitle, 'Esok: Puasa sunat Ayyamul Bidh & hari Isnin');
+  assert.match(s.globals.EsInfoText, /Isnin, 5 Januari 2026.*15 Rejab 1447.*<b>Ayyamul Bidh<\/b> dan <b>hari Isnin<\/b>.*Imsak 5:5\d AM, Subuh 6:0\d AM/);
+  // A run a minute later repeats neither the azan nor the fast reminder.
+  const again = runAt(at('04-Jan-2026', 'isha', 1), { EsLastAlert: s.globals.EsLastAlert, EsLastInfo: s.globals.EsLastInfo });
+  assert.deepEqual(taskNames(again), ['eSolat Jadual']);
+  // Modes
+  assert.equal(runAt(at('04-Jan-2026', 'isha'), { EsPuasa: 'isnin' }).globals.EsInfoTitle, 'Esok: Puasa sunat hari Isnin');
+  assert.equal(runAt(at('04-Jan-2026', 'isha'), { EsPuasa: 'khas' }).globals.EsInfoTitle, 'Esok: Puasa sunat Ayyamul Bidh');
+  assert.ok(!taskNames(runAt(at('04-Jan-2026', 'isha'), { EsPuasa: 'off' })).includes('eSolat Info'));
+});
+
+test('run: special fasts (Arafah, Asyura, Syawal); none in Ramadan, on Hari Raya or Tasyrik', () => {
+  const title = (date) => { const s = runAt(at(date, 'isha')); return taskNames(s).includes('eSolat Info') ? s.globals.EsInfoTitle : null; };
+  assert.equal(title('25-Mei-2026'), 'Esok: Puasa sunat Hari Arafah');            // 9 Zulhijjah
+  assert.equal(title('25-Jun-2026'), 'Esok: Puasa sunat Asyura');                 // 10 Muharram
+  assert.equal(title('21-Mac-2026'), 'Esok: Puasa sunat enam hari bulan Syawal'); // 2 Syawal
+  assert.equal(title('26-Mei-2026'), null);                                      // 10 Zulhijjah, Aidiladha
+  assert.equal(title('29-Mei-2026'), null);                                      // 13 Zulhijjah, Tasyrik
+  assert.equal(title('20-Mac-2026'), null);                                      // 1 Syawal
+  assert.equal(title('22-Feb-2026'), null, 'Monday in Ramadan');
+});
+
+test('run: the timetable tags a fast day ("Puasa sunat"), and after Isyak, tomorrow', () => {
+  const hijriLine = (s) => s.globals.EsJadualHtml.split('<br>\n')[4];
+  assert.equal(hijriLine(runAt('2026-12-08T09:00:00')), '28 Jamadilakhir 1448');               // Tuesday
+  assert.match(hijriLine(runAt('2026-12-09T21:00:00')), /· Puasa sunat$/);                    // Wednesday night: Thursday
+  assert.equal(hijriLine(runAt('2026-12-07T09:00:00', { EsPuasa: 'khas' })), '27 Jamadilakhir 1448');
+});
+
+const MAKKAH = { 'eSolat/azan/Makkah.mp3': 'mp3', 'eSolat/azan/Madinah.mp3': 'mp3' };
+
+test('run: plays the chosen azan; the default if the file is gone', () => {
+  const g = { EsBunyiAzan: 'eSolat/azan/Makkah.mp3', EsBunyiSubuh: 'eSolat/azan/Madinah.mp3' };
+  assert.deepEqual(runAt(at('07-Dis-2026', 'dhuhr'), g, MAKKAH).tasks[1], ['eSolat Main Azan', 'eSolat/azan/Makkah.mp3']);
+  assert.deepEqual(runAt(at('07-Dis-2026', 'fajr'), g, MAKKAH).tasks[1], ['eSolat Main Azan', 'eSolat/azan/Madinah.mp3']);
+  assert.deepEqual(runAt(at('07-Dis-2026', 'dhuhr'), g).tasks[1], ['eSolat Main Azan', 'eSolat/azan.mp3']);
+});
+
+test('azan volume: set before playing, put back by Henti Azan or the next run', () => {
+  const s = tasker({ now: '2026-12-07T13:07:00', globals: { EsAzanVol: '11', VOLM: '6' } }).run('azan_vol');
+  assert.equal(s.vol, 11);
+  assert.equal(s.globals.EsVolAsal, '6');
+  s.run('azan_vol');                                    // a second azan keeps the phone's own level
+  assert.equal(s.globals.EsVolAsal, '6');
+  s.run('azan_restore');
+  assert.equal(s.vol, 6);
+  assert.equal(s.globals.EsVolAsal, '');
+  const none = tasker({ now: '2026-12-07T13:07:00', globals: { VOLM: '6' } }).run('azan_vol');
+  assert.equal(none.vol, undefined, 'Ikut telefon: volume untouched');
+  // Not stopped by hand: the main task puts it back once 15 minutes have passed.
+  const ms = String(new Date(2026, 11, 7, 13, 7).getTime());
+  assert.equal(runAt('2026-12-07T13:15:00', { EsVolAsal: '6', EsVolMs: ms }).vol, undefined);
+  assert.equal(runAt('2026-12-07T13:30:00', { EsVolAsal: '6', EsVolMs: ms }).vol, 6);
+});
+
+const settingsF = (globals, steps, files = {}) => {
+  const s = tasker({ now: '2026-12-07T09:00:00', globals: { ...BASE, ...globals }, files });
+  s.run('settings_menu');
+  const menu = s.locals.set_items.split('|');
+  s.locals.ld_selected = menu.find((m) => m.startsWith(steps[0]));
+  s.run('settings_pick');
+  const subs = [];
+  for (let i = 1; s.locals.set_done !== '1' && i < steps.length; i++) {
+    const sub = s.locals.sub_items.split('|');
+    subs.push(sub);
+    s.locals.ld_selected = sub.find((m) => m.startsWith(steps[i]));
+    s.run('settings_apply');
+    if (s.locals.set_more !== '1') break;
+  }
+  return { s, menu, subs };
+};
+
+test('settings: Bunyi azan -> Azan -> a file from eSolat/azan, three lists in Tetapan', () => {
+  const { s, subs } = settingsF({}, ['Bunyi azan', 'Azan:', 'Makkah'], MAKKAH);
+  assert.deepEqual(subs[0], ['Azan: Asal', 'Azan Subuh: Asal', 'Kelantangan: Ikut telefon']);
+  assert.deepEqual(subs[1], ['Asal ✓', 'Madinah', 'Makkah']);
+  assert.equal(s.globals.EsBunyiAzan, 'eSolat/azan/Makkah.mp3');
+  assert.equal(s.locals.set_msg, 'Bunyi azan: Makkah');
+  const menu = settingsF({ EsBunyiAzan: 'eSolat/azan/Makkah.mp3' }, ['Azan'], MAKKAH).menu;
+  assert.equal(menu[1], 'Bunyi azan: Makkah / Subuh: Asal');
+  // Back to the default
+  const back = settingsF({ EsBunyiSubuh: 'eSolat/azan/Madinah.mp3' }, ['Bunyi azan', 'Azan Subuh', 'Asal'], MAKKAH);
+  assert.deepEqual(back.subs[1], ['Asal', 'Madinah ✓', 'Makkah']);
+  assert.equal(back.s.globals.EsBunyiSubuh, '');
+});
+
+test('settings: Bunyi azan with no files explains where to put them; volume list', () => {
+  const { s, subs } = settingsF({}, ['Bunyi azan', 'Azan:', 'Tiada fail']);
+  assert.deepEqual(subs[1], ['Asal ✓', 'Tiada fail lain: salin MP3 ke folder eSolat/azan']);
+  assert.match(s.locals.set_msg, /folder eSolat\/azan/);
+  const v = settingsF({}, ['Bunyi azan', 'Kelantangan', 'Kuat']);
+  assert.deepEqual(v.subs[1], ['Ikut telefon ✓', 'Perlahan', 'Sederhana', 'Kuat', 'Maksimum']);
+  assert.equal(v.s.globals.EsAzanVol, '11');
+});
+
+test('settings: Dhuha, Puasa sunat and Jumaat lists', () => {
+  const d = settingsF({}, ['Dhuha', 'Mati']);
+  assert.deepEqual(d.subs[0], ['Hidup ✓', 'Mati']);
+  assert.equal(d.s.globals.EsDhuha, 'off');
+  const p = settingsF({}, ['Puasa sunat', 'Hari khas']);
+  assert.deepEqual(p.subs[0], ['Semua ✓', 'Isnin & Khamis sahaja', 'Hari khas sahaja', 'Mati']);
+  assert.equal(p.s.globals.EsPuasa, 'khas');
+  assert.equal(settingsF({ EsPuasa: 'khas' }, ['Azan']).menu[4], 'Puasa sunat: Hari khas sahaja');
+  const j = settingsF({ EsJumaat: 'off' }, ['Jumaat', 'Hidup']);
+  assert.deepEqual(j.subs[0], ['Hidup', 'Mati ✓']);
+  assert.equal(j.s.globals.EsJumaat, 'on');
+});
+
+test('build: no Quick Settings tile; azan volume around Main Azan; Info notification task', () => {
+  const xml = fs.readFileSync(path.join(ROOT, 'dist/eSolat.prj.xml'), 'utf8');
+  assert.doesNotMatch(xml, /<code>268157305<\/code>/, 'no AutoNotification tile action');
+  const task = (name) => xml.split('<Task sr=').slice(1).find((t) => t.includes(`<nme>${name}</nme>`));
+  const play = task('eSolat Main Azan');
+  assert.ok(play.indexOf('Kelantangan azan') < play.indexOf('Main azan'));
+  assert.match(task('eSolat Henti Azan'), /Kelantangan asal/);
+  assert.match(task('eSolat Info'), /eSolatInfo/);
 });

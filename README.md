@@ -1,8 +1,9 @@
 # eSolat (Tasker)
 
-Malaysian prayer times from JAKIM e-Solat, shown as a notification and a Quick
-Settings tile, with azan audio when each prayer time starts, a reminder a few
-minutes before, and the Imsak time in Ramadan.
+Malaysian prayer times from JAKIM e-Solat, shown as a notification, with azan
+audio when each prayer time starts, a reminder a few minutes before, the Imsak
+time in Ramadan, a Dhuha notification, a Friday morning reminder and sunnah
+fasting reminders.
 Needs **Tasker** and **AutoNotification**.
 
 ## Layout
@@ -17,6 +18,7 @@ src/js/zone_*.js     zone picker steps
 src/js/settings*.js  Tetapan menu (Tetapan button, or tap the timetable notification)
 src/js/update.js     Kemas Kini: check the downloaded project file
 src/js/refresh.js    Muat Semula: save the fresh download, report the result
+src/js/azan_*.js     azan volume: set before playing, put back after
 audio/*.mp3          azan audio (the phone downloads it from GitHub)
 src/an_templates.json AutoNotification plugin settings (from the original project)
 build.py             generates dist/eSolat.prj.xml with all JS embedded
@@ -59,7 +61,10 @@ variable. The build fails if it finds one.
    (otherwise keep the old file). Find today **by date**, then alert once if a
    prayer has just started (**eSolat Notifikasi Azan**, plus audio), if one
    starts in `%EsPeringatan` minutes, or in Ramadan if Imsak has come
-   (**eSolat Peringatan**, which the azan notification replaces). Set the next
+   (**eSolat Peringatan**, which the azan notification replaces). Dhuha gets a
+   quiet notification of its own (eSolat Peringatan, no azan). On Friday at
+   Syuruk, and at Isyak when tomorrow is a sunnah fast day, it shows
+   **eSolat Info**. Set the next
    prayer, wake again at the next of those events, and update the notification:
    it counts down live to the next prayer (`%EsNextMs`, AutoNotification's
    chronometer) and marks that prayer's column with `▸`. After Isyak the
@@ -105,14 +110,27 @@ December, it is downloaded at 00:01 on 1 January.
   task is run by hand from Tasker before any azan has gone off, the task fills
   in the standard wording itself.
 
-**Peringatan** (reminder, and Imsak in Ramadan) uses the same notification
-id as the azan, so the azan notification replaces it when the prayer time
-comes.
+**Peringatan** (reminder, Imsak in Ramadan, and Dhuha) uses the same
+notification id as the azan, so the azan notification replaces it when the
+prayer time comes. After Syuruk the timetable title is `Menuju Dhuha`, with the
+countdown, like Syuruk. Dhuha (from the API's `dhuha` time) isn't in the table.
+
+**Info** (eSolat Info), swipe to dismiss:
+- Friday at Syuruk: `Hari Jumaat`: read Surah al-Kahfi, and the solat Jumaat
+  (Zohor) time.
+- At Isyak, when tomorrow is a sunnah fast: e.g.
+  `Esok: Puasa sunat Ayyamul Bidh & hari Isnin`, with tomorrow's dates, Imsak
+  and Subuh. The days: Monday and Thursday, Ayyamul Bidh (13–15 of each Hijri
+  month), Arafah (9 Zulhijjah), Tasua and Asyura (9 and 10 Muharram), and the
+  six days of Syawal (announced for 2 Syawal). None in Ramadan, on Hari Raya
+  (1 Syawal, 10 Zulhijjah) or the Tasyrik days (11–13 Zulhijjah). On a fast
+  day the timetable's Hijri line also ends with `· Puasa sunat`.
 
 ## Settings
 
 Tap **Tetapan** on the timetable notification (or the notification itself):
-set azan Hidup or Mati, pick the reminder minutes, add a WiFi the phone can see
+set azan Hidup or Mati, choose the azan sound (Bunyi azan), pick the reminder
+minutes, turn Dhuha, Puasa sunat or Jumaat on or off, add a WiFi the phone can see
 (connected or nearby) to (or remove one from) the silent list, or change zone.
 Zon is two short lists, state then zone, with the current one ticked. After
 each change (or Batal) the menu comes back with the new value. **Muat Semula** re-downloads this year's data, and
@@ -127,6 +145,18 @@ global variables, which can still be set by hand:
 | `%EsAzan` | `off` = notification only, no azan audio |
 | `%EsSenyapWifi` | comma-separated WiFi names, e.g. `PCN_WIFI_STAFF,Masjid`: azan is muted when one is connected **or nearby** (exact name). When the phone is connected to some other WiFi, Android only reports that one, so a nearby name is not seen then |
 | `%EsPeringatan` | minutes of reminder before each prayer, 5–60 (default `10`), or `off` |
+| `%EsBunyiAzan`, `%EsBunyiSubuh` | azan file to play, e.g. `eSolat/azan/Makkah.mp3`; empty = the default (`eSolat/azan.mp3`, `azanFajr.mp3`) |
+| `%EsAzanVol` | azan media volume, `5` / `8` / `11` / `15` (Android's 0–15 scale); empty = leave the phone's volume |
+| `%EsDhuha` | `off` = no Dhuha notification |
+| `%EsPuasa` | `all` (default), `isnin` (Monday and Thursday only), `khas` (the special days only) or `off` |
+| `%EsJumaat` | `off` = no Friday morning reminder |
+
+**Bunyi azan**: copy your own MP3 files into the `eSolat/azan` folder on the
+phone, then pick one in Tetapan > Bunyi azan (for Zohor to Isyak, and
+separately for Subuh). If the chosen file is removed, the default plays.
+With a volume chosen, the azan sets the media volume before it plays, and
+**Henti Azan** (or the next run of the main task, 15 minutes on) puts the
+phone's own volume back.
 
 Azan audio is also skipped when the phone is on vibrate/silent or Do Not
 Disturb (`%INTERRUPT` is not `all`), and for Friday

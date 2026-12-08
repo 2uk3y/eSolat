@@ -1,5 +1,5 @@
 (function () {
-var ES_BUILD = '2026-12-08 13:15';
+var ES_BUILD = '2026-12-08 14:06';
 // ===== common.js =====
 // ---------------------------------------------------------------------------
 // eSolat - shared helpers. build.py prepends this file to every JavaScriptlet
@@ -203,6 +203,72 @@ function remindMinutes() {
   var n = parseInt(v, 10);
   if (!(n > 0)) n = REMIND_DEFAULT;
   return Math.max(REMIND_MIN, Math.min(REMIND_MAX, n));
+}
+
+// On/off settings (EsDhuha, EsJumaat): on unless set to off.
+function settingOn(name) { return g(name).toLowerCase() !== 'off'; }
+
+// ---- Puasa sunat (EsPuasa) -----------------------------------------------------
+// all = every sunnah fast; isnin = Monday and Thursday only; khas = the special
+// days only (Ayyamul Bidh, Arafah, Tasua, Asyura, Syawal); off = none.
+var PUASA_MODES = [['all', 'Semua'], ['isnin', 'Isnin & Khamis sahaja'],
+  ['khas', 'Hari khas sahaja'], ['off', 'Mati']];
+function puasaMode() {
+  var v = g('EsPuasa').toLowerCase();
+  for (var i = 0; i < PUASA_MODES.length; i++) if (PUASA_MODES[i][0] === v) return v;
+  return 'all';
+}
+function puasaLabel(mode) {
+  for (var i = 0; i < PUASA_MODES.length; i++) if (PUASA_MODES[i][0] === mode) return PUASA_MODES[i][1];
+  return '';
+}
+
+// ---- Bunyi azan (EsBunyiAzan, EsBunyiSubuh, EsAzanVol) -----------------------
+// The user's own MP3s go in eSolat/azan; Tasker's listFiles() may give names or
+// full paths, as a newline-separated string or an array, so only the last part
+// of each is kept. The default sounds are eSolat/azan.mp3 and azanFajr.mp3.
+var AZAN_DIR = ES_DIR + '/azan';
+var SOUND_DEFAULT = 'Asal';
+function azanFiles() {
+  var raw;
+  try { raw = listFiles(AZAN_DIR, false); } catch (e) { return []; }
+  var list = Array.isArray(raw) ? raw : String(raw || '').split('\n');
+  var out = [];
+  for (var i = 0; i < list.length; i++) {
+    var n = String(list[i]).trim().split('/').pop();
+    if (/\.mp3$/i.test(n) && n.indexOf('|') < 0 && out.indexOf(n) < 0) out.push(n);
+  }
+  return out.sort();
+}
+// The file to play for a prayer: the chosen one if it is still there.
+function azanSound(fajr) {
+  var p = g(fajr ? 'EsBunyiSubuh' : 'EsBunyiAzan');
+  if (p && azanFiles().indexOf(p.split('/').pop()) >= 0) return p;
+  return ES_DIR + '/' + (fajr ? 'azanFajr.mp3' : 'azan.mp3');
+}
+// "eSolat/azan/Makkah.mp3" -> "Makkah"; the default -> "Asal".
+function soundName(fajr) {
+  var p = azanSound(fajr);
+  return p.indexOf(AZAN_DIR + '/') === 0 ? p.split('/').pop().replace(/\.mp3$/i, '') : SOUND_DEFAULT;
+}
+// Azan volume: a media volume level (Android's usual 0 to 15 scale), or ''
+// to leave the phone's volume alone.
+var AZAN_VOLS = [['', 'Ikut telefon'], ['5', 'Perlahan'], ['8', 'Sederhana'], ['11', 'Kuat'], ['15', 'Maksimum']];
+function azanVol() {
+  var v = g('EsAzanVol');
+  for (var i = 0; i < AZAN_VOLS.length; i++) if (AZAN_VOLS[i][0] === v) return v;
+  return '';
+}
+function azanVolLabel(v) {
+  for (var i = 0; i < AZAN_VOLS.length; i++) if (AZAN_VOLS[i][0] === v) return AZAN_VOLS[i][1];
+  return AZAN_VOLS[0][1];
+}
+// Put back the media volume the azan changed (EsVolAsal), if it did.
+function restoreVolume() {
+  var v = g('EsVolAsal');
+  if (v === '') return;
+  try { mediaVol(parseInt(v, 10), false, false); } catch (e) { /* not on this phone */ }
+  setGlobal('EsVolAsal', '');
 }
 
 // ===== update.js =====
