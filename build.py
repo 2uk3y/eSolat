@@ -85,7 +85,7 @@ CMD_SETTINGS = 'esolatSettings'
 
 # The latest project file, for Kemas Kini (in the Tetapan menu).
 PROJECT_URL = 'https://raw.githubusercontent.com/2uk3y/eSolat/main/dist/eSolat.prj.xml'
-UPDATE_FILE = 'Download/eSolat.prj.xml'
+UPDATE_FILE = 'Tasker/projects/eSolat.prj.xml'
 NEXT_TMP = 'eSolat/muat_turun_tahun_depan.json'
 
 
@@ -412,6 +412,7 @@ def update_steps(cond=None):
     # Kemas Kini: download the latest project file and compare (update.js).
     return [
         flash('eSolat: memuat turun versi terkini...', cond=cond),
+        create_dir(UPDATE_FILE.rsplit('/', 1)[0], cond=cond),
         delete_file(UPDATE_FILE, cond=cond),
         http_get(PROJECT_URL, UPDATE_FILE, follow_redirects=True, label='Muat turun projek', cond=cond),
         javascriptlet('update', 'Semak versi', cond=cond),

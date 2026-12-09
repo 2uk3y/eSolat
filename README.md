@@ -209,7 +209,7 @@ git commit -am "describe the change" && git push
 ```
 
 On the phone, open **Tetapan** and choose **Kemas Kini**. It downloads
-the latest project file to `Download/eSolat.prj.xml` and tells you whether it
+the latest project file to `Tasker/projects/eSolat.prj.xml` and tells you whether it
 is newer than the installed build; if it is, import it over the existing
 project (Tasker can't replace its own running project). You can also download
 the link above by hand. GitHub may take a few minutes to serve the new file after a push.

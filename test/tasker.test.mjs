@@ -518,21 +518,21 @@ const PRJ = (build) => `<TaskerData sr="" dvi="1" tv="6.7.9"><Task>(function () 
 
 test('update: newer build is saved and the user is told to import it', () => {
   const s = tasker({ now: '2026-12-07T08:00:00', globals: { EsVersion: '2026-12-07 10:00' },
-    files: { 'Download/eSolat.prj.xml': PRJ('2026-12-08 09:30') } }).run('update');
+    files: { 'Tasker/projects/eSolat.prj.xml': PRJ('2026-12-08 09:30') } }).run('update');
   assert.equal(s.locals.res_title, 'Versi baru dimuat turun');
   assert.deepEqual(s.locals.res_items.split('|'), ['Versi baru: 2026-12-08 09:30', 'Versi kini: 2026-12-07 10:00',
-    'Disimpan di Download/eSolat.prj.xml', 'Import fail itu dalam Tasker untuk kemas kini']);
+    'Disimpan di Tasker/projects/eSolat.prj.xml', 'Import fail itu dalam Tasker untuk kemas kini']);
 });
 
 test('update: same build -> already up to date', () => {
   const s = tasker({ now: '2026-12-07T08:00:00', globals: { EsVersion: '2026-12-07 10:00' },
-    files: { 'Download/eSolat.prj.xml': PRJ('2026-12-07 10:00') } }).run('update');
+    files: { 'Tasker/projects/eSolat.prj.xml': PRJ('2026-12-07 10:00') } }).run('update');
   assert.equal(s.locals.res_title, 'Sudah versi terkini');
   assert.equal(s.locals.res_items, 'Versi 2026-12-07 10:00');
 });
 
 test('update: missing or bad download -> error', () => {
-  for (const files of [{}, { 'Download/eSolat.prj.xml': '404: Not Found' }]) {
+  for (const files of [{}, { 'Tasker/projects/eSolat.prj.xml': '404: Not Found' }]) {
     const s = tasker({ now: '2026-12-07T08:00:00', files }).run('update');
     assert.equal(s.locals.res_title, 'Kemas Kini gagal');
   }
@@ -540,7 +540,7 @@ test('update: missing or bad download -> error', () => {
 
 test('update: the real built project file carries its build stamp', () => {
   const xml = fs.readFileSync(path.join(ROOT, 'dist/eSolat.prj.xml'), 'utf8');
-  const s = tasker({ now: '2026-12-07T08:00:00', files: { 'Download/eSolat.prj.xml': xml } }).run('update');
+  const s = tasker({ now: '2026-12-07T08:00:00', files: { 'Tasker/projects/eSolat.prj.xml': xml } }).run('update');
   assert.match(s.locals.res_items, /^Versi baru: \d{4}-\d\d-\d\d \d\d:\d\d\|/);
 });
 

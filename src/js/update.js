@@ -5,7 +5,7 @@
 // the user imports it.
 // ---------------------------------------------------------------------------
 
-var UPDATE_FILE = 'Download/eSolat.prj.xml';
+var UPDATE_FILE = 'Tasker/projects/eSolat.prj.xml';
 
 function updateResult() {
   var text = '';
