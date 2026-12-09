@@ -278,8 +278,24 @@ def volume_back():
     # Put the saved volume back (%vol_set from restoreVolume). Media Volume 0
     # straight from the azan level did nothing on the user's phone (2026-12-09),
     # while 3 worked: so for 0 go to 1 first. At worst it stays at 1, not loud.
-    return [media_vol(1, label='Kelantangan 1 dulu', cond=[('%vol_set', MATCH, '0')]),
-            media_vol('%vol_set', label='Kelantangan', cond=[('%vol_set', IS_SET, '')])]
+    # Going 1 -> 0 with Media Volume still stopped at 1 there, so the last
+    # step is one "volume down" press through Android's AudioManager
+    # (adjustStreamVolume(STREAM_MUSIC=3, ADJUST_LOWER=-1, 0)).
+    zero = [('%vol_set', MATCH, '0')]
+    return [media_vol(1, label='Kelantangan 1 dulu', cond=zero),
+            media_vol('%vol_set', label='Kelantangan', cond=[('%vol_set', IS_SET, '')]),
+            java_function('am', 'CONTEXT', 'getSystemService\n{Object} (String)', ['audio'],
+                          label='AudioManager', cond=zero),
+            java_function('', 'am', 'adjustStreamVolume\n{void} (int, int, int)', ['3', '-1', '0'],
+                          label='Kelantangan 0', cond=zero)]
+
+
+def java_function(ret, obj, func, params, **kw):
+    # Java Function: arg0 return name, arg1 class or object, arg2 function
+    # with its signature, arg3-arg10 parameters. Layout written from memory.
+    params = list(params) + [''] * (8 - len(params))
+    return A(664, [Str('arg0', ret), Str('arg1', obj), Str('arg2', func)]
+             + [Str(f'arg{i + 3}', v) for i, v in enumerate(params)], cont=True, **kw)
 
 
 def music_stop(**kw):
