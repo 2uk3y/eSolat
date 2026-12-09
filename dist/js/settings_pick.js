@@ -1,5 +1,5 @@
 (function () {
-var ES_BUILD = '2026-12-09 08:06';
+var ES_BUILD = '2026-12-09 16:17';
 var AZAN_LIST = [["Alafasy Hejaz 2010", "alafasy-hejaz-2010.mp3", "alafasy-hejaz-2010_subuh.mp3"], ["Alafasy Lami 2005", "alafasy-lami-2005.mp3", "alafasy-lami-2005_subuh.mp3"]];
 // ===== common.js =====
 // ---------------------------------------------------------------------------

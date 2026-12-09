@@ -58,6 +58,11 @@ AZAN_PHONE_DIR = 'eSolat/azan/'
 
 # ---- Tasker condition operators ---------------------------------------------
 MATCH, NOT_MATCH, IS_SET, NOT_SET = 2, 3, 12, 13
+# A Tasker match pattern for "starts with a digit" (a volume level; an unset
+# variable stays as its own %name and never matches).
+DIGIT = '/'.join(f'{d}*' for d in range(10))
+# Main Azan: a file to play and an azan volume chosen in Tetapan.
+PLAY_VOL = [('%play', IS_SET, ''), ('%EsAzanVol', MATCH, DIGIT)]
 
 # ---- names, defined once ----------------------------------------------------
 T_MAIN = 'eSolat'
@@ -126,7 +131,6 @@ JS_SCRIPTS = {
     'settings_apply': js_bundle('common', 'zones', 'settings', 'settings_apply'),
     'update': js_bundle('common', 'update'),
     'refresh': js_bundle('common', 'zones', 'refresh'),
-    'azan_vol': js_bundle('common', 'azan_vol'),
     'azan_restore': js_bundle('common', 'azan_restore'),
     'sound_dl': js_bundle('common', 'sound_dl'),
 }
@@ -574,17 +578,36 @@ TASKS = [
         }, 'Use HTML: true\nTitle: %EsRemindTitle\nText: %EsZoneName\nId: AzanNotify', label='Notifikasi peringatan'),
     ]),
     (905, T_PLAY, [
+        # No JavaScriptlet here: at azan time on 2026-12-09 the azan_vol script
+        # (which only read and set variables) failed with "add wait task", which
+        # stopped the task before Music Play. So it is all native actions.
         music_stop(),
         var_clear('%play'),
-        # The file into %play (%par1 from run.js, or the chosen azan when the task
-        # is run by hand), and the volume chosen in Tetapan; Henti Azan puts it back.
+        var_clear('%vol_set'),
         # The phone's own media volume, so Henti Azan can put it back. The
         # user's Tasker has no %VOLM (seen 2026-12-09), so it is read from
         # Android's system setting; Run Shell is the fallback if that is empty.
         custom_setting_read('volume_music_speaker', '%vol_asal', label='Kelantangan telefon'),
         run_shell('settings get system volume_music_speaker', '%vol_sh', label='Kelantangan telefon (shell)',
-                  cond=[('%vol_asal', NOT_SET, '')]),
-        javascriptlet('azan_vol', 'Kelantangan azan', timeout=10),
+                  cond=[('%vol_asal', NOT_MATCH, DIGIT)]),
+        # The file: %par1 from run.js; else EsAzanPlay, which run.js sets just
+        # before (the phone has been seen to drop par1), used once; else, run by
+        # hand, the chosen azan (not the Subuh one) if it has been downloaded.
+        # Otherwise %play stays unset and nothing plays.
+        var_set('%play', '%par1', label='Fail azan', cond=[('%par1', IS_SET, '')]),
+        var_set('%play', '%EsAzanPlay', cond=[('%play', NOT_SET, ''), ('%EsAzanPlay', IS_SET, '')]),
+        var_set('%play', AZAN_PHONE_DIR + '%EsBunyiAzanOk',
+                cond=[('%play', NOT_SET, ''), ('%EsBunyiAzanOk', MATCH, '%EsBunyiAzan')]),
+        var_clear('%EsAzanPlay'),
+        # The azan volume chosen in Tetapan (EsAzanVol, empty = Ikut telefon).
+        # EsVolAsal keeps the phone's level until Henti Azan, or the main task
+        # after 15 minutes, puts it back; a second azan before then keeps it.
+        var_set('%EsVolAsal', '%vol_asal', label='Simpan kelantangan telefon',
+                cond=PLAY_VOL + [('%EsVolAsal', NOT_MATCH, DIGIT), ('%vol_asal', MATCH, DIGIT)]),
+        var_set('%EsVolAsal', '%vol_sh',
+                cond=PLAY_VOL + [('%EsVolAsal', NOT_MATCH, DIGIT), ('%vol_sh', MATCH, DIGIT)]),
+        var_set('%EsVolMs', '%TIMEMS', cond=PLAY_VOL),
+        var_set('%vol_set', '%EsAzanVol', cond=PLAY_VOL),
         media_vol('%vol_set', label='Kelantangan', cond=[('%vol_set', IS_SET, '')]),
         music_play('%play', label='Main azan', cond=[('%play', IS_SET, '')]),
     ]),
