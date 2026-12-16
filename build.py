@@ -487,6 +487,7 @@ TASKS = [
         *chosen_azan_download('%EsBunyiSubuh', '%dl_subuh', 'Muat turun bunyi azan Subuh'),
         javascriptlet('run', 'Kira waktu solat'),
         *volume_back(),
+        var_set('%EsDiagMain', '%DATE %TIME set=%vol_set', cond=[('%vol_set', IS_SET, '')]),
         # After the notification is up: December fetch of next year's data.
         delete_file(NEXT_TMP, cond=NEXT_FLAG),
         http_request(ESOLAT_URL, NEXT_TMP, method=HTTP_POST,
@@ -611,11 +612,16 @@ TASKS = [
         var_set('%vol_set', '%EsAzanVol', cond=PLAY_VOL),
         media_vol('%vol_set', label='Kelantangan', cond=[('%vol_set', IS_SET, '')]),
         music_play('%play', label='Main azan', cond=[('%play', IS_SET, '')]),
+        # Temporary (2026-12-16): the azan volume works by hand but not at real
+        # azan time. These EsDiag* notes show which task touched the volume.
+        custom_setting_read('volume_music_speaker', '%vol_now', label='Diag: kelantangan sekarang'),
+        var_set('%EsDiagPlay', '%DATE %TIME skrin=%SCREEN pilih=%EsAzanVol asal=%vol_asal set=%vol_set sekarang=%vol_now'),
     ]),
     (906, T_STOP, [
         music_stop(),
         javascriptlet('azan_restore', 'Kelantangan asal', timeout=10),
         *volume_back(),
+        var_set('%EsDiagStop', '%DATE %TIME set=%vol_set'),
     ]),
     (907, T_REFRESH, [
         # The Muat Semula button, shown on the notification after a failed load.
