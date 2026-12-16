@@ -286,6 +286,11 @@ def volume_back():
             media_vol('%vol_set', label='Kelantangan', cond=[('%vol_set', IS_SET, '')])]
 
 
+def wait(seconds, **kw):
+    # Wait: arg0 ms, arg1 s, arg2 min, arg3 h, arg4 days.
+    return A(30, [Int('arg0', 0), Int('arg1', seconds), Int('arg2', 0), Int('arg3', 0), Int('arg4', 0)], **kw)
+
+
 def music_stop(**kw):
     return A(449, [Int('arg0', 0)], cont=True, **kw)
 
@@ -611,11 +616,19 @@ TASKS = [
         var_set('%EsVolMs', '%TIMEMS', cond=PLAY_VOL),
         var_set('%vol_set', '%EsAzanVol', cond=PLAY_VOL),
         media_vol('%vol_set', label='Kelantangan', cond=[('%vol_set', IS_SET, '')]),
+        custom_setting_read('volume_music_speaker', '%vol_1', label='Diag: kelantangan sebelum main'),
         music_play('%play', label='Main azan', cond=[('%play', IS_SET, '')]),
+        # At Subuh on 2026-12-17 the level set above had not taken (8 set, still
+        # 4 after the azan started), though it works when run by hand. So set it
+        # again once the azan is playing.
+        wait(2, cond=[('%vol_set', IS_SET, '')]),
+        media_vol('%vol_set', label='Kelantangan semula', cond=[('%vol_set', IS_SET, '')]),
+        wait(1, cond=[('%vol_set', IS_SET, '')]),
         # Temporary (2026-12-16): the azan volume works by hand but not at real
         # azan time. These EsDiag* notes show which task touched the volume.
         custom_setting_read('volume_music_speaker', '%vol_now', label='Diag: kelantangan sekarang'),
-        var_set('%EsDiagPlay', '%DATE %TIME skrin=%SCREEN pilih=%EsAzanVol asal=%vol_asal set=%vol_set sekarang=%vol_now'),
+        var_set('%EsDiagPlay', '%DATE %TIME skrin=%SCREEN pilih=%EsAzanVol asal=%vol_asal set=%vol_set '
+                'sebelum=%vol_1 sekarang=%vol_now'),
     ]),
     (906, T_STOP, [
         music_stop(),
