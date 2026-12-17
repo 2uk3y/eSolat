@@ -269,7 +269,7 @@ function azanVolLabel(v) {
   return AZAN_VOLS[0][1];
 }
 // Put back the media volume the azan changed (EsVolAsal), if it did. The
-// volume itself is set by the task's Media Volume action after the script,
+// volume itself is set by the task's Accessibility Volume action after the script,
 // from the local vol_set: Tasker's JS mediaVol() fails on the phone with
 // "add wait task".
 function restoreVolume() {

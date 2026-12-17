@@ -257,10 +257,13 @@ def music_play(path, **kw):
     return A(445, [Str('arg0', path), Int('arg1', 0), Int('arg2', 0), Int('arg3', 3), Int('arg4', 1)], cont=True, **kw)
 
 
-def media_vol(level, **kw):
-    # Media Volume: arg0 level, arg1 display, arg2 sound. Used instead of the JS
-    # mediaVol(), which fails on the phone with "add wait task".
-    return A(307, [Int('arg0', level), Int('arg1', 0), Int('arg2', 0)], cont=True, **kw)
+def access_vol(level, **kw):
+    # Accessibility Volume: arg0 level, arg1 display, arg2 sound (layout from
+    # the user's own export, 2026-12-17). Media Volume (code 307) was ignored
+    # at real azan time on the user's phone, though it worked when run by
+    # hand; the user found Accessibility Volume works, 0 included. The JS
+    # mediaVol() fails on the phone with "add wait task".
+    return A(387, [Int('arg0', level), Int('arg1', 0), Int('arg2', 0)], cont=True, **kw)
 
 
 def custom_setting_read(name, into, **kw):
@@ -279,16 +282,8 @@ def run_shell(command, out, timeout=5, **kw):
 
 
 def volume_back():
-    # Put the saved volume back (%vol_set from restoreVolume). Media Volume 0
-    # straight from the azan level did nothing on the user's phone (2026-12-09),
-    # while 3 worked: so for 0 go to 1 first. At worst it stays at 1, not loud.
-    return [media_vol(1, label='Kelantangan 1 dulu', cond=[('%vol_set', MATCH, '0')]),
-            media_vol('%vol_set', label='Kelantangan', cond=[('%vol_set', IS_SET, '')])]
-
-
-def wait(seconds, **kw):
-    # Wait: arg0 ms, arg1 s, arg2 min, arg3 h, arg4 days.
-    return A(30, [Int('arg0', 0), Int('arg1', seconds), Int('arg2', 0), Int('arg3', 0), Int('arg4', 0)], **kw)
+    # Put the saved volume back (%vol_set from restoreVolume).
+    return [access_vol('%vol_set', label='Kelantangan', cond=[('%vol_set', IS_SET, '')])]
 
 
 def music_stop(**kw):
@@ -492,7 +487,6 @@ TASKS = [
         *chosen_azan_download('%EsBunyiSubuh', '%dl_subuh', 'Muat turun bunyi azan Subuh'),
         javascriptlet('run', 'Kira waktu solat'),
         *volume_back(),
-        var_set('%EsDiagMain', '%DATE %TIME set=%vol_set', cond=[('%vol_set', IS_SET, '')]),
         # After the notification is up: December fetch of next year's data.
         delete_file(NEXT_TMP, cond=NEXT_FLAG),
         http_request(ESOLAT_URL, NEXT_TMP, method=HTTP_POST,
@@ -615,26 +609,13 @@ TASKS = [
                 cond=PLAY_VOL + [('%EsVolAsal', NOT_MATCH, DIGIT), ('%vol_sh', MATCH, DIGIT)]),
         var_set('%EsVolMs', '%TIMEMS', cond=PLAY_VOL),
         var_set('%vol_set', '%EsAzanVol', cond=PLAY_VOL),
-        media_vol('%vol_set', label='Kelantangan', cond=[('%vol_set', IS_SET, '')]),
-        custom_setting_read('volume_music_speaker', '%vol_1', label='Diag: kelantangan sebelum main'),
+        access_vol('%vol_set', label='Kelantangan', cond=[('%vol_set', IS_SET, '')]),
         music_play('%play', label='Main azan', cond=[('%play', IS_SET, '')]),
-        # At Subuh on 2026-12-17 the level set above had not taken (8 set, still
-        # 4 after the azan started), though it works when run by hand. So set it
-        # again once the azan is playing.
-        wait(2, cond=[('%vol_set', IS_SET, '')]),
-        media_vol('%vol_set', label='Kelantangan semula', cond=[('%vol_set', IS_SET, '')]),
-        wait(1, cond=[('%vol_set', IS_SET, '')]),
-        # Temporary (2026-12-16): the azan volume works by hand but not at real
-        # azan time. These EsDiag* notes show which task touched the volume.
-        custom_setting_read('volume_music_speaker', '%vol_now', label='Diag: kelantangan sekarang'),
-        var_set('%EsDiagPlay', '%DATE %TIME skrin=%SCREEN pilih=%EsAzanVol asal=%vol_asal set=%vol_set '
-                'sebelum=%vol_1 sekarang=%vol_now'),
     ]),
     (906, T_STOP, [
         music_stop(),
         javascriptlet('azan_restore', 'Kelantangan asal', timeout=10),
         *volume_back(),
-        var_set('%EsDiagStop', '%DATE %TIME set=%vol_set'),
     ]),
     (907, T_REFRESH, [
         # The Muat Semula button, shown on the notification after a failed load.
