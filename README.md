@@ -18,7 +18,7 @@ src/js/zone_*.js     zone picker steps
 src/js/settings*.js  Tetapan menu (Tetapan button, or tap the timetable notification)
 src/js/update.js     Kemas Kini: check the downloaded project file
 src/js/refresh.js    Muat Semula: save the fresh download, report the result
-src/js/azan_*.js     azan volume: set before playing, put back after
+src/js/azan_restore.js Henti Azan: put the phone's volume back
 src/js/sound_dl.js   Tetapan: result of downloading a chosen azan sound
 audio/azan/*.mp3     the azan sounds (the phone downloads the chosen one from GitHub)
 src/an_templates.json AutoNotification plugin settings (from the original project)
@@ -151,7 +151,7 @@ global variables, which can still be set by hand:
 | `%EsPeringatan` | minutes of reminder before each prayer, 5–60 (default `10`), or `off` |
 | `%EsBunyiAzan`, `%EsBunyiSubuh` | azan sound to play, a file name from `audio/azan`, e.g. `alafasy-lami-2005.mp3`; empty (or a name not in the list) = the first in the list |
 | `%EsBunyiAzanOk`, `%EsBunyiSubuhOk` | set by the project: the sound file last downloaded OK. While it differs from `%EsBunyiAzan` / `%EsBunyiSubuh`, that sound is downloaded again (clear it to force a new download) |
-| `%EsAzanVol` | azan media volume, `5` / `8` / `11` / `15` (Android's 0–15 scale); empty = leave the phone's volume |
+| `%EsAzanVol` | azan volume, `5` / `8` / `11` / `15` (Android's 0–15 scale); empty = leave the phone's volume |
 | `%EsDhuha` | `off` = no Dhuha notification |
 | `%EsPuasa` | `all` (default), `isnin` (Monday and Thursday only), `khas` (the special days only) or `off` |
 | `%EsJumaat` | `off` = no Friday morning reminder |
@@ -177,7 +177,9 @@ list. If that fails, the main task tries again each time it runs. The old
 
 With a volume chosen, the azan sets the media volume before it plays, and
 **Henti Azan** (or the next run of the main task, 15 minutes on) puts the
-phone's own volume back.
+phone's own volume back. Both use Tasker's **Accessibility Volume** action:
+Media Volume is ignored when the azan runs in the background on some phones
+(HyperOS), though it works when the task is run by hand.
 
 Azan audio is also skipped when the phone is on vibrate/silent or Do Not
 Disturb (`%INTERRUPT` is not `all`), and for Friday
